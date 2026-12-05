@@ -1037,3 +1037,7 @@
 #pe-album:has(#pe-t4:target) .pe-arrow-r-4{ display:flex; }
 #pe-album:has(#pe-t5:target) .pe-arrow-r-1{ display:none; }
 #pe-album:has(#pe-t5:target) .pe-arrow-l-5{ display:flex; }
+
+  /* LIENS DES POLITIQUES — tout en bas de page */
+  .footer-policies{ margin-top:14px; }
+  .footer-policies a{ text-decoration:underline; text-underline-offset:4px; }
