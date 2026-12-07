@@ -1150,7 +1150,7 @@
   }
   function categoryLabel(key){
     const c = allCategories().find(x=>x.key===key);
-    return c ? c.label : key;
+    return c ? c.label : (key==='evenement' ? 'Événement' : key);
   }
   function capacityColor(pct){
     const stops = ['#A9D9A0','#C7D98F','#E8D66B','#EFBE5D','#EDA050','#E37D4E','#D9534F'];
@@ -2082,7 +2082,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-12-07-assemblee';
+  const APP_BUILD = '2026-12-07-party2';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -2814,7 +2814,7 @@
   }
   function classTimeOn(c, dateIso){ const ov = c ? getClassOverride(c.id, dateIso) : null; return (ov && ov.time) || (c && c.time) || ''; }
   function isClassProgramLike(c){ return !!(c && c.startDate && c.endDate && c.startDate!==c.endDate); }
-  function isProgramClass(c){ return !!(c && c.startDate && c.endDate); }
+  function isProgramClass(c){ return !!(c && c.startDate && c.endDate && !c.isParty); }
   // Cours d'intro (programme d'intro au BJJ) : les clients ne voient NI les places restantes NI les participants
   // (demande d'Amélie, 18 oct. 2026). Les gestionnaires voient tout (voir isManagerContext()).
   function isIntroClass(c){ return !!(c && (c.category==='intro_bjj' || (isProgramClass(c) && /^\s*intro\b/i.test(c.name||'')))); }
@@ -2847,13 +2847,10 @@
   function agBannerHtml(){
     if(!agActive()) return '';
     return `<div style="max-width:480px;margin:14px auto 0;padding:0 14px;">
-      <div style="background:#E9E6D5;color:#28292E;border-radius:12px;padding:14px;display:flex;gap:14px;">
-        <div style="background:#28292E;color:#FFFBF8;border-radius:9px;width:54px;height:62px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-d);"><div style="font-size:26px;font-weight:700;line-height:1;">14</div><div style="font-size:12px;letter-spacing:.12em;">DÉC.</div></div>
-        <div style="min-width:0;">
-          <div style="font-family:var(--font-d);font-size:17px;font-weight:700;letter-spacing:.04em;">ASSEMBLÉE GÉNÉRALE · 19 H</div>
-          <div style="font-size:13px;line-height:1.4;margin-top:4px;">Le cours NOGI Skills de 19 h est repoussé à <strong>20 h</strong>.</div>
-          <button type="button" id="ag-more" style="min-height:44px;margin-top:8px;background:#28292E;color:#FFFBF8;border:0;border-radius:8px;padding:0 16px;font-family:var(--font-d);font-size:13px;letter-spacing:.06em;cursor:pointer;">EN SAVOIR PLUS</button>
-        </div>
+      <div style="background:#E9E6D5;color:#28292E;border-radius:12px;padding:12px 14px;">
+        <div style="font-family:var(--font-d);font-size:15px;font-weight:700;letter-spacing:.03em;">14 DÉC. · ASSEMBLÉE GÉNÉRALE</div>
+        <div style="font-size:13px;margin-top:4px;">19 h. Le cours NOGI Skills passe à <strong>20 h</strong>.</div>
+        <button type="button" id="ag-more" style="min-height:36px;margin-top:8px;background:#28292E;color:#FFFBF8;border:0;border-radius:8px;padding:0 14px;font-family:var(--font-d);font-size:12px;letter-spacing:.06em;cursor:pointer;">EN SAVOIR PLUS</button>
       </div>
     </div>`;
   }
@@ -2895,6 +2892,52 @@
     try{ if(localStorage.getItem(AG_LS_KEY)) return; localStorage.setItem(AG_LS_KEY,'1'); }catch(e){ if(agPopupShown) return; }
     agPopupShown = true;
     openAgPopup();
+  }
+  // ===== « En ti-criss miss party » : 18 déc. 2026, 18 h à 22 h. Tout le monde contribue (montant volontaire). =====
+  const PARTY_ID = 'event-party-2026-12-18', PARTY_DATE = '2026-12-18';
+  let partySaveAsked = false;
+  function partyOver(){ try{ return nowMs() >= studioInstantMs(PARTY_DATE,'22:00'); }catch(e){ return false; } }
+  function ensurePartyEvent(){
+    if(!state.data || !state.data.classes || partyOver()) return;
+    if(!state.data.classes.some(c=>c.id===PARTY_ID)){
+      state.data.classes.push({id:PARTY_ID, name:'En ti-criss miss party', dayOfWeek:4, time:'18:00', durationMinutes:240,
+        startDate:PARTY_DATE, endDate:PARTY_DATE, capacity:50, category:'evenement', free:true, isParty:true, color:'#E2725B',
+        price:'Contribution volontaire',
+        description:'Notre anti-party de Noël. Au programme : des jeux, des prix et du jiu-jitsu pour qui en a envie.\n\nPotluck : apporte de la bouffe si ça te tente (pas obligatoire). Tu peux aussi commander sur place.\nÀ boire : apporte ton breuvage.\nSucré : les bonbons sont les bienvenus.\n\nOrganisatrice : Sara. Pour toute question, écris-lui : sastlaurent@hotmail.com'});
+    }
+    // La première ouverture par un·e gestionnaire enregistre l'événement sur le serveur.
+    const saved = ((state.lastSyncedData && state.lastSyncedData.classes) || []).some(c=>c.id===PARTY_ID);
+    if(!saved && !partySaveAsked && state.adminUnlocked){
+      partySaveAsked = true;
+      setTimeout(()=>{ persist().catch(err=>{ partySaveAsked = false; console.error('party:', err); }); }, 0);
+    }
+  }
+  function partyBannerHtml(){
+    if(isManagerContext() || ADMIN_URL_FLAG || partyOver()) return '';
+    const c = state.data.classes.find(cl=>cl.id===PARTY_ID);
+    if(!c || getEffectiveClass(c, PARTY_DATE).cancelled) return '';
+    return `<div style="max-width:480px;margin:12px auto 0;padding:0 14px;">
+      <div style="background:#141416;border:2px dashed #E2725B;border-radius:12px;padding:16px;text-align:center;color:#FFFBF8;">
+        <div style="font-family:var(--font-d);font-size:12px;letter-spacing:.18em;color:#AEB8AC;">NOTRE ANTI-PARTY DE NOËL</div>
+        <div style="font-family:'Permanent Marker',cursive;font-size:34px;line-height:1.1;color:#E2725B;transform:rotate(-2deg);margin:10px 0;">En ti-criss<br>miss party</div>
+        <div style="font-family:var(--font-d);font-size:16px;font-weight:600;letter-spacing:.05em;">VENDREDI 18 DÉCEMBRE · 18 H</div>
+        <button type="button" data-action="open-class" data-class="${PARTY_ID}" data-date="${PARTY_DATE}" style="min-height:44px;margin-top:12px;background:#E2725B;color:#141416;border:0;border-radius:9px;padding:0 20px;font-family:var(--font-d);font-weight:700;font-size:14px;letter-spacing:.06em;cursor:pointer;">RÉSERVER MA PLACE</button>
+      </div>
+    </div>`;
+  }
+  function partyTileHtml(c, dateIso){
+    const left = c.capacity - bookedCount(c.id, dateIso);
+    const past = !isManagerContext() && isClassPast(c, dateIso);
+    const dayView = state.bookingDayOnly !== false;
+    return `<div class="class-tile" style="background:#141416;border:2px dashed #E2725B;${past?'opacity:.5;':''}" data-action="open-class" data-class="${c.id}" data-date="${dateIso}">
+      <div class="class-time">${c.time} à 22:00 <span style="color:var(--chalk);font-weight:700;">· Événement</span></div>
+      <div style="font-family:'Permanent Marker',cursive;font-size:${dayView?28:17}px;line-height:1.15;color:#E2725B;margin:6px 0;">${escapeHtml(c.name)}</div>
+      ${dayView ? `<div style="font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;color:var(--chalk);">${escapeHtml(c.description||'')}</div>` : ''}
+      ${c.publicNote ? `<div style="font-size:13px;line-height:1.5;margin-top:8px;white-space:pre-line;overflow-wrap:anywhere;color:var(--chalk);">${escapeHtml(c.publicNote)}</div>` : ''}
+      <div style="font-size:12px;color:var(--chalk-dim);margin-top:8px;">Contribution obligatoire, montant volontaire</div>
+      <div class="class-spots">${past ? 'Terminé' : left<=0 ? 'Complet · liste d’attente' : left + ' place(s) restante(s)'}</div>
+      ${past ? '' : '<div style="margin-top:8px;background:#E2725B;color:#141416;border-radius:9px;padding:11px;text-align:center;font-family:var(--font-d);font-weight:700;letter-spacing:.06em;">RÉSERVER</div>'}
+    </div>`;
   }
   function freeThuBannerHtml(){
     if(isManagerContext() || !freeThuClass()) return '';
@@ -2956,7 +2999,7 @@
   const LOAN_FREE = 5, LOAN_FEE = 5, LOAN_BUNDLE_QTY = 10, LOAN_BUNDLE_PRICE = 42.5, LOAN_CANCEL_MIN = 30;
   const LOAN_WARN_TEXT = '⚠️ Aucun remboursement ni crédit offert si le cours est annulé moins de 30 minutes avant le début de celui-ci';
   function loanIcon(c){ return (c && c.category==='muay_thai') ? '🥊' : '🥋'; }
-  function classAllowsLoan(c){ return !!(c && c.category!=='yoga' && !/no-?\s?gi/i.test(c.name||'')); }
+  function classAllowsLoan(c){ return !!(c && !c.isParty && c.category!=='yoga' && !/no-?\s?gi/i.test(c.name||'')); }
   function loanSame(x, email, pid){ return x.studentEmail && x.studentEmail.toLowerCase()===(email||'').toLowerCase() && (x.profileId||null)===(pid||null); }
   function loanFreeUsed(email, pid){ return state.data.bookings.filter(b=>b.loan && b.loanKind==='free' && !b.loanReturned && loanSame(b,email,pid)).length; }
   function loanBundlesFor(email, pid){ return state.data.memberships.filter(m=>m.loanBundle && m.status==='active' && (m.loansRemaining||0)>0 && loanSame(m,email,pid)); }
@@ -3335,7 +3378,7 @@
     }
 
     if(isContributionClass(c) && !contrib && !isManagerContext() && bookedCount(classId,dateIso) < c.capacity){
-      const inc = unlimitedMembershipFor(email, profileId);
+      const inc = c.isParty ? null : unlimitedMembershipFor(email, profileId);
       if(inc){
         contrib = {mode:'included', membershipId: inc.id};   // abonnement illimité : inclus, aucune fenêtre
       } else {
@@ -5893,7 +5936,8 @@
     let inner = '';
     const hideHeader = state.view === 'welcome' || state.view === 'gate';
     if(!hideHeader) inner += renderHeader();
-    if(!hideHeader && state.studentSession) inner += agBannerHtml();
+    ensurePartyEvent();
+    if(!hideHeader && state.studentSession) inner += agBannerHtml() + partyBannerHtml();
 
     // S48 (23 sept, demande explicite d'Amélie) : bandeau FIXE EN HAUT DE TOUTES LES PAGES élève
     // (pas seulement dans "Mon compte") tant qu'un consentement (Reconnaissance des risques)
@@ -6351,6 +6395,7 @@
     } else {
       spotsText = (c.capacity - booked) + ' place(s) restante(s)';
     }
+    if(c.isParty) return partyTileHtml(c, dateIso);
     const accent = classAccent(c);
     const isRainbow = c.name && c.name.trim()==='Queers & Allies';
     const nameColor = isRainbow ? '#FFFBF8' : accent;
@@ -8997,7 +9042,7 @@
       const occ = isProgram ? getProgramOccurrences(c) : [];
       const isFirstOcc = isProgram && isFirstProgramOccurrence(c, dateIso);
       const confirmedList = state.data.bookings.filter(b=>b.classId===classId && b.dateIso===dateIso && b.status==='confirmee');
-      const payLabel = isFreeForLifeClass(c) ? 'Cours gratuit, pour toujours' : (c.free ? 'Cours à contribution volontaire' : 'Cours payant');
+      const payLabel = c.isParty ? 'Contribution obligatoire, montant volontaire' : isFreeForLifeClass(c) ? 'Cours gratuit, pour toujours' : (c.free ? 'Cours à contribution volontaire' : 'Cours payant');
       // Demandé par Amélie (S41) : pouvoir annuler sa présence directement en cliquant sur
       // le cours (pas seulement via le ✕ dans "Mes réservations cette semaine"). On liste ici
       // TOUTES les réservations actives de ce compte (élève + famille) pour cette occurrence.
@@ -9026,7 +9071,7 @@
         <div class="modal">
           <button class="close-x" data-action="close-modal">✕</button>
           <h3 data-action="toggle-class-description" class="class-title-info" style="cursor:pointer;">${escapeHtml(c.name)}<span class="info-i" aria-hidden="true">${INFO_ICON_SVG}</span></h3>
-          ${classDescOpen(m.payload, c) ? `<p style="font-size:13px;color:var(--chalk-dim);white-space:pre-line;">${escapeHtml(c.description || 'Aucune description disponible pour ce cours.')}</p>` : ''}
+          ${(c.isParty || classDescOpen(m.payload, c)) ? `<p style="font-size:13px;color:var(--chalk-dim);white-space:pre-line;">${escapeHtml(c.description || 'Aucune description disponible pour ce cours.')}</p>` : ''}
           <p class="muted">${formatFullClassDateTime(dateIso, c.time, c.durationMinutes)} · ${payLabel}</p>
           ${c.publicNote ? `<p style="background:rgba(147,180,143,0.14);border:1px solid var(--sage);border-radius:8px;padding:9px 11px;color:var(--chalk);font-size:12.5px;line-height:1.45;">${escapeHtml(c.publicNote)}</p>` : ''}
           ${introBlock}
@@ -10181,15 +10226,16 @@
       const when = cc ? formatFullClassDateTime(ct.dateIso, classTimeOn(cc, ct.dateIso), cc.durationMinutes) : '';
       const rb = !!(cc && isRainbowClass(cc));
       // Même message pour tous les cours à contribution ; seul l'accent change (🏳️‍🌈 rose pour Queers & Allies, 💚 sauge pour les autres).
-      const accRgb = rb ? '224,160,196' : '147,180,143';
+      const party = !!(cc && cc.isParty);
+      const accRgb = party ? '226,114,91' : rb ? '224,160,196' : '147,180,143';
       window.ctOther = false;
       html = `
         <div class="modal ct-modal" style="--ct-acc:rgb(${accRgb});--ct-acc-bg:rgba(${accRgb},.12);">
           <button class="close-x" data-action="close-modal">✕</button>
           <h3>${cc ? escapeHtml(cc.name) : 'Contribution volontaire'}</h3>
-          <p class="muted">${when ? when + ' · ' : ''}Contribution volontaire</p>
-          <div class="ct-box ct-box-acc">${rb ? '🏳️‍🌈' : '💚'} <strong>Nos instructeur·trice·s sont bénévoles.</strong> Leur rémunération dépend des contributions des participant·e·s. Puisque chacun·e a une capacité de payer différente, une contribution est requise pour réserver, mais le montant est entièrement libre&nbsp;: <strong>choisis le montant qui te convient, sans gêne.</strong></div>
-          ${(()=>{ const ps = passesFor(ct.email, ct.profileId); if(!ps.length) return ''; const pm = ps[0];
+          <p class="muted">${when ? when + ' · ' : ''}${party ? 'Contribution obligatoire' : 'Contribution volontaire'}</p>
+          ${party ? '<div class="ct-box ct-box-acc"><strong>Contribution obligatoire, montant volontaire.</strong> Chacun·e donne selon ses moyens, à partir de '+CONTRIB_MIN+' $.</div>' : `<div class="ct-box ct-box-acc">${rb ? '🏳️‍🌈' : '💚'} <strong>Nos instructeur·trice·s sont bénévoles.</strong> Leur rémunération dépend des contributions des participant·e·s. Puisque chacun·e a une capacité de payer différente, une contribution est requise pour réserver, mais le montant est entièrement libre&nbsp;: <strong>choisis le montant qui te convient, sans gêne.</strong></div>`}
+          ${(()=>{ const ps = passesFor(ct.email, ct.profileId); if(!ps.length || (cc && cc.isParty)) return ''; const pm = ps[0];
             const n = pm.creditsRemaining;
             return `<div class="ct-pass">
               <div class="ct-pass-t">🎟️ Tu as une passe</div>
