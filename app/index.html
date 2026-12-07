@@ -2082,7 +2082,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-11-18-jeudi-gratuit';
+  const APP_BUILD = '2026-12-07-assemblee';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -2804,12 +2804,15 @@
     );
     return Object.assign({}, c, {
       name: (ov && ov.name) || c.name,
+      time: (ov && ov.time) || c.time,
+      timeChanged: !!(ov && ov.time && ov.time !== c.time),
       capacity: (ov && ov.capacity!=null && ov.capacity!=='') ? ov.capacity : c.capacity,
       publicNote: (ov && ov.note) || '',
       cancelled,
       hideFromSchedule,
     });
   }
+  function classTimeOn(c, dateIso){ const ov = c ? getClassOverride(c.id, dateIso) : null; return (ov && ov.time) || (c && c.time) || ''; }
   function isClassProgramLike(c){ return !!(c && c.startDate && c.endDate && c.startDate!==c.endDate); }
   function isProgramClass(c){ return !!(c && c.startDate && c.endDate); }
   // Cours d'intro (programme d'intro au BJJ) : les clients ne voient NI les places restantes NI les participants
@@ -2837,6 +2840,62 @@
     state.modal = null;
     render();
   }
+  // ===== Assemblée générale du 14 déc. 2026 (élèves seulement). Disparaît tout seul le 14 à 21 h. =====
+  const AG_LS_KEY = 'koss_ag_2026_12_14_popup';
+  let agPopupShown = false;
+  function agActive(){ try{ return !isManagerContext() && !ADMIN_URL_FLAG && nowMs() < studioInstantMs('2026-12-14','21:00'); }catch(e){ return false; } }
+  function agBannerHtml(){
+    if(!agActive()) return '';
+    return `<div style="max-width:480px;margin:14px auto 0;padding:0 14px;">
+      <div style="background:#E9E6D5;color:#28292E;border-radius:12px;padding:14px;display:flex;gap:14px;">
+        <div style="background:#28292E;color:#FFFBF8;border-radius:9px;width:54px;height:62px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-d);"><div style="font-size:26px;font-weight:700;line-height:1;">14</div><div style="font-size:12px;letter-spacing:.12em;">DÉC.</div></div>
+        <div style="min-width:0;">
+          <div style="font-family:var(--font-d);font-size:17px;font-weight:700;letter-spacing:.04em;">ASSEMBLÉE GÉNÉRALE · 19 H</div>
+          <div style="font-size:13px;line-height:1.4;margin-top:4px;">Le cours NOGI Skills de 19 h est repoussé à <strong>20 h</strong>.</div>
+          <button type="button" id="ag-more" style="min-height:44px;margin-top:8px;background:#28292E;color:#FFFBF8;border:0;border-radius:8px;padding:0 16px;font-family:var(--font-d);font-size:13px;letter-spacing:.06em;cursor:pointer;">EN SAVOIR PLUS</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  function openAgPopup(){
+    if(document.getElementById('ag-popup')) return;
+    const li = t => `<div style="display:flex;gap:10px;align-items:baseline;"><span style="width:7px;height:7px;border-radius:50%;background:#93B48F;flex:none;"></span><span>${t}</span></div>`;
+    const g = document.createElement('div');
+    g.id = 'ag-popup';
+    g.setAttribute('role','dialog'); g.setAttribute('aria-modal','true');
+    g.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:18px;';
+    g.innerHTML = `<div style="background:#35363C;color:#FFFBF8;border:1px solid #4A4B52;border-radius:14px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto;font-family:var(--font-b);">
+      <div style="background:#E9E6D5;color:#28292E;padding:20px 22px 18px;position:relative;">
+        <button type="button" class="ag-close" aria-label="Fermer" style="position:absolute;top:6px;right:6px;width:44px;height:44px;background:transparent;border:0;color:#28292E;font-size:18px;cursor:pointer;">✕</button>
+        <div style="font-family:var(--font-d);font-size:12px;letter-spacing:.14em;font-weight:600;">LUNDI 14 DÉCEMBRE · 19 H</div>
+        <div style="font-family:var(--font-d);font-size:30px;line-height:1.1;font-weight:700;margin-top:6px;">ASSEMBLÉE<br>GÉNÉRALE</div>
+      </div>
+      <div style="padding:18px 22px 22px;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.5;">
+        <div>K-OSS, c'est notre gang. On prend une soirée pour regarder l'année qui se termine et imaginer ensemble la suite.</div>
+        <div style="font-family:var(--font-d);font-size:17px;font-weight:600;">C'est pour qui ?</div>
+        <div>Tous les membres K-OSS qui ont envie de :</div>
+        ${li("savoir comment s'est passée l'année")}
+        ${li("découvrir où s'en va K-OSS et avoir leur mot à dire")}
+        ${li("partager leurs idées, leurs questions et leurs commentaires")}
+        <div style="font-family:var(--font-d);font-size:17px;font-weight:600;">Envie de t'impliquer ?</div>
+        <div>On cherche aussi des gens qui veulent mettre la main à la pâte, et même devenir partenaires de K-OSS. Si ça te parle, viens nous en jaser !</div>
+        <div style="color:#AEB8AC;font-size:13px;">Rien à préparer. Viens écouter, jaser, ou les deux.</div>
+        <div style="border:1px solid #93B48F;background:rgba(147,180,143,.14);border-radius:8px;padding:10px 12px;font-size:13px;">Ensuite, on s'entraîne : <strong>NOGI Skills à 20 h</strong>.</div>
+        <button type="button" class="ag-close" style="min-height:46px;flex:none;background:#E9E6D5;color:#28292E;border:0;border-radius:9px;font-family:var(--font-d);font-size:15px;letter-spacing:.05em;cursor:pointer;">J'AI COMPRIS</button>
+      </div>
+    </div>`;
+    document.body.appendChild(g);
+    g.querySelectorAll('.ag-close').forEach(x=>x.addEventListener('click', ()=>g.remove()));
+    g.addEventListener('click', ev=>{ if(ev.target===g) g.remove(); });
+  }
+  // Pop-up automatique : une seule fois par appareil, après le message santé.
+  function ensureAgPopup(){
+    if(!state.data || !state.studentSession || state.modal || !agActive()) return;
+    if(document.getElementById('health-gate') || !healthNoticeAccepted() || document.getElementById('free-thu-popup')) return;
+    try{ if(localStorage.getItem(AG_LS_KEY)) return; localStorage.setItem(AG_LS_KEY,'1'); }catch(e){ if(agPopupShown) return; }
+    agPopupShown = true;
+    openAgPopup();
+  }
   function freeThuBannerHtml(){
     if(isManagerContext() || !freeThuClass()) return '';
     return `<div style="max-width:480px;margin:0 auto 14px;background:var(--sage);color:#25262A;border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
@@ -2854,7 +2913,7 @@
     return sun.getFullYear() + '-' + String(sun.getMonth()+1).padStart(2,'0') + '-' + String(sun.getDate()).padStart(2,'0');
   }
   function ensureFreeThuPopup(){
-    if(document.getElementById('free-thu-popup')) return;
+    if(document.getElementById('free-thu-popup') || document.getElementById('ag-popup') || agPopupShown) return;
     if(!state.data || !state.studentSession || ADMIN_URL_FLAG || state.adminUnlocked || isManagerContext()) return;
     if(document.getElementById('health-gate') || !healthNoticeAccepted()) return;
     if(!freeThuClass()) return;
@@ -3036,7 +3095,7 @@
       let d = new Date(s.startDate+'T00:00:00');
       while(d.getDay() !== jsDay){ d.setDate(d.getDate()+1); }
       while(isoDate(d) <= s.endDate){
-        occ.push({classId:s.id, dateIso:isoDate(d), className:s.name, time:s.time});
+        occ.push({classId:s.id, dateIso:isoDate(d), className:s.name, time:classTimeOn(s, isoDate(d))});
         d.setDate(d.getDate()+7);
       }
     });
@@ -3071,7 +3130,7 @@
   function isClassPast(c, dateIso){
     if(!c || !dateIso) return false;
     try{
-      const startMs = studioInstantMs(dateIso, (c.time||'00:00'));
+      const startMs = studioInstantMs(dateIso, (classTimeOn(c, dateIso)||'00:00'));
       if(isNaN(startMs)) return false;
       return startMs + ((c.durationMinutes||60)*60000) < nowMs();
     }catch(e){ return false; }
@@ -5834,6 +5893,7 @@
     let inner = '';
     const hideHeader = state.view === 'welcome' || state.view === 'gate';
     if(!hideHeader) inner += renderHeader();
+    if(!hideHeader && state.studentSession) inner += agBannerHtml();
 
     // S48 (23 sept, demande explicite d'Amélie) : bandeau FIXE EN HAUT DE TOUTES LES PAGES élève
     // (pas seulement dans "Mon compte") tant qu'un consentement (Reconnaissance des risques)
@@ -5874,6 +5934,7 @@
     inner += '</div>';
 
     app.innerHTML = inner;
+    const agMore = document.getElementById('ag-more'); if(agMore) agMore.addEventListener('click', openAgPopup);
 
     // Accent personnalisé de Gérer : n'affecte que #app pendant qu'on est dans
     // les vues admin/présences déverrouillées, choisi par le gestionnaire
@@ -5952,6 +6013,7 @@
     }
 
     ensureHealthGate();
+    ensureAgPopup();
     ensureFreeThuPopup();
   }
 
@@ -6302,7 +6364,7 @@
     if(_past){
       return `
         <div class="class-tile" style="opacity:.5;border-left-color:var(--border);">
-          <div class="class-time">${c.time} <span style="color:var(--chalk);font-weight:700;">\u00b7 ${categoryLabel(c.category)}</span></div>
+          <div class="class-time">${c.time} <span style="color:var(--chalk);font-weight:700;">\u00b7 ${categoryLabel(c.category)}</span></div>${c.timeChanged ? `<div style="font-size:12px;color:var(--amber);font-weight:600;">Exceptionnellement à ${escapeHtml(c.time)}</div>` : ''}
           <div class="class-name" style="color:var(--chalk-dim);">${escapeHtml(c.name)}</div>
           <div class="class-spots" style="color:var(--chalk-dim);">Cours terminé</div>
         </div>`;
@@ -6310,7 +6372,7 @@
     const tileInner = `
       <div class="class-tile ${full?'full':''}"${tileStyle} data-action="open-class" data-class="${c.id}" data-date="${dateIso}">
         ${flBadge}
-        <div class="class-time">${c.time} <span style="color:var(--chalk);font-weight:700;">· ${categoryLabel(c.category)}</span> ${isContributionClass(c) ? '<span style="color:var(--sage);">\u00b7 contribution volontaire</span>' : (c.free ? '<span style="color:var(--sage);">\u00b7 gratuit</span>' : '')}</div>
+        <div class="class-time">${c.time} <span style="color:var(--chalk);font-weight:700;">· ${categoryLabel(c.category)}</span> ${isContributionClass(c) ? '<span style="color:var(--sage);">\u00b7 contribution volontaire</span>' : (c.free ? '<span style="color:var(--sage);">\u00b7 gratuit</span>' : '')}</div>${c.timeChanged ? `<div style="font-size:12px;color:var(--amber);font-weight:600;">Exceptionnellement à ${escapeHtml(c.time)}</div>` : ''}
         <div class="class-name" style="color:${nameColor};">${escapeHtml(c.name)}${isProgram ? ` <span style="color:var(--amber);font-size:11px;">· ${programOrEventWord(c)}</span>` : ''}</div>
         ${flNote}
         ${c.publicNote ? `<div style="color:var(--sage);font-size:11px;line-height:1.3;margin-top:2px;">\u{1F4CC} ${escapeHtml(c.publicNote)}</div>` : ''}
@@ -6337,10 +6399,10 @@
       const dateIso = isoDate(d);
       const dayClasses = state.data.classes.filter(c=>c.dayOfWeek===i)
         .filter(c=> (!c.startDate || dateIso >= c.startDate) && (!c.endDate || dateIso <= c.endDate))
-        .sort((a,b)=>a.time.localeCompare(b.time));
+        .sort((a,b)=>classTimeOn(a,dateIso).localeCompare(classTimeOn(b,dateIso)));
       if(dayClasses.length) anyClass = true;
-      const morning = dayClasses.filter(c=>c.time < '12:01');
-      const afternoon = dayClasses.filter(c=>c.time >= '12:01');
+      const morning = dayClasses.filter(c=>classTimeOn(c,dateIso) < '12:01');
+      const afternoon = dayClasses.filter(c=>classTimeOn(c,dateIso) >= '12:01');
       if(morning.length) weekHasMorning = true;
       if(afternoon.length) weekHasAfternoon = true;
       return {d, i, dateIso, dayClasses, morning, afternoon};
@@ -6400,7 +6462,7 @@
               return `
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;">
                   <span style="color:var(--chalk-dim);font-family:var(--font-d);font-size:11px;min-width:50px;">${dayShort} ${formatDayNum(d)}</span>
-                  <span style="flex:1;padding:0 10px;">${c?escapeHtml(c.name):'—'} · ${c?c.time:''}</span>
+                  <span style="flex:1;padding:0 10px;">${c?escapeHtml(getEffectiveClass(c,b.dateIso).name):'—'} · ${c?classTimeOn(c,b.dateIso):''}</span>
                   ${statusBadge(b.status)}
                   <button class="small-btn" style="margin-left:8px;" data-action="open-add-to-calendar" data-class="${b.classId}" data-date="${b.dateIso}" title="Ajouter au calendrier">📅</button>
                   <button class="small-btn" style="margin-left:8px;" data-action="student-cancel-booking" data-id="${b.id}" title="Annuler cette réservation">✕</button>
@@ -7282,10 +7344,10 @@
       const dateIso = isoDate(d);
       const dayClasses = state.data.classes.filter(c=>c.dayOfWeek===i)
         .filter(c=> (!c.startDate || dateIso >= c.startDate) && (!c.endDate || dateIso <= c.endDate))
-        .sort((a,b)=>a.time.localeCompare(b.time));
+        .sort((a,b)=>classTimeOn(a,dateIso).localeCompare(classTimeOn(b,dateIso)));
       if(dayClasses.length) anyClass = true;
-      const morning = dayClasses.filter(c=>c.time < '12:01');
-      const afternoon = dayClasses.filter(c=>c.time >= '12:01');
+      const morning = dayClasses.filter(c=>classTimeOn(c,dateIso) < '12:01');
+      const afternoon = dayClasses.filter(c=>classTimeOn(c,dateIso) >= '12:01');
       if(morning.length) weekHasMorning = true;
       if(afternoon.length) weekHasAfternoon = true;
       return {d, i, dateIso, dayClasses, morning, afternoon};
@@ -9800,7 +9862,7 @@
         <div class="modal" style="max-width:460px;${warnStyle}">
           <button class="close-x" data-action="close-modal">✕</button>
           <h3>${escapeHtml(c.name)}</h3>
-          <p class="muted">${DAYS[c.dayOfWeek]} ${c.time} · ${dateIso}</p>
+          <p class="muted">${DAYS[c.dayOfWeek]} ${classTimeOn(c, dateIso)} · ${dateIso}</p>
           <label>Participants confirmés (${participants.length})</label>
           <ul class="link-list">${participantRows}</ul>
           ${waitlist.length ? `<label style="margin-top:10px;">Liste d\u2019attente (${waitlist.length})</label><ul class="link-list">${waitlist.map(b=>`<li>${studentLinkHtml(b.studentName, b.studentEmail, b.profileId)}</li>`).join('')}</ul>` : ''}
@@ -9821,10 +9883,12 @@
           <label style="margin-top:18px;">Modifier ce cours pour cette date seulement</label>
           <p class="muted" style="font-size:11px;margin-top:-2px;">Ne touche pas à l’horaire régulier — seulement cette date.</p>
           <input id="ov-name" placeholder="Nom (vide = ${escapeHtml(c.name)})" value="${escapeHtml(ov&&ov.name?ov.name:'')}">
+          <label style="margin-top:8px;">Heure pour cette date</label>
+          <input id="ov-time" type="time" value="${escapeHtml(classTimeOn(c, dateIso))}">
           <input id="ov-capacity" type="number" min="0" style="margin-top:8px;" placeholder="Places (vide = ${c.capacity})" value="${ov&&ov.capacity!=null&&ov.capacity!==''?ov.capacity:''}">
           <div class="btn-row">
             <button class="btn btn-primary" data-action="save-class-override" data-class="${classId}" data-date="${dateIso}">Enregistrer</button>
-            ${ov && (ov.name||ov.capacity!=null) ? `<button class="btn btn-secondary" data-action="clear-class-override" data-class="${classId}" data-date="${dateIso}">Retirer</button>` : ''}
+            ${ov && (ov.name||ov.time||ov.capacity!=null) ? `<button class="btn btn-secondary" data-action="clear-class-override" data-class="${classId}" data-date="${dateIso}">Retirer</button>` : ''}
           </div>
           ${!(ov&&ov.cancelled) ? `
           <label style="display:flex;align-items:center;gap:8px;margin-top:10px;">
@@ -10114,7 +10178,7 @@
     } else if(m.type === 'contribution'){
       const ct = m.payload;
       const cc = state.data.classes.find(cl=>cl.id===ct.classId);
-      const when = cc ? formatFullClassDateTime(ct.dateIso, cc.time, cc.durationMinutes) : '';
+      const when = cc ? formatFullClassDateTime(ct.dateIso, classTimeOn(cc, ct.dateIso), cc.durationMinutes) : '';
       const rb = !!(cc && isRainbowClass(cc));
       // Même message pour tous les cours à contribution ; seul l'accent change (🏳️‍🌈 rose pour Queers & Allies, 💚 sauge pour les autres).
       const accRgb = rb ? '224,160,196' : '147,180,143';
@@ -10156,7 +10220,7 @@
     } else if(m.type === 'booking-confirmed'){
       const bc = m.payload;
       const cc = state.data.classes.find(cl=>cl.id===bc.classId);
-      const when = cc ? formatFullClassDateTime(bc.dateIso, cc.time, cc.durationMinutes) : '';
+      const when = cc ? formatFullClassDateTime(bc.dateIso, classTimeOn(cc, bc.dateIso), cc.durationMinutes) : '';
       const ri = bc.repeatInfo;
       const riOk = ri ? ri.results.filter(x=>x.status==='ok').length : 0;
       const riWait = ri ? ri.results.filter(x=>x.status==='wait').length : 0;
@@ -10788,7 +10852,7 @@
             const ec = getEffectiveClass(c, dI);
             if(ec && ec.cancelled) return '';
             const n = state.data.bookings.filter(b=>b.classId===c.id && b.dateIso===dI && b.status==='confirmee').length;
-            return `<li><span>${escapeHtml((ec||c).name)} · ${escapeHtml(c.time||'')} <span style="color:var(--chalk-dim);font-size:11px;">(${n} inscrit·e${n>1?'s':''})</span></span><span>${n ? `<button class="small-btn" data-action="mg-add-class" data-class="${escapeHtml(c.id)}" data-date="${escapeHtml(dI)}">➕ Ajouter</button>` : ''}</span></li>`;
+            return `<li><span>${escapeHtml((ec||c).name)} · ${escapeHtml(classTimeOn(c, dI))} <span style="color:var(--chalk-dim);font-size:11px;">(${n} inscrit·e${n>1?'s':''})</span></span><span>${n ? `<button class="small-btn" data-action="mg-add-class" data-class="${escapeHtml(c.id)}" data-date="${escapeHtml(dI)}">➕ Ajouter</button>` : ''}</span></li>`;
           }).join('');
           if(!rowsHtml) rowsHtml = '<li style="color:var(--chalk-dim);">Aucun cours ce jour-là.</li>';
         }
@@ -11271,7 +11335,7 @@
         <div class="modal" style="max-width:340px;">
           <button class="close-x" data-action="close-modal">✕</button>
           <h3>Ajouter au calendrier</h3>
-          ${cRaw ? `<p class="muted" style="color:var(--chalk-dim);">${escapeHtml(cRaw.name)} — ${formatFullClassDateTime(dateIso, cRaw.time, cRaw.durationMinutes)}</p>` : ''}
+          ${cRaw ? `<p class="muted" style="color:var(--chalk-dim);">${escapeHtml(cRaw.name)} — ${formatFullClassDateTime(dateIso, classTimeOn(cRaw, dateIso), cRaw.durationMinutes)}</p>` : ''}
           <div class="btn-row" style="flex-direction:column;gap:8px;">
             <button class="btn btn-primary" style="width:100%;" data-action="add-to-google-calendar" data-class="${classId}" data-date="${dateIso}">Google Calendar</button>
             <button class="btn btn-secondary" style="width:100%;" data-action="add-to-ics-calendar" data-class="${classId}" data-date="${dateIso}">Apple Calendar / Outlook (.ics)</button>
@@ -16532,7 +16596,7 @@
       if(entry){
         entry.note = '';
         entry.updatedAt = Date.now();
-        if(!entry.name && (entry.capacity==null || entry.capacity==='') && !entry.cancelled){
+        if(!entry.name && !entry.time && (entry.capacity==null || entry.capacity==='') && !entry.cancelled){
           state.data.classOverrides = state.data.classOverrides.filter(o=>o.id!==entry.id);
         }
       }
@@ -16555,6 +16619,9 @@
         state.data.classOverrides.push(entry);
       }
       entry.name = name;
+      const baseClass = state.data.classes.find(cl=>cl.id===classId);
+      const newTime = document.getElementById('ov-time').value;
+      entry.time = (newTime && baseClass && newTime !== baseClass.time) ? newTime : '';
       entry.capacity = capacity;
       entry.updatedAt = Date.now();
       await persist();
@@ -16567,6 +16634,7 @@
       let entry = getClassOverride(classId, dateIso);
       if(entry){
         entry.name = '';
+        entry.time = '';
         entry.capacity = null;
         entry.updatedAt = Date.now();
         if(!entry.note && !entry.cancelled){
