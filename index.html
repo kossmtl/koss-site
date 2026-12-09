@@ -139,6 +139,15 @@
   "offers": { "@type": "Offer", "price": "45", "priceCurrency": "CAD", "url": "https://kossmtl.ca/#parents-enfants", "availability": "https://schema.org/InStock" }
 }
 </script>
+<style>
+/* Horaire complet : colonnes de jours égales, une ligne = 30 min (20 px), partout pareil */
+.horaire-table{ table-layout:fixed; }
+.horaire-table col.h-col-heure{ width:80px; }
+.horaire-table tbody tr{ height:20px; }
+.horaire-table td.h-block, .horaire-table td.h-blank{ height:20px; padding:0 4px; overflow:hidden; }
+.horaire-table td.h-heure{ height:20px; padding:0 2px; white-space:nowrap; font-size:11.5px; }
+.horaire-table td.h-pink{ white-space:normal; font-size:11px; line-height:1.1; }
+</style>
 </head>
 <body>
 <div class="fab-scroll-track">
@@ -1000,101 +1009,42 @@
     </div>
     <div class="horaire-table-wrap">
       <table class="horaire-table">
+        <colgroup><col class="h-col-heure"><col><col><col><col><col><col><col></colgroup>
         <thead>
-          <tr>
-            <th class="h-heure-head">Heure</th>
-            <th>Lundi</th><th>Mardi</th><th>Mercredi</th><th>Jeudi</th><th>Vendredi</th><th>Samedi</th><th>Dimanche</th>
-          </tr>
-        </thead>
+<tr>
+<th class="h-heure-head">Heure</th>
+<th>Lundi</th><th>Mardi</th><th>Mercredi</th><th>Jeudi</th><th>Vendredi</th><th>Samedi</th><th>Dimanche</th>
+</tr>
+</thead>
         <tbody>
-          <tr>
-            <td class="h-heure">7:00 · 8:00</td>
-            <td class="h-blank"></td>
-            <td class="h-blank"></td>
-            <td class="h-blank"></td>
-            <td class="h-blank"></td>
-            <td class="h-block h-os" rowspan="2">OPEN STUDIO*</td>
-            <td class="h-blank"></td>
-            <td class="h-block h-os" rowspan="9">OPEN STUDIO*</td>
-          </tr>
-          <tr>
-            <td class="h-heure">8:00 · 9:00</td>
-            <td class="h-blank"></td>
-            <td class="h-blank"></td>
-            <td class="h-blank"></td>
-            <td class="h-blank"></td>
-            <td class="h-blank"></td>
-          </tr>
-          <tr>
-            <td class="h-heure">9:00 · 10:00</td>
-            <td class="h-block h-os" rowspan="7">OPEN STUDIO*</td>
-            <td class="h-block h-os" rowspan="7">OPEN STUDIO*</td>
-            <td class="h-block h-os" rowspan="7">OPEN STUDIO*</td>
-            <td class="h-block h-os" rowspan="3">OPEN STUDIO*</td>
-            <td class="h-block h-cyan">Muay Thaï</td>
-            <td class="h-blank"></td>
-          </tr>
-          <tr>
-            <td class="h-heure">10:00 · 11:00</td>
-            <td class="h-block h-os" rowspan="2">OPEN STUDIO*</td>
-            <td class="h-block h-sage">Kids<br>Essentials</td>
-          </tr>
-          <tr>
-            <td class="h-heure">11:00 · 12:00</td>
-            <td class="h-block h-dark">GI &amp; NOGI<br>Performance</td>
-          </tr>
-          <tr>
-            <td class="h-heure">12:00 · 13:00</td>
-            <td class="h-block h-dark">NOGI (Gratuit)<br>Skills/Essentials</td>
-            <td class="h-block h-tan" rowspan="2">Yoga<br>(12h00-13h30)</td>
-            <td class="h-block h-os" rowspan="9">OPEN STUDIO*</td>
-          </tr>
-          <tr>
-            <td class="h-heure">13:00 · 14:00</td>
-            <td class="h-block h-os" rowspan="3">OPEN STUDIO*</td>
-          </tr>
-          <tr>
-            <td class="h-heure">14:00 · 15:00</td>
-            <td class="h-block h-os" rowspan="7">OPEN STUDIO*</td>
-          </tr>
-          <tr>
-            <td class="h-heure">15:00 · 16:00</td>
-          </tr>
-          <tr>
-            <td class="h-heure">16:00 · 17:00</td>
-            <td class="h-blank"></td>
-            <td class="h-blank"></td>
-            <td class="h-blank"></td>
-            <td class="h-blank"></td>
-            <td class="h-block h-pink">QUEERS &amp; ALLIES**</td>
-          </tr>
-          <tr>
-            <td class="h-heure">17:00 · 18:00</td>
-            <td class="h-block h-sage">Kids<br>Skills</td>
-            <td class="h-block h-cyan">Muay Thaï</td>
-            <td class="h-block h-sage">Kids<br>Skills/Essentials</td>
-            <td class="h-block h-cyan">Muay Thaï</td>
-            <td class="h-block h-os" rowspan="4">OPEN STUDIO*</td>
-          </tr>
-          <tr>
-            <td class="h-heure">18:00 · 19:00</td>
-            <td class="h-block h-dark">Intro au BJJ</td>
-            <td class="h-block h-dark">GI<br>Essentials</td>
-            <td class="h-block h-dark">Intro au BJJ</td>
-            <td class="h-block h-dark">GI<br>Essentials</td>
-          </tr>
-          <tr>
-            <td class="h-heure">19:00 · 20:00</td>
-            <td class="h-block h-dark">NOGI<br>Skills</td>
-            <td class="h-block h-tan" rowspan="2">Yoga<br>(19h30-21h00)</td>
-            <td class="h-block h-dark">NOGI<br>Skills</td>
-            <td class="h-block h-tan" rowspan="2">Yoga<br>(19h30-21h00)</td>
-          </tr>
-          <tr>
-            <td class="h-heure">20:00 · 21:00</td>
-            <td class="h-block h-os">OPEN STUDIO*</td>
-            <td class="h-block h-os">OPEN STUDIO*</td>
-          </tr>
+          <tr><td class="h-heure" rowspan="2">7:00 · 8:00</td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-block h-os" rowspan="4">OPEN STUDIO*</td><td class="h-blank"></td><td class="h-block h-os" rowspan="18">OPEN STUDIO*</td></tr>
+          <tr><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td></tr>
+          <tr><td class="h-heure" rowspan="2">8:00 · 9:00</td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td></tr>
+          <tr><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td></tr>
+          <tr><td class="h-heure" rowspan="2">9:00 · 10:00</td><td class="h-block h-os" rowspan="14">OPEN STUDIO*</td><td class="h-block h-os" rowspan="14">OPEN STUDIO*</td><td class="h-block h-os" rowspan="14">OPEN STUDIO*</td><td class="h-block h-os" rowspan="6">OPEN STUDIO*</td><td class="h-block h-cyan" rowspan="2">Muay Thaï</td><td class="h-blank"></td></tr>
+          <tr><td class="h-blank"></td></tr>
+          <tr><td class="h-heure" rowspan="2">10:00 · 11:00</td><td class="h-block h-os" rowspan="4">OPEN STUDIO*</td><td class="h-block h-sage" rowspan="2">Kids<br/>Essentials</td></tr>
+          <tr></tr>
+          <tr><td class="h-heure" rowspan="2">11:00 · 12:00</td><td class="h-block h-dark" rowspan="2">GI &amp; NOGI<br/>Performance</td></tr>
+          <tr></tr>
+          <tr><td class="h-heure" rowspan="2">12:00 · 13:00</td><td class="h-block h-dark" rowspan="2">NOGI (Gratuit)<br/>Skills/Essentials</td><td class="h-block h-tan" rowspan="3">Yoga<br/>(12h00-13h30)</td><td class="h-block h-os" rowspan="18">OPEN STUDIO*</td></tr>
+          <tr></tr>
+          <tr><td class="h-heure" rowspan="2">13:00 · 14:00</td><td class="h-block h-os" rowspan="6">OPEN STUDIO*</td></tr>
+          <tr><td class="h-block h-os" rowspan="15">OPEN STUDIO*</td></tr>
+          <tr><td class="h-heure" rowspan="2">14:00 · 15:00</td></tr>
+          <tr></tr>
+          <tr><td class="h-heure" rowspan="2">15:00 · 16:00</td></tr>
+          <tr></tr>
+          <tr><td class="h-heure" rowspan="2">16:00 · 17:00</td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-block h-pink" rowspan="2">QUEERS &amp; ALLIES**</td></tr>
+          <tr><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td></tr>
+          <tr><td class="h-heure" rowspan="2">17:00 · 18:00</td><td class="h-block h-sage" rowspan="2">Kids<br/>Skills</td><td class="h-block h-cyan" rowspan="2">Muay Thaï</td><td class="h-block h-sage" rowspan="2">Kids<br/>Skills/Essentials</td><td class="h-block h-cyan" rowspan="2">Muay Thaï</td><td class="h-block h-os" rowspan="8">OPEN STUDIO*</td></tr>
+          <tr></tr>
+          <tr><td class="h-heure" rowspan="2">18:00 · 19:00</td><td class="h-block h-dark" rowspan="2">Intro au BJJ</td><td class="h-block h-dark" rowspan="2">GI<br/>Essentials</td><td class="h-block h-dark" rowspan="2">Intro au BJJ</td><td class="h-block h-dark" rowspan="2">GI<br/>Essentials</td></tr>
+          <tr></tr>
+          <tr><td class="h-heure" rowspan="2">19:00 · 20:00</td><td class="h-block h-dark" rowspan="2">NOGI<br/>Skills</td><td class="h-blank"></td><td class="h-block h-dark" rowspan="2">NOGI<br/>Skills</td><td class="h-blank"></td></tr>
+          <tr><td class="h-block h-tan" rowspan="3">Yoga<br/>(19h30-21h00)</td><td class="h-block h-tan" rowspan="3">Yoga<br/>(19h30-21h00)</td></tr>
+          <tr><td class="h-heure" rowspan="2">20:00 · 21:00</td><td class="h-block h-os" rowspan="2">OPEN STUDIO*</td><td class="h-block h-os" rowspan="2">OPEN STUDIO*</td></tr>
+          <tr></tr>
         </tbody>
       </table>
     </div>
