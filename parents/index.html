@@ -65,6 +65,10 @@ footer{background:#FBFAF7;border-top:1px solid #E4DFD5;padding:34px 0 60px;font-
 
 <!-- Annulations : les bannières des cours d'enfants annulés dans l'app s'ajoutent ici automatiquement (voir le script en bas). Cette bannière manuelle sert de secours : elle disparaît le lendemain de data-until, ou dès que l'app annonce la même date (data-date). -->
 <div class="alerts" aria-live="polite">
+  <div class="alert" data-until="2027-01-13">
+    <div class="l1"><strong>Vacances de Noël :</strong> pause des cours pour enfants</div>
+    <div class="l2">Le dernier cours pour enfants est le mercredi 16 décembre. Les cours reprennent le mercredi 13 janvier 2027. Les abonnements enfants sont prolongés de 1 mois.</div>
+  </div>
   <div class="alert" data-until="2026-10-03" data-date="2026-10-03">
     <div class="l1"><strong>Samedi 3 octobre :</strong> Kids Essentials (10 h)</div>
     <div class="l2">Cours annulé en raison de la compétition au centre Pierre-Charbonneau.</div>
@@ -201,7 +205,7 @@ footer{background:#FBFAF7;border-top:1px solid #E4DFD5;padding:34px 0 60px;font-
       .then(function(d){
         var today=d.today, classes={}, notes={}, byDate={};
         (d.classes||[]).forEach(function(c){ classes[c.id]=c; });
-        function mark(date,classId){ if(!classes[classId]||date<today) return; (byDate[date]=byDate[date]||{})[classId]=true; }
+        function mark(date,classId){ if(!classes[classId]||date<today||(date>='2026-12-17'&&date<='2027-01-12')) return; (byDate[date]=byDate[date]||{})[classId]=true; }
 
         (d.overrides||[]).forEach(function(o){
           if(o.note) notes[o.classId+'|'+o.dateIso]=String(o.note).trim();

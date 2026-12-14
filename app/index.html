@@ -2082,7 +2082,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-12-08-evenement-ag';
+  const APP_BUILD = '2026-12-14-vacances-noel';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -2839,6 +2839,53 @@
     else { state.bookingDayOnly = false; state.bookingSelectedDate = null; state.weekOffset = 1; }
     state.modal = null;
     render();
+  }
+  // ===== Vacances de Noël 2026 — cours enfants (17 déc. au 12 janv.) : annulations, +30 jours aux abonnements illimités enfants, note + courriel =====
+  const XMAS_FROM = '2026-12-17', XMAS_TO = '2027-01-12', XMAS_DAYS = 30;
+  const XMAS_NOTE = 'Vacances de Noël. Les cours pour enfants reprennent le mercredi 13 janvier 2027.';
+  function xmasActive(){ try{ return todayIso() < '2027-01-13'; }catch(e){ return false; } }
+  function xmasEachDate(fn){
+    const kids = (state.data.classes||[]).filter(c=>c.category==='enfants' && !(c.startDate && c.endDate));
+    kids.forEach(c=>{
+      for(let d=new Date(XMAS_FROM+'T12:00:00'); isoDate(d) <= XMAS_TO; d.setDate(d.getDate()+1)){
+        if((d.getDay()+6)%7 === c.dayOfWeek) fn(c, isoDate(d));
+      }
+    });
+  }
+  function xmasMissingCancels(){
+    const out = [];
+    xmasEachDate((c,iso)=>{ const o = getClassOverride(c.id, iso); if(!(o && o.cancelled)) out.push({c, iso}); });
+    return out;
+  }
+  function xmasMemberships(){
+    const today = todayIso();
+    return (state.data.memberships||[]).filter(m=>
+      m.type==='illimite' && m.status==='active' && !m.isContribution && !m.xmasExt2026 && !isScheduledFuture(m) &&
+      (m.categories||[]).includes('enfants') && m.endDate && m.endDate >= today);
+  }
+  function xmasBookingsInRange(){
+    const kidIds = new Set((state.data.classes||[]).filter(c=>c.category==='enfants').map(c=>c.id));
+    return (state.data.bookings||[]).filter(b=>kidIds.has(b.classId) && b.dateIso>=XMAS_FROM && b.dateIso<=XMAS_TO && b.status==='confirmee').length;
+  }
+  function xmasNoteText(names, newEnd){
+    return 'Vacances de Noël : le dernier cours pour enfants avant les fêtes est le mercredi 16 décembre, et les cours reprennent le mercredi 13 janvier 2027.\n\n' +
+      'Pour compenser, nous avons ajouté 1 mois (' + XMAS_DAYS + ' jours) à l’abonnement de ' + names + '. Nouvelle date de fin : ' + new Date(newEnd+'T12:00:00').toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric'}) + '.\n\nJoyeuses fêtes !';
+  }
+  function xmasCardHtml(){
+    const ms = xmasMemberships(), miss = xmasMissingCancels();
+    if(!ms.length && !miss.length){
+      const done = (state.data.memberships||[]).filter(m=>m.xmasExt2026).length;
+      return (done && xmasActive()) ? adminCard('xmas-kids', '✅ Vacances de Noël enfants : fait', `<p class="muted" style="color:var(--chalk-dim);">${done} abonnement(s) prolongé(s) de ${XMAS_DAYS} jours, cours annulés du 17 décembre au 12 janvier.</p>`, 'var(--sage)', 'var(--sage)', false) : '';
+    }
+    const rows = ms.map(m=>`<tr><td>${escapeHtml(m.studentName||m.studentEmail||'')}</td><td>${escapeHtml(m.planName||'')}</td><td>${escapeHtml(m.endDate)} → <strong>${escapeHtml(addDaysIsoFrom(m.endDate, XMAS_DAYS))}</strong></td></tr>`).join('');
+    const nb = xmasBookingsInRange();
+    return adminCard('xmas-kids', `Vacances de Noël — cours enfants (${ms.length} abonnement(s))`, `
+      <p class="muted" style="color:var(--chalk-dim);">Dernier cours : mercredi 16 décembre. Reprise : mercredi 13 janvier 2027. Un seul clic fait tout, une seule fois : (1) annule les cours enfants du 17 décembre au 12 janvier avec la raison « Vacances de Noël » (${miss.length} date(s) à annuler), (2) ajoute ${XMAS_DAYS} jours à chaque abonnement illimité enfants actif ci-dessous, (3) envoie une note dans l’app et un courriel aux parents.</p>
+      ${nb ? `<p style="color:var(--amber);font-size:12.5px;">⚠️ ${nb} réservation(s) enfants confirmée(s) pendant la pause : elles ne sont pas modifiées.</p>` : ''}
+      <div class="btn-row" style="margin-bottom:10px;"><button class="btn btn-primary" data-action="apply-xmas-kids">Prolonger et avertir (${ms.length})</button></div>
+      <div id="xmas-results"></div>
+      ${ms.length ? `<table><tr><th>Enfant</th><th>Abonnement</th><th>Fin</th></tr>${rows}</table>` : ''}
+    `, 'var(--sage)', 'var(--sage)', true);
   }
   // ===== Assemblée générale du 14 déc. 2026 (élèves seulement). Disparaît tout seul le 14 à 21 h. =====
   const AG_LS_KEY = 'koss_ag_2026_12_14_popup';
@@ -7944,6 +7991,8 @@
         return adminCard('inactivity', `Inactivité des comptes${reqs.length ? ' — '+reqs.length+' demande(s) à traiter' : ''}`, reqHtml + othersHtml,
           reqs.length ? 'var(--amber)' : null, reqs.length ? 'var(--amber)' : null, reqs.length > 0);
       })()}
+
+      ${xmasCardHtml()}
 
       ${(()=>{
         const needReminder = accountsNeedingConsentReminder();
@@ -16716,6 +16765,54 @@
       await persist();
       render();
       showToast('Exception retirée — l’horaire régulier s’applique de nouveau.');
+    }
+    else if(action==='apply-xmas-kids'){
+      const btn = e.currentTarget; btn.disabled = true;
+      const mgr = currentManager();
+      const ms = xmasMemberships(), miss = xmasMissingCancels();
+      if(!ms.length && !miss.length){ showToast('Rien à faire : déjà appliqué.'); return; }
+      const now = Date.now();
+      miss.forEach(({c, iso})=>{
+        let o = getClassOverride(c.id, iso);
+        if(!o){ o = {id:uid(), classId:c.id, dateIso:iso, name:'', capacity:null, note:'', createdAt:now}; state.data.classOverrides.push(o); }
+        o.cancelled = true; o.hideFromSchedule = false;
+        if(!o.note) o.note = XMAS_NOTE;
+        o.updatedAt = now;
+      });
+      const byAcct = {};
+      ms.forEach(m=>{
+        const old = m.endDate, nw = addDaysIsoFrom(old, XMAS_DAYS);
+        m.endDate = nw; m.xmasExt2026 = {days:XMAS_DAYS, from:old, at:now};
+        const email = (m.studentEmail||'').toLowerCase(); if(!email) return;
+        const acct = findStudentAccount(email);
+        let child = m.studentName || '';
+        if(m.profileId && acct){ const fm = (acct.familyMembers||[]).find(f=>f.id===m.profileId); if(fm) child = fm.name || child; }
+        state.data.sharedItems.push({
+          id: uid(), kind:'text', category:'Coach', text: xmasNoteText(child||'votre enfant', nw),
+          anonymous:false, recipientType:'student', recipientManagerId:null,
+          recipientOwnerKey: notebookOwnerKey(email, m.profileId||null),
+          senderOwnerKey: mgr ? mgr.name : 'Coach', status:'delivered', createdAt: now, decidedAt: null,
+        });
+        (byAcct[email] = byAcct[email] || {acct, preview:xmasNoteText(child||'votre enfant', nw)});
+      });
+      try{ await persist(); }catch(err){ console.error('xmas:', err); showToast('Échec de la sauvegarde : rien n’a été confirmé. Recharge la page et réessaie.'); btn.disabled = false; return; }
+      render();
+      const emails = Object.keys(byAcct);
+      showToast(ms.length + ' abonnement(s) prolongé(s), cours annulés. Envoi des courriels…');
+      let ok = 0, fail = 0;
+      for(let i=0;i<emails.length;i++){
+        const em = emails[i], a = byAcct[em].acct;
+        try{
+          const r = await sb.functions.invoke('koss-send-message-notification', {body:{
+            email: em, firstName: a ? (a.firstName || (a.name||'').split(' ')[0] || a.name) : em,
+            preview: 'Vacances de Noël : ton abonnement enfants a été prolongé de 1 mois.', context:'note',
+            senderName: (mgr||{}).name || ''
+          }});
+          if(r && r.error) throw r.error; ok++;
+        }catch(err){ console.error('xmas courriel', em, err); fail++; }
+        await new Promise(r=>setTimeout(r,700));
+      }
+      showToast(fail ? ok+' courriels envoyés, '+fail+' échec(s).' : emails.length+' courriel(s) envoyé(s).');
     }
     else if(action==='toggle-cancel-class-occurrence'){
       const classId = e.currentTarget.dataset.class;
