@@ -6268,14 +6268,24 @@
     const a = state.studentSession ? findStudentAccount(state.studentSession.email) : null;
     return { name:(a&&a.name)||'', isMgr:false };
   }
+  // Ouverture au public : 1er février 2027. Avant, seules les personnes à qui Amélie a donné l'accès (et les gestionnaires) entrent.
+  const TK_LAUNCH = new Date(2027, 1, 1).getTime();
+  function tkBeforeLaunch(){ return Date.now() < TK_LAUNCH; }
   function tkHasAccess(){ return !!(TK.data && (TK.data.is_manager || TK.data.status==='active')); }
   function tkPendingCount(){ return TK.data && TK.data.members ? TK.data.members.filter(m=>m.status==='pending').length : 0; }
 
+  function tkStudentButtonHtml(email, name){
+    const mem = TK.data && TK.data.members ? TK.data.members.find(m=>String(m.email).toLowerCase()===String(email).toLowerCase()) : null;
+    if(mem && mem.status==='active')
+      return '<div class="btn-row"><span style="font-size:13px;color:var(--sage);align-self:center;">Accès aux tâches K-OSS : oui</span><button class="btn btn-secondary" data-action="tk-student-revoke" data-email="'+escapeHtml(email)+'">Retirer l’accès</button></div>';
+    return '<div class="btn-row"><button class="btn btn-secondary" data-action="tk-student-grant" data-email="'+escapeHtml(email)+'" data-name="'+escapeHtml(name||'')+'">Donner accès aux tâches K-OSS</button></div>';
+  }
   function tkHeaderButton(){
     if(!state.studentSession && !state.adminUnlocked) return '';
     const locked = !(state.adminUnlocked || (TK.data && TK.data.status==='active'));
     const lock = locked ? ' <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Accès à demander" style="vertical-align:-2px;margin-left:4px;"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' : '';
-    return '<button type="button" class="small-btn" data-action="tk-open" style="border-color:var(--sage);color:var(--sage);font-weight:700;">Tâches K-OSS'+lock+'</button>';
+    return '<button type="button" class="small-btn" data-action="tk-open" style="border-color:var(--sage);color:var(--sage);font-weight:700;">Tâches K-OSS'+lock+'</button>'
+      + (locked && tkBeforeLaunch() ? '<span style="font-size:11px;color:var(--chalk-dim);align-self:center;">En construction · février 2027</span>' : '');
   }
 
   // ----- vues -----
@@ -6285,6 +6295,11 @@
       return '<div class="tk-card"><h2>Tâches K-OSS</h2><p style="margin:0;font-size:14px;color:#C4CCC2;">Cette section n’est pas encore activée. Réessaie plus tard.</p></div>';
     }
     if(!TK.data) return '<div class="tk-card"><p style="margin:0;color:#C4CCC2;">Chargement…</p></div>';
+    if(tkBeforeLaunch() && st!=='pending'){
+      return '<div class="tk-card"><h2>Tâches K-OSS</h2>'
+        + '<p style="margin:0;font-size:14.5px;line-height:1.5;color:#E9E6D5;">Cette section est en construction. Elle sera ouverte à partir de février 2027.</p>'
+        + '<p style="margin:0;font-size:13.5px;line-height:1.5;color:#C4CCC2;">Tu pourras alors envoyer ta demande pour faire partie de l’équipe qui garde le gym propre.</p></div>';
+    }
     if(st==='pending'){
       return '<div class="tk-card"><h2>Demande envoyée</h2>'
         + '<p style="margin:0;font-size:14.5px;line-height:1.5;">Amélie va la voir bientôt. Tu recevras l’accès dès qu’elle l’accepte, et le bouton s’ouvrira pour toi.</p>'
@@ -6520,6 +6535,13 @@
     })();
 
     // gestionnaire
+    else if(action==='tk-student-grant' || action==='tk-student-revoke') await busy(async()=>{
+      try{
+        if(action==='tk-student-grant') await rpc('koss_tasks_grant', { p_email: email, p_name: node.dataset.name||'' });
+        else await rpc('koss_tasks_remove', { p_email: email });
+        await tkLoad(); showToast(action==='tk-student-grant' ? 'Accès donné aux tâches K-OSS.' : 'Accès retiré.'); render();
+      }catch(err){ console.error(err); showToast('Action impossible. Le SQL est-il à jour ?'); }
+    })();
     else if(action==='tk-accept' || action==='tk-refuse') await busy(async()=>{
       try{ await rpc('koss_tasks_decide', { p_email: email, p_accept: action==='tk-accept' }); showToast(action==='tk-accept' ? 'Ajouté à l’équipe.' : 'Demande refusée.'); await reload(); }
       catch(err){ console.error(err); showToast('Action impossible. Réessaie.'); }
@@ -11098,6 +11120,7 @@
             <h3${studentNameStyleAttr(acct.email, null)}>${escapeHtml(acct.name)}</h3>
             <p class="muted">${escapeHtml(acct.email)}${acct.phone?' · '+escapeHtml(acct.phone):''}</p>
             <div class="btn-row"><button class="btn btn-primary" data-action="grant-membership-for" data-email="${escapeHtml(email)}" data-name="${escapeHtml(acct.name)}">Offrir un abonnement</button></div>
+            ${tkStudentButtonHtml(email, acct.name)}
             ${unpaidAttendanceHtml(email, null)}
             ${studentVisitsHtml(email, null, !!(m.payload && m.payload.showVisits))}
 
