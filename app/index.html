@@ -6398,7 +6398,9 @@ function tkDrawStar(cv, ang, label){
         + '</div></div>'
         + '<button class="tk-done" data-action="tk-done" data-id="'+escapeHtml(x.id)+'">Fait</button></div>';
     }).join('') || '<p style="margin:0;font-size:13px;color:#C4CCC2;">Aucune tâche pour le moment.</p>';
+    const mgrBar = d.is_manager ? '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="tk-sec" data-action="tk-admin-open" style="flex:1;border-color:#93B48F;color:#93B48F;">Gérer les tâches et l’équipe</button><button class="tk-sec" data-action="tk-new-from-list" style="flex:1;border-color:#93B48F;color:#93B48F;">Ajouter une tâche</button></div>' : '';
     return '<div class="tk-phone" style="'+phoneStyle+'">'
+      + mgrBar
       + '<div class="tk-bandwrap'+(fx?' tk-fx':'')+'" style="--gc:'+(t.glow||'transparent')+'"><div class="tk-band" style="'+bandStyle+'">'
       + '<div class="tk-sweepclip"><div class="tk-sweep"></div></div>'
       + '<div><h1 class="tk-title">Tâches K-OSS</h1><div class="tk-sub">Merci de donner un coup de main'+(tkFirst(tkWho().name)?', '+escapeHtml(tkFirst(tkWho().name)):'')+'.</div></div>'
@@ -6462,7 +6464,7 @@ function tkDrawStar(cv, ang, label){
 
   function renderTasks(){
     tkEnsureCss();
-    const back = '<button class="tk-back" data-action="'+(state.adminUnlocked?'tk-back-admin':'goto-student')+'">← Retour</button>';
+    const back = '<button class="tk-back" data-action="'+(state.adminUnlocked?'tk-admin-open':'goto-student')+'">← Retour</button>';
     const inner = tkHasAccess() ? tkListView() : tkRequestView();
     return '<div class="tk-wrap" style="display:flex;flex-direction:column;gap:12px;">'+back+inner+'</div>'+tkOverlays();
   }
@@ -6489,7 +6491,7 @@ function tkDrawStar(cv, ang, label){
     const sum = s => (d.all_rewards||[]).filter(r=>r.status===s).reduce((a,r)=>a+Number(r.amount||0),0);
     const pot = sum('to_pot'), instr = sum('to_instructors'), chaos = sum('to_chaos');
     const yc = d.year_counts||[], totalYear = yc.reduce((a,c)=>a+c.count,0);
-    let h = '<div class="tk-wrap" style="display:flex;flex-direction:column;gap:12px;">'+back+'<h1 class="tk-title" style="color:#FFFBF8;">Équipe Tâches K-OSS</h1>';
+    let h = '<div class="tk-wrap" style="display:flex;flex-direction:column;gap:12px;">'+back+'<h1 class="tk-title" style="color:#FFFBF8;">Équipe Tâches K-OSS</h1><button class="tk-sec" data-action="tk-view-list">Voir la liste comme les élèves</button>';
 
     h += '<p class="tk-h">Demandes en attente</p>';
     h += pending.length ? pending.map(m=>'<div class="tk-card" style="border-color:#E9E6D5;"><div><strong style="font-size:15px;">'+escapeHtml(m.name||m.email)+'</strong><div style="font-size:12px;color:#C4CCC2;">'+escapeHtml(m.email)+' · veut faire partie de l’équipe</div></div>'
@@ -6534,7 +6536,7 @@ function tkDrawStar(cv, ang, label){
     const reload = async ()=>{ await tkLoad(); render(); };
 
     if(action==='tk-open'){
-      state.view = 'tasks'; state.managerMenuOpen = false; state.accountMenuOpen = false;
+      state.view = state.adminUnlocked ? 'tasks-admin' : 'tasks'; TK.ui.edit = null; state.managerMenuOpen = false; state.accountMenuOpen = false;
       render();
       await tkLoad(); render();
     }
@@ -6543,6 +6545,8 @@ function tkDrawStar(cv, ang, label){
       await tkLoad(); render();
     }
     else if(action==='tk-back-admin'){ state.view = 'admin'; render(); }
+    else if(action==='tk-view-list'){ state.view = 'tasks'; render(); }
+    else if(action==='tk-new-from-list'){ state.view = 'tasks-admin'; TK.ui.edit = 'new'; render(); }
     else if(action==='tk-request') await busy(async()=>{
       const note = (document.getElementById('tk-note')||{}).value || '';
       try{ await rpc('koss_tasks_request', { p_name: tkWho().name, p_note: note }); showToast('Demande envoyée à Amélie.'); await reload(); }
