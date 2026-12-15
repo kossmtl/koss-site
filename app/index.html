@@ -6093,6 +6093,60 @@
   const TK = { data:null, loading:false, tried:false, forEmail:null, error:null,
                ui:{ desc:null, party:null, reward:null, milestone:null, edit:null, busy:false } };
 
+// Étoile 3D facettée en or, rendue en canvas 2D (aucune librairie).
+function tkDrawStar(cv, ang, label){
+  const S = cv.width, c = cv.getContext('2d'); c.clearRect(0,0,S,S);
+  const R=0.46*S, r=0.2*S, d=0.13*S, tilt=-0.28;
+  const V=[]; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r:R; V.push([Math.cos(a)*rr, Math.sin(a)*rr, 0]); }
+  const F=[0,0,d], B=[0,0,-d];
+  const ca=Math.cos(ang), sa=Math.sin(ang), ct=Math.cos(tilt), st=Math.sin(tilt);
+  const rot=p=>{ let x=p[0]*ca+p[2]*sa, z=-p[0]*sa+p[2]*ca, y=p[1]; return [x, y*ct-z*st, y*st+z*ct]; };
+  const tris=[];
+  for(let i=0;i<10;i++){ const a=V[i], b=V[(i+1)%10]; tris.push([a,b,F]); tris.push([b,a,B]); }
+  const L=[-0.5,-0.6,0.62], ln=Math.hypot(...L); const Ln=L.map(v=>v/ln);
+  const ramp=t=>{ // 0..1 -> or foncé..blanc chaud
+    const st=[[0,[70,46,4]],[0.3,[150,106,14]],[0.55,[232,184,74]],[0.8,[255,242,168]],[1,[255,255,236]]];
+    for(let i=0;i<st.length-1;i++){ if(t<=st[i+1][0]){ const u=(t-st[i][0])/(st[i+1][0]-st[i][0]); return st[i][1].map((v,k)=>Math.round(v+(st[i+1][1][k]-v)*u)); } }
+    return st[4][1]; };
+  const out=[];
+  for(const t of tris){
+    const p=t.map(rot);
+    const u=[p[1][0]-p[0][0],p[1][1]-p[0][1],p[1][2]-p[0][2]], w=[p[2][0]-p[0][0],p[2][1]-p[0][1],p[2][2]-p[0][2]];
+    let n=[u[1]*w[2]-u[2]*w[1], u[2]*w[0]-u[0]*w[2], u[0]*w[1]-u[1]*w[0]]; const nl=Math.hypot(...n)||1; n=n.map(v=>v/nl);
+    if(n[2] >= 0) continue; // face cachée (la caméra regarde vers -z après tri)
+    const nn=n.map(v=>-v);
+    const diff=Math.max(0,nn[0]*Ln[0]+nn[1]*Ln[1]+nn[2]*Ln[2]);
+    const h=[Ln[0],Ln[1],Ln[2]+1]; const hl=Math.hypot(...h); const spec=Math.pow(Math.max(0,(nn[0]*h[0]+nn[1]*h[1]+nn[2]*h[2])/hl),22);
+    const v=Math.min(1,0.12+0.62*diff+0.9*spec);
+    out.push({p, col:ramp(v), z:(p[0][2]+p[1][2]+p[2][2])/3});
+  }
+  out.sort((a,b)=>b.z-a.z);
+  const cx=S/2, cy=S/2;
+  for(const o of out){
+    c.beginPath(); o.p.forEach((q,i)=>{ i?c.lineTo(cx+q[0],cy+q[1]):c.moveTo(cx+q[0],cy+q[1]); }); c.closePath();
+    const f='rgb('+o.col.join(',')+')'; c.fillStyle=f; c.strokeStyle=f; c.lineWidth=0.8; c.fill(); c.stroke();
+  }
+  // chiffre : centré exactement sur le centre de l'étoile (centre du texte mesuré, pas la ligne de base)
+  const k=Math.abs(ca);
+  if(k>0.18){
+    c.save(); c.translate(cx, cy); c.scale(k,1);
+    c.font='700 '+Math.round(S*0.27)+'px Oswald, sans-serif'; c.textAlign='center'; c.textBaseline='alphabetic';
+    const m=c.measureText(label), dy=(m.actualBoundingBoxAscent - m.actualBoundingBoxDescent)/2;
+    c.lineWidth=S*0.018; c.strokeStyle='rgba(255,246,190,.85)'; c.strokeText(label,0,dy);
+    c.fillStyle='#4A3200'; c.fillText(label,0,dy); c.restore();
+  }
+}
+
+  // Une seule boucle pour toutes les étoiles à l'écran (les canvas sont recréés à chaque render()).
+  let tkStarRaf = 0;
+  function tkStarLoop(ts){
+    const list = document.querySelectorAll('canvas.tk-gstar');
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    list.forEach(cv=>{ try{ tkDrawStar(cv, still ? 0.5 : (ts/9000)*Math.PI*2, cv.dataset.n||''); }catch(e){} });
+    tkStarRaf = requestAnimationFrame(tkStarLoop);
+  }
+  function tkStarStart(){ if(!tkStarRaf) tkStarRaf = requestAnimationFrame(tkStarLoop); }
+
   const TK_STOPS = [[0,[233,230,213]],[10,[232,200,74]],[20,[147,180,143]],[30,[143,203,217]],[40,[185,166,217]]];
   const TK_MONO = [['mauve','#5B4A8A','#D9CCF0'],['bleu','#1F5E7A','#BFE6F0'],['vert','#2F5F3A','#C5E0BF'],['jaune','#8A6A10','#F5E6A0'],['orange','#A5501F','#F5C9A0'],['rose','#8A2F5A','#F2C0D8']];
   const TK_MULTI = [
@@ -6172,13 +6226,11 @@
       const face = (id)=>'<div class="tk-face '+id+'" style="'+faceStyle+'">'+gloss+tkStarSvg(15,'#FFFBF8')+'<span>'+n+'</span></div>';
       return '<div class="tk-coinwrap"><div class="tk-coin'+(c3d?' tk-c3d':'')+'" style="--zf:'+(c3d?'4px':'0px')+'">'+edges+face('tk-ff')+face('tk-fb')+'</div></div>';
     }
-    let layers = '';
-    for(let i=0;i<11;i++) layers += '<div class="tk-sl" style="transform:translateZ('+(i-5)+'px);filter:brightness('+(0.72+0.03*i)+')"></div>';
-    const face = (id)=>'<div class="tk-sl tk-sf '+id+'"><div class="tk-cgloss"></div><span>'+n+'</span></div>';
-    return '<div class="tk-starwrap"><div class="tk-star">'+layers+face('tk-sfront')+face('tk-sback')+'</div></div>';
+    return '<canvas class="tk-gstar" data-n="'+n+'" width="264" height="264" style="width:88px;height:88px;flex:none;margin:-8px -4px;" role="img" aria-label="'+n+' étoiles"></canvas>';
   }
 
   function tkEnsureCss(){
+    tkStarStart();
     if(document.getElementById('tk-css')) return;
     const css = `
 @keyframes tk-sweep{0%{transform:translateX(-130%) skewX(-18deg)}16%{transform:translateX(330%) skewX(-18deg)}100%{transform:translateX(330%) skewX(-18deg)}}
