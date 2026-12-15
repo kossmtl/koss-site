@@ -6091,7 +6091,7 @@
   // koss_sync_all / koss_load_all ni à state.data.
   // ==========================================================================
   const TK = { data:null, loading:false, tried:false, forEmail:null, error:null,
-               ui:{ desc:null, party:null, reward:null, milestone:null, edit:null, busy:false } };
+               hist:null, ui:{ page:null, noteEdit:null, confirmRemove:null, onlyNotes:false, desc:null, party:null, reward:null, milestone:null, edit:null, busy:false } };
 
 // Étoile 3D facettée en or, rendue en canvas 2D (aucune librairie).
 function tkDrawStar(cv, ang, label){
@@ -6409,7 +6409,33 @@ function tkDrawStar(cv, ang, label){
       + '<span class="tk-sum" style="background:rgba(226,114,91,0.16);border:1px solid #E2725B;"><strong style="color:#F2A592;">'+cnt.late+'</strong>En retard</span>'
       + '<span class="tk-sum" style="background:rgba(233,230,213,0.10);border:1px solid #E9E6D5;"><strong style="color:#E9E6D5;">'+cnt.soon+'</strong>Bientôt</span>'
       + '<span class="tk-sum" style="background:rgba(147,180,143,0.12);border:1px solid #93B48F;"><strong style="color:#93B48F;">'+cnt.ok+'</strong>À jour</span></div>'
-      + '<div style="display:flex;flex-direction:column;gap:8px;">'+rows+'</div></div>';
+      + '<div style="display:flex;flex-direction:column;gap:8px;">'+rows+'</div>'
+      + '<button class="tk-sec" data-action="tk-hist-open">Mes tâches faites, mes notes</button></div>';
+  }
+
+
+  async function tkLoadHist(all){
+    try{ const { data, error } = await sb.rpc('koss_tasks_history', { p_all: !!all }); if(error) throw error; TK.hist = data || []; }
+    catch(err){ console.error(err); TK.hist = []; showToast('Impossible de charger l’historique.'); }
+  }
+  function tkHistoryView(all){
+    const list = (TK.hist||[]).filter(h=>!(all && TK.ui.onlyNotes) || h.note);
+    const rows = list.map(h=>{
+      const confirm = TK.ui.confirmRemove === h.id, editing = TK.ui.noteEdit === h.id;
+      return '<div class="tk-card" style="gap:8px;padding:12px;">'
+        + '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong style="font-size:14.5px;">'+escapeHtml(h.task_name)+'</strong><span class="tk-meta">'+(all ? escapeHtml(h.name||h.email)+' · ' : '')+escapeHtml(new Date(h.done_at).toLocaleString('fr-CA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'</span></div>'
+        + (editing
+            ? '<textarea id="tk-note-in" class="tk-in" rows="3" maxlength="1000" placeholder="Ex. : j’ai arrosé toutes les plantes sauf celle du sous-sol, la porte était barrée.">'+escapeHtml(h.note||'')+'</textarea><div style="display:flex;gap:8px;"><button class="tk-pri" data-action="tk-note-save" data-id="'+escapeHtml(h.id)+'" style="flex:1;min-height:40px;">Enregistrer la note</button><button class="tk-sec" data-action="tk-note-cancel" style="min-height:40px;">Annuler</button></div>'
+            : (h.note ? '<div style="font-size:13.5px;line-height:1.45;background:#28292E;border-radius:8px;padding:10px;color:#E9E6D5;white-space:pre-wrap;">'+escapeHtml(h.note)+'</div>' : ''))
+        + (editing ? '' : '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="tk-btn" data-action="tk-note-edit" data-id="'+escapeHtml(h.id)+'">'+(h.note?'Modifier la note':'Ajouter une note')+'</button>'
+            + '<button class="tk-btn" data-action="tk-log-remove" data-id="'+escapeHtml(h.id)+'" style="'+(confirm?'border-color:#E2725B;color:#E2725B;':'')+'">'+(confirm?'Confirmer : enlever ce « Fait »':'Enlever ce « Fait »')+'</button>'
+            + (confirm ? '<button class="tk-btn" data-action="tk-log-keep">Garder</button>' : '')+'</div>')
+        + '</div>';
+    }).join('') || '<div class="tk-card"><p style="margin:0;font-size:13.5px;color:#C4CCC2;">'+(all && TK.ui.onlyNotes ? 'Aucune note pour le moment.' : 'Rien pour le moment.')+'</p></div>';
+    return '<h1 class="tk-title" style="color:#FFFBF8;">'+(all?'Tâches faites, par tout le monde':'Mes tâches faites')+'</h1>'
+      + '<p style="margin:0;font-size:13px;color:#C4CCC2;line-height:1.45;">'+(all ? 'Tu peux enlever un « Fait » ou lire les notes. Un prix déjà accepté ou remis reste à régler avec la personne.' : 'Tu as cliqué trop vite ? Enlève le « Fait ». Tu peux aussi laisser une note à Amélie.')+'</p>'
+      + (all ? '<button class="tk-sec" data-action="tk-only-notes">'+(TK.ui.onlyNotes?'Voir toutes les tâches faites':'Voir seulement celles avec une note')+'</button>' : '')
+      + '<div style="display:flex;flex-direction:column;gap:8px;">'+rows+'</div>';
   }
 
   function tkOverlays(){
@@ -6429,7 +6455,10 @@ function tkDrawStar(cv, ang, label){
       h += '<div class="tk-ov"><div class="tk-card" style="max-width:340px;width:100%;align-items:center;text-align:center;">'
         + '<div class="tk-pop">'+tkStarSvg(96,'#E8B84A').replace('fill="none"','fill="#E8B84A"')+'</div>'
         + '<h3 style="font-size:24px;">+1 étoile</h3><p style="margin:0;font-size:14px;color:#E9E6D5;line-height:1.5;">'+escapeHtml(p.msg)+'</p>'
-        + '<button class="tk-pri" data-action="tk-party-ok" style="width:100%;">Super</button></div></div>';
+        + (p.logId ? '<textarea id="tk-party-note" class="tk-in" rows="2" maxlength="1000" placeholder="Une note pour Amélie (facultatif)…" style="text-align:left;"></textarea><button class="tk-sec" data-action="tk-party-note" style="width:100%;min-height:40px;">Enregistrer ma note</button>' : '')
+        + '<button class="tk-pri" data-action="tk-party-ok" style="width:100%;">Super</button>'
+        + (p.logId ? '<button class="tk-btn" data-action="tk-party-undo" style="border-color:transparent;color:#C4CCC2;">J’ai cliqué trop vite : annuler</button>' : '')
+        + '</div></div>';
     }
     const m = TK.ui.milestone;
     if(!p && m){
@@ -6464,8 +6493,8 @@ function tkDrawStar(cv, ang, label){
 
   function renderTasks(){
     tkEnsureCss();
-    const back = '<button class="tk-back" data-action="'+(state.adminUnlocked?'tk-admin-open':'goto-student')+'">← Retour</button>';
-    const inner = tkHasAccess() ? tkListView() : tkRequestView();
+    const back = '<button class="tk-back" data-action="'+(TK.ui.page==='history' ? 'tk-hist-close' : (state.adminUnlocked?'tk-admin-open':'goto-student'))+'">← Retour</button>';
+    const inner = tkHasAccess() ? (TK.ui.page==='history' ? tkHistoryView(false) : tkListView()) : tkRequestView();
     return '<div class="tk-wrap" style="display:flex;flex-direction:column;gap:12px;">'+back+inner+'</div>'+tkOverlays();
   }
 
@@ -6491,7 +6520,8 @@ function tkDrawStar(cv, ang, label){
     const sum = s => (d.all_rewards||[]).filter(r=>r.status===s).reduce((a,r)=>a+Number(r.amount||0),0);
     const pot = sum('to_pot'), instr = sum('to_instructors'), chaos = sum('to_chaos');
     const yc = d.year_counts||[], totalYear = yc.reduce((a,c)=>a+c.count,0);
-    let h = '<div class="tk-wrap" style="display:flex;flex-direction:column;gap:12px;">'+back+'<h1 class="tk-title" style="color:#FFFBF8;">Équipe Tâches K-OSS</h1><button class="tk-sec" data-action="tk-view-list">Voir la liste comme les élèves</button>';
+    if(TK.ui.page==='history-all') return '<div class="tk-wrap" style="display:flex;flex-direction:column;gap:12px;"><button class="tk-back" data-action="tk-hist-close">← Retour à l’équipe</button>'+tkHistoryView(true)+'</div>';
+    let h = '<div class="tk-wrap" style="display:flex;flex-direction:column;gap:12px;">'+back+'<h1 class="tk-title" style="color:#FFFBF8;">Équipe Tâches K-OSS</h1><button class="tk-sec" data-action="tk-view-list">Voir la liste comme les élèves</button><button class="tk-sec" data-action="tk-hist-all-open">Tâches faites, notes et corrections</button>';
 
     h += '<p class="tk-h">Demandes en attente</p>';
     h += pending.length ? pending.map(m=>'<div class="tk-card" style="border-color:#E9E6D5;"><div><strong style="font-size:15px;">'+escapeHtml(m.name||m.email)+'</strong><div style="font-size:12px;color:#C4CCC2;">'+escapeHtml(m.email)+' · veut faire partie de l’équipe</div></div>'
@@ -6536,16 +6566,48 @@ function tkDrawStar(cv, ang, label){
     const reload = async ()=>{ await tkLoad(); render(); };
 
     if(action==='tk-open'){
-      state.view = state.adminUnlocked ? 'tasks-admin' : 'tasks'; TK.ui.edit = null; state.managerMenuOpen = false; state.accountMenuOpen = false;
+      state.view = state.adminUnlocked ? 'tasks-admin' : 'tasks'; TK.ui.edit = null; TK.ui.page = null; state.managerMenuOpen = false; state.accountMenuOpen = false;
       render();
       await tkLoad(); render();
     }
     else if(action==='tk-admin-open'){
-      state.view = 'tasks-admin'; state.managerMenuOpen = false; TK.ui.edit = null; render();
+      state.view = 'tasks-admin'; state.managerMenuOpen = false; TK.ui.edit = null; TK.ui.page = null; render();
       await tkLoad(); render();
     }
     else if(action==='tk-back-admin'){ state.view = 'admin'; render(); }
-    else if(action==='tk-view-list'){ state.view = 'tasks'; render(); }
+    else if(action==='tk-view-list'){ state.view = 'tasks'; TK.ui.page = null; render(); }
+    else if(action==='tk-hist-open'){ TK.ui.page = 'history'; TK.ui.noteEdit = null; TK.ui.confirmRemove = null; TK.hist = null; render(); await tkLoadHist(false); render(); }
+    else if(action==='tk-hist-all-open'){ TK.ui.page = 'history-all'; TK.ui.noteEdit = null; TK.ui.confirmRemove = null; TK.hist = null; render(); await tkLoadHist(true); render(); }
+    else if(action==='tk-hist-close'){ TK.ui.page = null; TK.ui.noteEdit = null; TK.ui.confirmRemove = null; render(); }
+    else if(action==='tk-only-notes'){ TK.ui.onlyNotes = !TK.ui.onlyNotes; render(); }
+    else if(action==='tk-note-edit'){ TK.ui.noteEdit = id; TK.ui.confirmRemove = null; render(); }
+    else if(action==='tk-note-cancel'){ TK.ui.noteEdit = null; render(); }
+    else if(action==='tk-log-keep'){ TK.ui.confirmRemove = null; render(); }
+    else if(action==='tk-note-save') await busy(async()=>{
+      const v = (document.getElementById('tk-note-in')||{}).value || '';
+      try{ await rpc('koss_tasks_log_note', { p_log_id: id, p_note: v }); const it=(TK.hist||[]).find(x=>x.id===id); if(it) it.note = v.trim() || null; TK.ui.noteEdit = null; showToast('Note enregistrée.'); render(); }
+      catch(err){ console.error(err); showToast('Impossible d’enregistrer la note. Réessaie.'); }
+    })();
+    else if(action==='tk-log-remove'){
+      if(TK.ui.confirmRemove !== id){ TK.ui.confirmRemove = id; render(); return; }
+      await busy(async()=>{
+        try{
+          const r = await rpc('koss_tasks_log_remove', { p_log_id: id });
+          TK.ui.confirmRemove = null; TK.hist = (TK.hist||[]).filter(x=>x.id!==id);
+          await tkLoad(); showToast(r && r.reward_kept ? 'Enlevé. Un prix déjà accepté reste à régler avec la personne.' : 'Enlevé.'); render();
+        }catch(err){ console.error(err); showToast('Impossible d’enlever. Réessaie.'); }
+      })();
+    }
+    else if(action==='tk-party-note') await busy(async()=>{
+      const v = ((document.getElementById('tk-party-note')||{}).value||'').trim(); if(!v || !TK.ui.party) return;
+      try{ await rpc('koss_tasks_log_note', { p_log_id: TK.ui.party.logId, p_note: v }); showToast('Note enregistrée pour Amélie.'); }
+      catch(err){ console.error(err); showToast('Impossible d’enregistrer la note. Réessaie.'); }
+    })();
+    else if(action==='tk-party-undo') await busy(async()=>{
+      if(!TK.ui.party) return;
+      try{ await rpc('koss_tasks_log_remove', { p_log_id: TK.ui.party.logId }); TK.ui.party = null; TK.ui.milestone = null; TK.ui.reward = null; await tkLoad(); showToast('Annulé.'); render(); }
+      catch(err){ console.error(err); showToast('Impossible d’annuler. Réessaie.'); }
+    })();
     else if(action==='tk-new-from-list'){ state.view = 'tasks-admin'; TK.ui.edit = 'new'; render(); }
     else if(action==='tk-request') await busy(async()=>{
       const note = (document.getElementById('tk-note')||{}).value || '';
@@ -6559,7 +6621,7 @@ function tkDrawStar(cv, ang, label){
         const r = await rpc('koss_tasks_complete', { p_task_id: id, p_name: tkWho().name });
         const msg = TK_PARTY_MSGS[Math.floor(Math.random()*TK_PARTY_MSGS.length)].replace('{n}', tkFirst(tkWho().name) || 'toi');
         await tkLoad();
-        TK.ui.party = { msg };
+        TK.ui.party = { msg, logId: r && r.log_id };
         if(r && r.total && r.total % 10 === 0) TK.ui.milestone = { total: r.total, text: (TK.data && TK.data.message) || '' };
         if(r && r.reward_id){
           const rw = ((TK.data && TK.data.my_rewards)||[]).find(x=>x.id===r.reward_id);
