@@ -6084,6 +6084,483 @@
     return state.data.membershipPlans.find(p=>p.type==='credits' && p.creditsCount===1 && !p.isIntroProgram && (p.categories||[]).includes(c.category) && (p.categories||[]).length===1)
         || state.data.membershipPlans.find(p=>p.type==='credits' && p.creditsCount===1 && !p.isIntroProgram && (p.categories||[]).includes(c.category)) || null;
   }
+  // ==========================================================================
+  // TÂCHES K-OSS (déc. 2026) : équipe de bénévoles, étoiles, grades visuels,
+  // récompenses et pot commun. Module autonome : parle à Supabase par ses propres
+  // fonctions (koss_tasks_*, voir koss_taches_setup.sql) et ne touche PAS à
+  // koss_sync_all / koss_load_all ni à state.data.
+  // ==========================================================================
+  const TK = { data:null, loading:false, tried:false, forEmail:null, error:null,
+               ui:{ desc:null, party:null, reward:null, milestone:null, edit:null, busy:false } };
+
+  const TK_STOPS = [[0,[233,230,213]],[10,[232,200,74]],[20,[147,180,143]],[30,[143,203,217]],[40,[185,166,217]]];
+  const TK_MONO = [['mauve','#5B4A8A','#D9CCF0'],['bleu','#1F5E7A','#BFE6F0'],['vert','#2F5F3A','#C5E0BF'],['jaune','#8A6A10','#F5E6A0'],['orange','#A5501F','#F5C9A0'],['rose','#8A2F5A','#F2C0D8']];
+  const TK_MULTI = [
+    ['arc-en-ciel',['#E2725B','#E8B84A','#E8E04A','#93B48F','#8FCBD9','#6F8FE0','#B9A6D9','#E27BB0']],
+    ['aurore',['#6FE0C0','#8FCBD9','#6F8FE0','#B9A6D9','#E27BB0']],
+    ['coucher de soleil',['#E2725B','#E8B84A','#E27BB0','#B9A6D9','#6F8FE0']],
+    ['perle',['#F5E6A0','#F2C0D8','#BFE6F0','#C5E0BF','#D9CCF0']]
+  ];
+  const TK_GOLD = ['#8A6A10','#E8B84A','#FFF2A8','#E8B84A','#A47A12'];
+  const TK_PARTY_MSGS = [
+    'Merci {n}. Le gym est plus propre grâce à toi.',
+    'Bravo {n}, ça fait vraiment une différence.',
+    'Belle job, {n}. Tout le monde en profite.',
+    'Merci d’aider K-OSS, {n}.',
+    'Une de plus, {n}. Merci!'
+  ];
+
+  function tkRgba(h,a){ const r=parseInt(h.substr(1,2),16), g=parseInt(h.substr(3,2),16), b=parseInt(h.substr(5,2),16); return 'rgba('+r+','+g+','+b+','+a+')'; }
+  function tkSolid(n){
+    let c = TK_STOPS[0][1];
+    for(let i=0;i<TK_STOPS.length-1;i++){
+      const a=TK_STOPS[i], b=TK_STOPS[i+1];
+      if(n>=a[0] && n<=b[0]){ const t=(n-a[0])/(b[0]-a[0]); c=[0,1,2].map(k=>Math.round(a[1][k]+(b[1][k]-a[1][k])*t)); }
+    }
+    return c;
+  }
+  function tkFirst(name){ return String(name||'').trim().split(/\s+/)[0] || ''; }
+  function tkDate(iso){ try{ return new Date(iso).toLocaleDateString('fr-CA',{day:'numeric',month:'short'}); }catch(e){ return ''; } }
+  function tkYoutubeOk(u){ return /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(String(u||'').trim()); }
+  function tkMoney(v){ return (Math.round(Number(v||0)*100)/100).toLocaleString('fr-CA',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' $'; }
+
+  // Thème visuel selon le nombre d'étoiles : 4 grades (voir la maquette validée).
+  function tkTier(n){
+    if(n<40){
+      const rgb=tkSolid(n).join(','), c='rgb('+rgb+')';
+      return { kind:'solid', fg:c, border:'linear-gradient('+c+','+c+')', tint:'linear-gradient(rgba('+rgb+',0.13),rgba('+rgb+',0.13))', rgb:rgb, glow:'', label:'Couleur unie' };
+    }
+    if(n<70){
+      const m=TK_MONO[Math.min(5,Math.floor((n-40)/5))];
+      return { kind:'mono', fg:m[2], border:'linear-gradient(135deg,'+m[1]+','+m[2]+')', tint:'linear-gradient(165deg,'+tkRgba(m[1],0.42)+','+tkRgba(m[2],0.12)+')', glow:tkRgba(m[2],0.6), label:'Dégradé '+m[0] };
+    }
+    if(n<110){
+      const mm=TK_MULTI[Math.min(3,Math.floor((n-70)/10))], mid=mm[1][Math.floor(mm[1].length/2)];
+      return { kind:'multi', fg:'#FFFBF8', mid:mid, colors:mm[1], border:'linear-gradient(135deg,'+mm[1].join(',')+')',
+               tint:'linear-gradient(165deg,'+mm[1].map(c=>tkRgba(c,0.2)).join(',')+')', glow:tkRgba(mid,0.65), label:'Multicolore '+mm[0] };
+    }
+    return { kind:'gold', fg:'#FFF2A8', mid:'#E8B84A', border:'linear-gradient(135deg,'+TK_GOLD.join(',')+')',
+             tint:'linear-gradient(165deg,rgba(138,106,16,0.5),rgba(255,242,168,0.16))', glow:'rgba(255,225,120,0.7)', label:'Or' };
+  }
+  function tkRing(tint, border, w){
+    return 'border:'+w+'px solid transparent;background-image:'+tint+',linear-gradient(#28292E,#28292E),'+border+';background-origin:border-box;background-clip:padding-box,padding-box,border-box;';
+  }
+  function tkOutline(border){
+    return 'border:2.5px solid transparent;background-image:linear-gradient(#28292E,#28292E),'+border+';background-origin:border-box;background-clip:padding-box,border-box;';
+  }
+  const TK_STAR_PATH = 'M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z';
+  function tkStarSvg(size, color){
+    return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="'+TK_STAR_PATH+'"/></svg>';
+  }
+
+  // Compteur d'étoiles : rectangle (0-69), pièce qui tourne (70-109, relief dès 90), étoile en or (110+).
+  function tkCounterHtml(n){
+    const t = tkTier(n);
+    if(n<70){
+      const style = t.kind==='solid'
+        ? 'background:rgba('+t.rgb+',0.18);border:1px solid '+t.fg+';color:'+t.fg+';'
+        : tkOutline(t.border)+'color:'+t.fg+';';
+      return '<div class="tk-chip" style="'+style+'">'+tkStarSvg(16,t.fg)+'<span>'+n+'</span></div>';
+    }
+    if(n<110){
+      const c3d = n>=90;
+      const inner = 'linear-gradient(135deg,'+t.colors.map(c=>tkRgba(c,0.28)).join(',')+')';
+      const faceStyle = 'border:3px solid transparent;background-image:'+inner+',linear-gradient(#28292E,#28292E),'+t.border+';background-origin:border-box;background-clip:padding-box,padding-box,border-box;color:#FFFBF8;';
+      let edges = '';
+      if(c3d) for(let i=0;i<7;i++) edges += '<div class="tk-edge" style="background:'+t.mid+';transform:translateZ('+(i-3)+'px)"></div>';
+      const gloss = c3d ? '<div class="tk-cgloss"></div>' : '';
+      const face = (id)=>'<div class="tk-face '+id+'" style="'+faceStyle+'">'+gloss+tkStarSvg(15,'#FFFBF8')+'<span>'+n+'</span></div>';
+      return '<div class="tk-coinwrap"><div class="tk-coin'+(c3d?' tk-c3d':'')+'" style="--zf:'+(c3d?'4px':'0px')+'">'+edges+face('tk-ff')+face('tk-fb')+'</div></div>';
+    }
+    let layers = '';
+    for(let i=0;i<11;i++) layers += '<div class="tk-sl" style="transform:translateZ('+(i-5)+'px);filter:brightness('+(0.72+0.03*i)+')"></div>';
+    const face = (id)=>'<div class="tk-sl tk-sf '+id+'"><div class="tk-cgloss"></div><span>'+n+'</span></div>';
+    return '<div class="tk-starwrap"><div class="tk-star">'+layers+face('tk-sfront')+face('tk-sback')+'</div></div>';
+  }
+
+  function tkEnsureCss(){
+    if(document.getElementById('tk-css')) return;
+    const css = `
+@keyframes tk-sweep{0%{transform:translateX(-130%) skewX(-18deg)}16%{transform:translateX(330%) skewX(-18deg)}100%{transform:translateX(330%) skewX(-18deg)}}
+@keyframes tk-glow{0%{box-shadow:0 0 0 0 var(--gc)}8%{box-shadow:0 0 18px 4px var(--gc)}22%{box-shadow:0 0 0 0 var(--gc)}100%{box-shadow:0 0 0 0 var(--gc)}}
+@keyframes tk-spin{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+@keyframes tk-spin3d{from{transform:rotateX(16deg) rotateY(0deg)}to{transform:rotateX(16deg) rotateY(360deg)}}
+@keyframes tk-cgloss{0%{transform:translateX(-160%) skewX(-20deg)}35%{transform:translateX(260%) skewX(-20deg)}100%{transform:translateX(260%) skewX(-20deg)}}
+@keyframes tk-pop{0%{transform:scale(.3) rotate(-20deg);opacity:0}60%{transform:scale(1.15) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+.tk-wrap{max-width:480px;margin:14px auto;padding:0 14px;}
+.tk-phone{border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;color:#FFFBF8;}
+.tk-bandwrap{border-radius:10px;}
+.tk-bandwrap.tk-fx{animation:tk-glow 7s ease-in-out infinite;}
+.tk-band{position:relative;border-radius:10px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.tk-sweepclip{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;}
+.tk-sweep{display:none;position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,0.2),rgba(255,255,255,0));animation:tk-sweep 7s linear infinite;}
+.tk-fx .tk-sweep{display:block;}
+.tk-title{font-family:var(--font-d);font-size:22px;font-weight:600;letter-spacing:.02em;margin:0;}
+.tk-sub{font-size:12px;color:#C4CCC2;margin-top:2px;}
+.tk-chip{display:flex;align-items:center;gap:5px;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;white-space:nowrap;}
+.tk-coinwrap{perspective:300px;width:54px;height:54px;flex:none;}
+.tk-coin{position:relative;width:54px;height:54px;transform-style:preserve-3d;animation:tk-spin 9s linear infinite;}
+.tk-coin.tk-c3d{animation:tk-spin3d 9s linear infinite;}
+.tk-face{position:absolute;inset:0;border-radius:50%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:600;line-height:1.1;}
+.tk-ff{transform:translateZ(var(--zf,0px));}
+.tk-fb{transform:rotateY(180deg) translateZ(var(--zf,0px));}
+.tk-edge{position:absolute;inset:0;border-radius:50%;filter:brightness(.62);}
+.tk-cgloss{position:absolute;top:-10%;bottom:-10%;left:0;width:40%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,0.55),rgba(255,255,255,0));animation:tk-cgloss 3.5s linear infinite;pointer-events:none;}
+.tk-starwrap{perspective:340px;width:66px;height:66px;flex:none;}
+.tk-star{position:relative;width:66px;height:66px;transform-style:preserve-3d;animation:tk-spin3d 9s linear infinite;}
+.tk-sl{position:absolute;inset:0;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:#B8860B;}
+.tk-sf{overflow:hidden;display:flex;align-items:center;justify-content:center;padding-top:6px;box-sizing:border-box;font-size:14px;font-weight:600;color:#4A3200;background:linear-gradient(135deg,#8A6A10 0%,#E8B84A 30%,#FFF2A8 50%,#E8B84A 70%,#A47A12 100%);backface-visibility:hidden;-webkit-backface-visibility:hidden;}
+.tk-sfront{transform:translateZ(6px);}
+.tk-sback{transform:rotateY(180deg) translateZ(6px);}
+.tk-row{display:flex;align-items:stretch;background:#35363C;border:1px solid #4A4B52;border-radius:10px;overflow:hidden;}
+.tk-bar{width:6px;flex:none;}
+.tk-rowmain{flex:1;min-width:0;padding:10px 12px;display:flex;flex-direction:column;gap:5px;}
+.tk-name{font-size:14.5px;font-weight:600;}
+.tk-meta{font-size:12px;color:#C4CCC2;}
+.tk-badge{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;}
+.tk-btn{min-height:36px;border:1px solid #4A4B52;background:transparent;color:#FFFBF8;border-radius:8px;padding:0 12px;font-family:var(--font-b);font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;}
+.tk-done{width:64px;flex:none;border:0;border-left:1px solid #4A4B52;background:transparent;color:#93B48F;font-family:var(--font-b);font-size:13px;font-weight:700;cursor:pointer;}
+.tk-done:disabled{opacity:.5;cursor:default;}
+.tk-sum{flex:1;border-radius:10px;padding:10px 12px;font-size:12.5px;}
+.tk-sum strong{display:block;font-family:var(--font-d);font-size:20px;}
+.tk-back{align-self:flex-start;min-height:44px;border:1px solid #4A4B52;background:#35363C;color:#FFFBF8;border-radius:8px;padding:0 14px;font-family:var(--font-b);font-size:13px;cursor:pointer;}
+.tk-card{background:#35363C;border:1px solid #4A4B52;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;color:#FFFBF8;}
+.tk-card h2,.tk-card h3{font-family:var(--font-d);margin:0;font-weight:600;letter-spacing:.02em;}
+.tk-pri{min-height:48px;border:0;border-radius:8px;background:#93B48F;color:#28292E;font-family:var(--font-b);font-size:15px;font-weight:700;cursor:pointer;}
+.tk-sec{min-height:44px;border:1px solid #4A4B52;border-radius:8px;background:transparent;color:#FFFBF8;font-family:var(--font-b);font-size:14px;font-weight:600;cursor:pointer;}
+.tk-pri:disabled,.tk-sec:disabled{opacity:.5;cursor:default;}
+.tk-in{background:#28292E;border:1px solid #4A4B52;border-radius:8px;color:#FFFBF8;font-family:var(--font-b);font-size:14px;padding:10px;width:100%;box-sizing:border-box;}
+.tk-lbl{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:#C4CCC2;}
+.tk-h{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#C4CCC2;margin:6px 0 0;}
+.tk-ov{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:80;padding:16px;}
+.tk-pop{animation:tk-pop .5s ease-out both;}
+@media (prefers-reduced-motion:reduce){.tk-bandwrap.tk-fx,.tk-sweep,.tk-coin,.tk-coin.tk-c3d,.tk-cgloss,.tk-star,.tk-pop{animation:none;}}
+`;
+    const st = document.createElement('style'); st.id = 'tk-css'; st.textContent = css; document.head.appendChild(st);
+  }
+
+  // ----- données -----
+  function tkMyEmail(){ return state.studentSession ? String(state.studentSession.email||'').toLowerCase() : '__mgr__'; }
+  async function tkLoad(){
+    TK.loading = true;
+    try{
+      const { data, error } = await sb.rpc('koss_tasks_load');
+      if(error) throw error;
+      TK.data = data; TK.error = null;
+    }catch(err){
+      console.error('koss_tasks_load:', err);
+      TK.data = null;
+      TK.error = (err && err.message) || 'Erreur de chargement';
+    }
+    TK.loading = false;
+  }
+  function tkEnsure(){
+    if(!state.studentSession && !state.adminUnlocked){ TK.data=null; TK.tried=false; TK.forEmail=null; return; }
+    const who = tkMyEmail();
+    if(TK.forEmail !== who){ TK.forEmail = who; TK.data = null; TK.tried = false; }
+    if(!TK.tried && !TK.loading){
+      TK.tried = true;
+      tkLoad().then(()=>{ try{ render(); }catch(e){} });
+    }
+  }
+  function tkWho(){
+    if(state.adminUnlocked){ const m=currentManager(); return { name:(m&&m.name)||'Amélie', isMgr:true }; }
+    const a = state.studentSession ? findStudentAccount(state.studentSession.email) : null;
+    return { name:(a&&a.name)||'', isMgr:false };
+  }
+  function tkHasAccess(){ return !!(TK.data && (TK.data.is_manager || TK.data.status==='active')); }
+  function tkPendingCount(){ return TK.data && TK.data.members ? TK.data.members.filter(m=>m.status==='pending').length : 0; }
+
+  function tkHeaderButton(){
+    if(!state.studentSession && !state.adminUnlocked) return '';
+    const locked = !(state.adminUnlocked || (TK.data && TK.data.status==='active'));
+    const lock = locked ? ' <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Accès à demander" style="vertical-align:-2px;margin-left:4px;"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>' : '';
+    return '<button type="button" class="small-btn" data-action="tk-open" style="border-color:var(--sage);color:var(--sage);font-weight:700;">Tâches K-OSS'+lock+'</button>';
+  }
+
+  // ----- vues -----
+  function tkRequestView(){
+    const st = TK.data ? TK.data.status : 'none';
+    if(TK.error){
+      return '<div class="tk-card"><h2>Tâches K-OSS</h2><p style="margin:0;font-size:14px;color:#C4CCC2;">Cette section n’est pas encore activée. Réessaie plus tard.</p></div>';
+    }
+    if(!TK.data) return '<div class="tk-card"><p style="margin:0;color:#C4CCC2;">Chargement…</p></div>';
+    if(st==='pending'){
+      return '<div class="tk-card"><h2>Demande envoyée</h2>'
+        + '<p style="margin:0;font-size:14.5px;line-height:1.5;">Amélie va la voir bientôt. Tu recevras l’accès dès qu’elle l’accepte, et le bouton s’ouvrira pour toi.</p>'
+        + '<p style="margin:0;font-size:13px;color:#C4CCC2;">En attente d’approbation</p></div>';
+    }
+    return '<div class="tk-card"><h2>Équipe Tâches K-OSS</h2>'
+      + '<p style="margin:0;font-size:14.5px;line-height:1.5;color:#E9E6D5;">Cette section est réservée aux personnes qui donnent un coup de main pour garder le gym propre : toilettes, plantes, balayeuse et compagnie.</p>'
+      + '<p style="margin:0;font-size:14.5px;line-height:1.5;color:#C4CCC2;">Envoie une demande à Amélie. Quand elle l’accepte, le bouton s’active pour toi.</p>'
+      + '<label class="tk-lbl">Un petit mot pour Amélie (facultatif)<textarea id="tk-note" class="tk-in" rows="3" maxlength="400" placeholder="Ex. : je viens souvent le mardi soir, je peux arroser les plantes."></textarea></label>'
+      + '<button class="tk-pri" data-action="tk-request">Envoyer ma demande à Amélie</button></div>'
+      + (st==='removed' ? '' : '');
+  }
+
+  function tkUrgency(t){
+    const day = 86400000, now = Date.now();
+    if(!t.last_at) return { rank:0, kind:'late', label:'Jamais fait' };
+    const diff = new Date(t.last_at).getTime() + t.every_days*day - now;
+    if(diff < 0){ const d = Math.max(1, Math.ceil(-diff/day)); return { rank:0, kind:'late', label:'En retard de '+d+' j' }; }
+    if(diff <= Math.max(day, t.every_days*day*0.25)){ const d = Math.ceil(diff/day); return { rank:1, kind:'soon', label: d<=1 ? 'À faire bientôt' : 'Dans '+d+' j' }; }
+    return { rank:2, kind:'ok', label:'OK' };
+  }
+
+  function tkListView(){
+    const d = TK.data, n = d.my_total || 0, t = tkTier(n);
+    const tasks = (d.tasks||[]).map(x=>({ x, u: tkUrgency(x) })).sort((a,b)=>a.u.rank-b.u.rank || (a.x.sort_order-b.x.sort_order));
+    const cnt = { late:0, soon:0, ok:0 }; tasks.forEach(o=>{ cnt[o.u.kind]++; });
+    const fx = n>=40;
+    const bandStyle = t.kind==='solid' ? 'background:rgba('+t.rgb+',0.18);border:1px solid '+t.fg+';' : tkOutline(t.border);
+    const phoneStyle = tkRing(t.tint, t.border, 5);
+    const colors = { late:['#E2725B','#28292E'], soon:['#E9E6D5','#28292E'], ok:['rgba(147,180,143,0.2)','#93B48F'] };
+    const rows = tasks.map(o=>{
+      const x=o.x, c=colors[o.u.kind];
+      const last = x.last_by ? 'Dernière fois : '+escapeHtml(x.last_by)+', '+tkDate(x.last_at) : 'Pas encore fait';
+      let prog = '';
+      if(x.reward_every){ const left = x.reward_every - (x.my_count % x.reward_every); prog = x.my_count+' fois de ton côté'+(left===1 ? ' : plus qu’une pour la récompense' : ''); }
+      else prog = x.my_count+' fois de ton côté';
+      const hasInfo = !!(x.description || x.video_url);
+      return '<div class="tk-row"><span class="tk-bar" style="background:'+(o.u.kind==='ok'?'#93B48F':c[0])+'"></span>'
+        + '<div class="tk-rowmain"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="tk-name">'+escapeHtml(x.name)+'</span><span class="tk-badge" style="background:'+c[0]+';color:'+c[1]+';">'+escapeHtml(o.u.label)+'</span></div>'
+        + '<span class="tk-meta">'+last+'</span><span class="tk-meta" style="color:#E9E6D5;">'+prog+'</span>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;">'
+        + (hasInfo ? '<button class="tk-btn" data-action="tk-desc" data-id="'+escapeHtml(x.id)+'">Description</button>' : '')
+        + (tkYoutubeOk(x.video_url) ? '<a class="tk-btn" href="'+escapeHtml(x.video_url.trim())+'" target="_blank" rel="noopener noreferrer"><svg width="14" height="14" viewBox="0 0 24 24" fill="#E2725B" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Vidéo</a>' : '')
+        + '</div></div>'
+        + '<button class="tk-done" data-action="tk-done" data-id="'+escapeHtml(x.id)+'">Fait</button></div>';
+    }).join('') || '<p style="margin:0;font-size:13px;color:#C4CCC2;">Aucune tâche pour le moment.</p>';
+    return '<div class="tk-phone" style="'+phoneStyle+'">'
+      + '<div class="tk-bandwrap'+(fx?' tk-fx':'')+'" style="--gc:'+(t.glow||'transparent')+'"><div class="tk-band" style="'+bandStyle+'">'
+      + '<div class="tk-sweepclip"><div class="tk-sweep"></div></div>'
+      + '<div><h1 class="tk-title">Tâches K-OSS</h1><div class="tk-sub">Merci de donner un coup de main'+(tkFirst(tkWho().name)?', '+escapeHtml(tkFirst(tkWho().name)):'')+'.</div></div>'
+      + tkCounterHtml(n)+'</div></div>'
+      + '<div style="display:flex;gap:8px;">'
+      + '<span class="tk-sum" style="background:rgba(226,114,91,0.16);border:1px solid #E2725B;"><strong style="color:#F2A592;">'+cnt.late+'</strong>En retard</span>'
+      + '<span class="tk-sum" style="background:rgba(233,230,213,0.10);border:1px solid #E9E6D5;"><strong style="color:#E9E6D5;">'+cnt.soon+'</strong>Bientôt</span>'
+      + '<span class="tk-sum" style="background:rgba(147,180,143,0.12);border:1px solid #93B48F;"><strong style="color:#93B48F;">'+cnt.ok+'</strong>À jour</span></div>'
+      + '<div style="display:flex;flex-direction:column;gap:8px;">'+rows+'</div></div>';
+  }
+
+  function tkOverlays(){
+    const d = TK.data; let h = '';
+    if(TK.ui.desc && d){
+      const x = (d.tasks||[]).find(t=>t.id===TK.ui.desc);
+      if(x){
+        h += '<div class="tk-ov" data-action="tk-close-desc"><div class="tk-card" style="max-width:380px;width:100%;" onclick="event.stopPropagation()">'
+          + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><h3 style="font-size:22px;">'+escapeHtml(x.name)+'</h3><button class="tk-btn" data-action="tk-close-desc" aria-label="Fermer" style="min-height:40px;">Fermer</button></div>'
+          + (x.description ? '<p class="tk-h">Comment faire</p><div style="font-size:14.5px;line-height:1.55;white-space:pre-wrap;">'+escapeHtml(x.description)+'</div>' : '')
+          + (tkYoutubeOk(x.video_url) ? '<a class="tk-pri" href="'+escapeHtml(x.video_url.trim())+'" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;background:#E2725B;">Voir la vidéo sur YouTube</a><p style="margin:0;font-size:12px;color:#C4CCC2;text-align:center;">S’ouvre dans YouTube.</p>' : '')
+          + '</div></div>';
+      }
+    }
+    const p = TK.ui.party;
+    if(p){
+      h += '<div class="tk-ov"><div class="tk-card" style="max-width:340px;width:100%;align-items:center;text-align:center;">'
+        + '<div class="tk-pop">'+tkStarSvg(96,'#E8B84A').replace('fill="none"','fill="#E8B84A"')+'</div>'
+        + '<h3 style="font-size:24px;">+1 étoile</h3><p style="margin:0;font-size:14px;color:#E9E6D5;line-height:1.5;">'+escapeHtml(p.msg)+'</p>'
+        + '<button class="tk-pri" data-action="tk-party-ok" style="width:100%;">Super</button></div></div>';
+    }
+    const m = TK.ui.milestone;
+    if(!p && m){
+      h += '<div class="tk-ov"><div class="tk-card" style="max-width:340px;width:100%;align-items:center;text-align:center;">'
+        + '<p style="margin:0;font-size:11px;letter-spacing:.06em;color:#93B48F;">PALIER '+m.total+' ATTEINT</p>'
+        + '<div>'+tkCounterHtml(m.total)+'</div>'
+        + '<div style="background:#28292E;border:1px solid #4A4B52;border-radius:10px;padding:12px;font-size:13.5px;line-height:1.5;text-align:left;">'+escapeHtml(m.text)+'<div style="margin-top:6px;color:#93B48F;">Amélie</div></div>'
+        + '<button class="tk-pri" data-action="tk-milestone-ok" style="width:100%;">Merci</button></div></div>';
+    }
+    const r = TK.ui.reward;
+    if(!p && !m && r){
+      let body;
+      if(r.step==='ask'){
+        body = '<h3 style="font-size:26px;">'+r.milestone+' fois, bravo!</h3>'
+          + '<p style="margin:0;font-size:14.5px;line-height:1.5;color:#E9E6D5;">Tu as fait « '+escapeHtml(r.task_name)+' » '+r.milestone+' fois. Merci. Passe voir Amélie pour recevoir <strong style="color:#93B48F;">'+tkMoney(r.amount)+'</strong>.</p>'
+          + '<p style="margin:0;font-size:13.5px;line-height:1.5;color:#C4CCC2;">On t’encourage à le prendre. Mais c’est ton choix.</p>'
+          + '<button class="tk-pri" data-action="tk-reward-pick" data-choice="accept">J’accepte mon prix</button>'
+          + '<button class="tk-sec" data-action="tk-reward-decline">Je préfère ne pas le prendre</button>';
+      } else if(r.step==='choose'){
+        const opt = (c,t1,t2)=>'<button class="tk-sec" data-action="tk-reward-pick" data-choice="'+c+'" style="text-align:left;padding:10px 14px;"><strong style="display:block;">'+t1+'</strong><span style="font-size:12.5px;font-weight:400;color:#C4CCC2;">'+t2+'</span></button>';
+        body = '<h3 style="font-size:24px;">Que fait-on des '+tkMoney(r.amount)+'?</h3><p style="margin:0;font-size:14px;color:#C4CCC2;">Merci pour ton geste. Choisis où va l’argent.</p>'
+          + opt('chaos','Le laisser à K-OSS','Reste dans les poches du gym.')
+          + opt('instructors','Le donner aux instructeurs','Redistribué à ceux qui donnent les cours.')
+          + opt('pot','Le mettre dans le pot commun','Partagé en fin d’année entre les gens qui ont aidé.');
+      } else {
+        body = '<h3 style="font-size:24px;">'+escapeHtml(r.doneTitle||'Merci')+'</h3><p style="margin:0;font-size:14.5px;line-height:1.5;color:#E9E6D5;">'+escapeHtml(r.doneText||'')+'</p><button class="tk-sec" data-action="tk-reward-close">Fermer</button>';
+      }
+      h += '<div class="tk-ov"><div class="tk-card" style="max-width:360px;width:100%;">'+body+'</div></div>';
+    }
+    return h;
+  }
+
+  function renderTasks(){
+    tkEnsureCss();
+    const back = '<button class="tk-back" data-action="'+(state.adminUnlocked?'tk-back-admin':'goto-student')+'">← Retour</button>';
+    const inner = tkHasAccess() ? tkListView() : tkRequestView();
+    return '<div class="tk-wrap" style="display:flex;flex-direction:column;gap:12px;">'+back+inner+'</div>'+tkOverlays();
+  }
+
+  // ----- vue gestionnaire -----
+  function tkAdminTaskForm(t){
+    const v = t || { id:'', name:'', description:'', video_url:'', every_days:7, reward_every:'', reward_amount:'' };
+    return '<div class="tk-card" style="border-color:#93B48F;">'
+      + '<label class="tk-lbl">Nom de la tâche<input id="tk-f-name" class="tk-in" maxlength="120" value="'+escapeHtml(v.name)+'"></label>'
+      + '<label class="tk-lbl">Description (étapes, consignes)<textarea id="tk-f-desc" class="tk-in" rows="5" maxlength="4000">'+escapeHtml(v.description||'')+'</textarea></label>'
+      + '<label class="tk-lbl">Lien YouTube (facultatif)<input id="tk-f-video" class="tk-in" maxlength="500" placeholder="https://youtu.be/…" value="'+escapeHtml(v.video_url||'')+'"></label>'
+      + '<label class="tk-lbl">À refaire tous les combien de jours<input id="tk-f-days" class="tk-in" type="number" min="1" max="365" value="'+(v.every_days||7)+'"></label>'
+      + '<div style="display:flex;gap:8px;"><label class="tk-lbl" style="flex:1;">Prix aux … fois<input id="tk-f-rev" class="tk-in" type="number" min="1" max="1000" placeholder="10" value="'+(v.reward_every||'')+'"></label>'
+      + '<label class="tk-lbl" style="flex:1;">Montant ($)<input id="tk-f-ramt" class="tk-in" type="number" min="0" step="0.01" placeholder="50" value="'+(v.reward_amount||'')+'"></label></div>'
+      + '<div style="display:flex;gap:8px;"><button class="tk-pri" data-action="tk-task-save" data-id="'+escapeHtml(v.id||'')+'" style="flex:1;">Enregistrer</button><button class="tk-sec" data-action="tk-task-cancel">Annuler</button></div></div>';
+  }
+  function renderTasksAdmin(){
+    tkEnsureCss();
+    const d = TK.data;
+    const back = '<button class="tk-back" data-action="tk-back-admin">← Retour à l’administration</button>';
+    if(!d || !d.is_manager) return '<div class="tk-wrap">'+back+'<div class="tk-card"><p style="margin:0;color:#C4CCC2;">'+(TK.error ? 'Cette section n’est pas encore activée (le fichier SQL doit être exécuté).' : 'Chargement…')+'</p></div></div>';
+    const pending = (d.members||[]).filter(m=>m.status==='pending'), active = (d.members||[]).filter(m=>m.status==='active');
+    const toDeliver = (d.all_rewards||[]).filter(r=>r.status==='accepted');
+    const sum = s => (d.all_rewards||[]).filter(r=>r.status===s).reduce((a,r)=>a+Number(r.amount||0),0);
+    const pot = sum('to_pot'), instr = sum('to_instructors'), chaos = sum('to_chaos');
+    const yc = d.year_counts||[], totalYear = yc.reduce((a,c)=>a+c.count,0);
+    let h = '<div class="tk-wrap" style="display:flex;flex-direction:column;gap:12px;">'+back+'<h1 class="tk-title" style="color:#FFFBF8;">Équipe Tâches K-OSS</h1>';
+
+    h += '<p class="tk-h">Demandes en attente</p>';
+    h += pending.length ? pending.map(m=>'<div class="tk-card" style="border-color:#E9E6D5;"><div><strong style="font-size:15px;">'+escapeHtml(m.name||m.email)+'</strong><div style="font-size:12px;color:#C4CCC2;">'+escapeHtml(m.email)+' · veut faire partie de l’équipe</div></div>'
+      + (m.note ? '<p style="margin:0;font-size:13px;line-height:1.45;background:#28292E;border-radius:8px;padding:10px;color:#E9E6D5;">« '+escapeHtml(m.note)+' »</p>' : '')
+      + '<div style="display:flex;gap:8px;"><button class="tk-pri" data-action="tk-accept" data-email="'+escapeHtml(m.email)+'" style="flex:1;">Accepter</button><button class="tk-sec" data-action="tk-refuse" data-email="'+escapeHtml(m.email)+'" style="flex:1;">Refuser</button></div></div>').join('')
+      : '<div class="tk-card"><p style="margin:0;font-size:13px;color:#C4CCC2;">Aucune demande en attente.</p></div>';
+
+    h += '<p class="tk-h">Dans l’équipe</p><div style="display:flex;flex-direction:column;gap:8px;">'
+      + (active.length ? active.map(m=>'<div class="tk-row" style="align-items:center;padding:6px 12px;gap:10px;"><span style="flex:1;font-size:14.5px;">'+escapeHtml(m.name||m.email)+'</span><button class="tk-btn" data-action="tk-remove" data-email="'+escapeHtml(m.email)+'">Retirer</button></div>').join('') : '<div class="tk-card"><p style="margin:0;font-size:13px;color:#C4CCC2;">Personne pour l’instant.</p></div>')
+      + '</div>';
+
+    h += '<p class="tk-h">Tâches</p>';
+    if(TK.ui.edit === 'new') h += tkAdminTaskForm(null);
+    (d.all_tasks||[]).forEach(t=>{
+      if(TK.ui.edit === t.id){ h += tkAdminTaskForm(t); return; }
+      h += '<div class="tk-row" style="align-items:center;padding:8px 12px;gap:10px;'+(t.active?'':'opacity:.5;')+'"><div style="flex:1;min-width:0;"><div class="tk-name">'+escapeHtml(t.name)+'</div><div class="tk-meta">Tous les '+t.every_days+' j'+(t.reward_every ? ' · prix '+tkMoney(t.reward_amount)+' aux '+t.reward_every+' fois' : '')+(t.video_url ? ' · vidéo' : '')+(t.active?'':' · désactivée')+'</div></div>'
+        + '<button class="tk-btn" data-action="tk-task-edit" data-id="'+escapeHtml(t.id)+'">Modifier</button>'
+        + '<button class="tk-btn" data-action="tk-task-toggle" data-id="'+escapeHtml(t.id)+'">'+(t.active?'Désactiver':'Réactiver')+'</button></div>';
+    });
+    if(!TK.ui.edit) h += '<button class="tk-sec" data-action="tk-task-new" style="border-color:#93B48F;color:#93B48F;">Ajouter une tâche</button>';
+
+    h += '<p class="tk-h">Prix à remettre</p>';
+    h += toDeliver.length ? toDeliver.map(r=>'<div class="tk-card" style="border-color:#E9E6D5;"><div style="font-size:14.5px;"><strong>'+escapeHtml(r.name||r.email)+'</strong> : « '+escapeHtml(r.task_name)+' » '+r.milestone+' fois.</div><div style="font-size:13px;color:#C4CCC2;">Prix : '+tkMoney(r.amount)+'. Accepté.</div><button class="tk-pri" data-action="tk-deliver" data-id="'+escapeHtml(r.id)+'">Marquer comme remis</button></div>').join('')
+      : '<div class="tk-card"><p style="margin:0;font-size:13px;color:#C4CCC2;">Rien à remettre.</p></div>';
+
+    h += '<p class="tk-h">Pot commun '+new Date().getFullYear()+'</p><div class="tk-card">'
+      + '<div style="display:flex;align-items:baseline;gap:8px;"><span style="font-family:var(--font-d);font-size:32px;font-weight:600;color:#93B48F;">'+tkMoney(pot)+'</span><span style="font-size:12.5px;color:#C4CCC2;">dans le pot</span></div>'
+      + '<p style="margin:0;font-size:12.5px;color:#C4CCC2;">Prix laissés à K-OSS : '+tkMoney(chaos)+' · donnés aux instructeurs : '+tkMoney(instr)+'</p>'
+      + '<p style="margin:0;font-size:12.5px;color:#C4CCC2;">Répartition de fin d’année selon le nombre de tâches faites. Seulement toi la vois.</p>'
+      + (yc.length && totalYear ? yc.map(c=>{ const pct = Math.round(c.count/yc[0].count*100); return '<div style="display:flex;flex-direction:column;gap:4px;"><div style="display:flex;justify-content:space-between;font-size:13.5px;"><span>'+escapeHtml(c.name||c.email)+'</span><span style="color:#C4CCC2;">'+c.count+' tâches · '+tkMoney(pot*c.count/totalYear)+'</span></div><div style="height:8px;border-radius:4px;background:#28292E;"><div style="height:8px;border-radius:4px;background:#93B48F;width:'+pct+'%;"></div></div></div>'; }).join('') : '<p style="margin:0;font-size:13px;color:#C4CCC2;">Aucune tâche faite cette année.</p>')
+      + '</div>';
+
+    h += '<p class="tk-h">Mot à chaque palier de 10 étoiles</p><div class="tk-card"><textarea id="tk-f-msg" class="tk-in" rows="3" maxlength="600">'+escapeHtml(d.message||'')+'</textarea><button class="tk-sec" data-action="tk-msg-save">Enregistrer le mot</button></div>';
+    return h + '</div>';
+  }
+
+  // ----- actions -----
+  async function tkAction(action, node){
+    const id = node.dataset.id, email = node.dataset.email;
+    const busy = (fn)=>async()=>{ if(node.disabled) return; node.disabled = true; try{ await fn(); } finally { node.disabled = false; } };
+    const rpc = async (fn, args)=>{ const { data, error } = await sb.rpc(fn, args); if(error) throw error; return data; };
+    const reload = async ()=>{ await tkLoad(); render(); };
+
+    if(action==='tk-open'){
+      state.view = 'tasks'; state.managerMenuOpen = false; state.accountMenuOpen = false;
+      render();
+      await tkLoad(); render();
+    }
+    else if(action==='tk-admin-open'){
+      state.view = 'tasks-admin'; state.managerMenuOpen = false; TK.ui.edit = null; render();
+      await tkLoad(); render();
+    }
+    else if(action==='tk-back-admin'){ state.view = 'admin'; render(); }
+    else if(action==='tk-request') await busy(async()=>{
+      const note = (document.getElementById('tk-note')||{}).value || '';
+      try{ await rpc('koss_tasks_request', { p_name: tkWho().name, p_note: note }); showToast('Demande envoyée à Amélie.'); await reload(); }
+      catch(err){ console.error(err); showToast('Impossible d’envoyer la demande. Réessaie.'); }
+    })();
+    else if(action==='tk-desc'){ TK.ui.desc = id; render(); }
+    else if(action==='tk-close-desc'){ TK.ui.desc = null; render(); }
+    else if(action==='tk-done') await busy(async()=>{
+      try{
+        const r = await rpc('koss_tasks_complete', { p_task_id: id, p_name: tkWho().name });
+        const msg = TK_PARTY_MSGS[Math.floor(Math.random()*TK_PARTY_MSGS.length)].replace('{n}', tkFirst(tkWho().name) || 'toi');
+        await tkLoad();
+        TK.ui.party = { msg };
+        if(r && r.total && r.total % 10 === 0) TK.ui.milestone = { total: r.total, text: (TK.data && TK.data.message) || '' };
+        if(r && r.reward_id){
+          const rw = ((TK.data && TK.data.my_rewards)||[]).find(x=>x.id===r.reward_id);
+          if(rw) TK.ui.reward = { id: rw.id, step:'ask', amount: rw.amount, milestone: rw.milestone, task_name: rw.task_name };
+        }
+        render();
+      }catch(err){
+        console.error(err);
+        showToast(/Déjà enregistrée/.test((err&&err.message)||'') ? 'Déjà enregistrée à l’instant.' : 'Impossible d’enregistrer. Réessaie.');
+      }
+    })();
+    else if(action==='tk-party-ok'){ TK.ui.party = null; render(); }
+    else if(action==='tk-milestone-ok'){ TK.ui.milestone = null; render(); }
+    else if(action==='tk-reward-decline'){ if(TK.ui.reward){ TK.ui.reward.step = 'choose'; render(); } }
+    else if(action==='tk-reward-close'){ TK.ui.reward = null; render(); }
+    else if(action==='tk-reward-pick') await busy(async()=>{
+      const choice = node.dataset.choice, rw = TK.ui.reward; if(!rw) return;
+      try{
+        await rpc('koss_tasks_reward_choose', { p_reward_id: rw.id, p_choice: choice });
+        const texts = {
+          accept:['Parfait!','Passe voir Amélie pour récupérer ton prix. Elle va confirmer quand c’est remis.'],
+          chaos:['Merci beaucoup','Le montant reste à K-OSS. Ton geste est noté.'],
+          instructors:['Merci beaucoup','Le montant sera redistribué aux instructeurs.'],
+          pot:['Merci beaucoup','Le montant va dans le pot commun, partagé en fin d’année.']
+        };
+        rw.step = 'done'; rw.doneTitle = texts[choice][0]; rw.doneText = texts[choice][1];
+        await tkLoad(); render();
+      }catch(err){ console.error(err); showToast('Impossible d’enregistrer ton choix. Réessaie.'); }
+    })();
+
+    // gestionnaire
+    else if(action==='tk-accept' || action==='tk-refuse') await busy(async()=>{
+      try{ await rpc('koss_tasks_decide', { p_email: email, p_accept: action==='tk-accept' }); showToast(action==='tk-accept' ? 'Ajouté à l’équipe.' : 'Demande refusée.'); await reload(); }
+      catch(err){ console.error(err); showToast('Action impossible. Réessaie.'); }
+    })();
+    else if(action==='tk-remove') await busy(async()=>{
+      try{ await rpc('koss_tasks_remove', { p_email: email }); await reload(); }
+      catch(err){ console.error(err); showToast('Action impossible. Réessaie.'); }
+    })();
+    else if(action==='tk-deliver') await busy(async()=>{
+      try{ await rpc('koss_tasks_reward_deliver', { p_reward_id: id }); await reload(); }
+      catch(err){ console.error(err); showToast('Action impossible. Réessaie.'); }
+    })();
+    else if(action==='tk-task-new'){ TK.ui.edit = 'new'; render(); }
+    else if(action==='tk-task-edit'){ TK.ui.edit = id; render(); }
+    else if(action==='tk-task-cancel'){ TK.ui.edit = null; render(); }
+    else if(action==='tk-task-toggle') await busy(async()=>{
+      const t = ((TK.data&&TK.data.all_tasks)||[]).find(x=>x.id===id); if(!t) return;
+      try{ await rpc('koss_tasks_save_def', { p: Object.assign({}, t, { active: !t.active }) }); await reload(); }
+      catch(err){ console.error(err); showToast('Action impossible. Réessaie.'); }
+    })();
+    else if(action==='tk-task-save') await busy(async()=>{
+      const g = (i)=>((document.getElementById(i)||{}).value||'').trim();
+      const name = g('tk-f-name'), video = g('tk-f-video');
+      if(!name){ showToast('Donne un nom à la tâche.'); return; }
+      if(video && !tkYoutubeOk(video)){ showToast('Le lien doit être un lien YouTube (https://youtu.be/… ou https://www.youtube.com/…).'); return; }
+      const rev = g('tk-f-rev'), ramt = g('tk-f-ramt');
+      if((rev && !ramt) || (!rev && ramt)){ showToast('Pour un prix, remplis les deux champs : nombre de fois et montant.'); return; }
+      const old = id ? ((TK.data&&TK.data.all_tasks)||[]).find(x=>x.id===id) : null;
+      const payload = { id: id||'', name, description: (document.getElementById('tk-f-desc')||{}).value||'', video_url: video,
+        every_days: parseInt(g('tk-f-days'),10)||7, reward_every: rev?parseInt(rev,10):null, reward_amount: ramt?parseFloat(ramt):null,
+        active: old ? old.active : true, sort_order: old ? old.sort_order : (((TK.data&&TK.data.all_tasks)||[]).length+1) };
+      try{ await rpc('koss_tasks_save_def', { p: payload }); TK.ui.edit = null; showToast('Tâche enregistrée.'); await reload(); }
+      catch(err){ console.error(err); showToast('Impossible d’enregistrer la tâche. Réessaie.'); }
+    })();
+    else if(action==='tk-msg-save') await busy(async()=>{
+      try{ await rpc('koss_tasks_save_message', { p_text: (document.getElementById('tk-f-msg')||{}).value||'' }); showToast('Mot enregistré.'); await reload(); }
+      catch(err){ console.error(err); showToast('Impossible d’enregistrer. Réessaie.'); }
+    })();
+  }
+
+
   function render(){
     settleClassPayments();
     const app = document.getElementById('app');
@@ -6101,10 +6578,11 @@
     // Garde-fou : les écrans élève exigent un compte connecté. Si la session est
     // absente (déconnexion, expiration, ouverture directe d'un lien), on retombe
     // sur l'écran d'accueil membre/nouveau plutôt que de montrer l'app vide.
-    if(!state.studentSession && !state.adminUnlocked && ['student','account','notebook'].includes(state.view)){
+    if(!state.studentSession && !state.adminUnlocked && ['student','account','notebook','tasks'].includes(state.view)){
       state.view = 'welcome';
     }
 
+    tkEnsure();
     let inner = '';
     const hideHeader = state.view === 'welcome' || state.view === 'gate';
     if(!hideHeader) inner += renderHeader();
@@ -6147,6 +6625,8 @@
     else if(state.view === 'admin') inner += renderAdmin();
     else if(state.view === 'attendance') inner += state.adminUnlocked ? renderAttendance() : renderAdminLogin();
     else if(state.view === 'notebook') inner += renderNotebook();
+    else if(state.view === 'tasks') inner += renderTasks();
+    else if(state.view === 'tasks-admin') inner += state.adminUnlocked ? renderTasksAdmin() : renderAdminLogin();
     inner += '</div>';
 
     app.innerHTML = inner;
@@ -6442,7 +6922,7 @@
     })() : '';
     // En zone gestionnaire (Gérer), le rond de profil élève disparaît au profit de celui du
     // gestionnaire connecté — avec son propre menu (compte gestionnaire + déconnexion).
-    const inManagerArea = state.adminUnlocked && (state.view==='admin' || state.view==='attendance' || (state.view==='notebook' && state.adminNotebookActive));
+    const inManagerArea = state.adminUnlocked && (state.view==='admin' || state.view==='attendance' || state.view==='tasks' || state.view==='tasks-admin' || (state.view==='notebook' && state.adminNotebookActive));
     const mgr = inManagerArea ? currentManager() : null;
     const accountControl = mgr ? `
       <div style="position:relative;text-align:right;">
@@ -6455,6 +6935,7 @@
           <div class="account-menu" style="right:0;left:auto;">
             <div class="account-menu-actions">
               <button data-action="goto-admin-notebook">📓 Mon carnet</button>
+              <button data-action="tk-admin-open">Équipe Tâches K-OSS${tkPendingCount() ? ' ('+tkPendingCount()+')' : ''}</button>
               <button data-action="open-admin-message-picker">✉️ Messages${hasUnseenMessagesForAdmin() ? '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--coral,#e63946);margin-left:6px;"></span>' : ''}</button>
               <button data-action="goto-manager-account">Gérer mon compte</button>
               <button data-action="admin-logout">Me déconnecter</button>
@@ -6516,6 +6997,7 @@
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
             <button type="button" class="small-btn" data-action="open-report-bug" style="position:relative;">🐛 Bug et suggestions${hasUnseenBugActivity() ? '<span style="position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--coral,#e63946);border:1px solid var(--paper,#fff);"></span>' : ''}</button>
             ${(state.studentSession && state.studentSession.email && !state.adminUnlocked) ? `<button type="button" class="small-btn" data-action="open-inbox" style="position:relative;">✉️ Messages${inboxUnreadCount() ? ` <span style="background:var(--coral,#e63946);color:#141416;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:700;">${inboxUnreadCount()}</span>` : ''}</button>` : ''}
+            ${tkHeaderButton()}
             <button type="button" class="small-btn mobile-only-install" data-action="open-install-app">📲 Ajouter un raccourci</button>
           </div>
           <div class="tabs" style="margin-top:6px;">
@@ -12381,6 +12863,8 @@
     if(e.currentTarget.tagName === 'A') e.preventDefault();
     const action = e.currentTarget.dataset.action;
     const id = e.currentTarget.dataset.id;
+
+    if(action && action.indexOf('tk-') === 0){ await tkAction(action, e.currentTarget); return; }
 
     if(action==='free-thu-go'){ goToFreeThu(); }
     else if(action==='goto-student'){
