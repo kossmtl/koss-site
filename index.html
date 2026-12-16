@@ -148,6 +148,28 @@
 .horaire-table td.h-heure{ height:20px; padding:0 2px; white-space:nowrap; font-size:11.5px; }
 .horaire-table td.h-pink{ white-space:normal; font-size:11px; line-height:1.1; }
 </style>
+
+<style id="fetes-css">
+.fetes-banner{position:relative;background:#16171a url('photos/noel-bandeau.jpg') center/cover no-repeat;color:#FFFBF8;font-family:'Aestetico',sans-serif;overflow:hidden;}
+.fetes-banner::before{content:"";position:absolute;inset:0;background:rgba(10,10,12,.58);pointer-events:none;}
+.fetes-banner a{position:relative;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:center;padding:22px 20px;color:inherit;text-decoration:none;font-size:16px;text-align:center;text-shadow:0 0 3px rgba(0,0,0,.9),0 2px 14px rgba(0,0,0,.9);}
+.fetes-banner b{font-weight:800;text-transform:uppercase;letter-spacing:.03em;font-size:20px;}
+.fetes-banner span{font-weight:500;}
+.fetes-banner u{font-weight:700;text-underline-offset:3px;}
+.fetes{max-width:1100px;margin:0 auto 40px;background:#28292E;color:#FFFBF8;font-family:'Aestetico',sans-serif;border:1px solid rgba(219,195,167,.25);}
+.fetes .f-photo{position:relative;padding:44px 44px 40px;background:linear-gradient(90deg,rgba(40,41,46,.78) 0%,rgba(40,41,46,.4) 55%,rgba(40,41,46,.05) 100%),url('photos/noel-fetes.jpg') center 50%/cover;min-height:250px;}
+.fetes .f-tag{font-size:14px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#DBC3A7;}
+.fetes h3{font-weight:800;text-transform:uppercase;font-size:64px;line-height:.92;margin:14px 0 0;}
+.fetes ul{list-style:none;margin:0;padding:14px 44px 0;}
+.fetes li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 0;border-bottom:1px solid rgba(219,195,167,.3);}
+.fetes li:last-child{border-bottom:none;}
+.fetes li b{font-weight:800;text-transform:uppercase;font-size:22px;}
+.fetes li span{color:#DBC3A7;text-align:right;font-weight:500;font-size:18px;}
+.fetes li span em{font-style:normal;font-weight:800;color:#FFFBF8;}
+.fetes .f-note{margin:14px 44px 0;background:#E9E6D5;color:#28292E;padding:18px 24px;font-size:16px;line-height:1.4;font-weight:500;}
+.fetes .f-brand{text-align:right;font-weight:800;font-size:20px;letter-spacing:.02em;padding:16px 44px 22px;}
+@media(max-width:600px){.fetes .f-photo{padding:28px 22px;min-height:190px;}.fetes h3{font-size:40px;}.fetes ul{padding:8px 22px 0;}.fetes li{flex-direction:column;gap:2px;padding:12px 0;}.fetes li b{font-size:18px;}.fetes li span{text-align:left;font-size:16px;}.fetes .f-note{margin:12px 22px 0;padding:14px 16px;font-size:14.5px;}.fetes .f-brand{padding:12px 22px 18px;}}
+</style>
 </head>
 <body>
 <div class="fab-scroll-track">
@@ -174,6 +196,7 @@
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"></circle></svg>
 </a>
 </div>
+<div class="fetes-banner" data-until="2027-01-04"><a href="#fetes"><b>Horaire des fêtes</b><span>Cours réguliers en pause du 19 décembre au 3 janvier. Quelques cours spéciaux.</span><u>Voir les détails →</u></a></div>
 <nav class="nav">
   <div class="brand">K-OSS</div>
   <a class="nav-cta" href="#essai-modal">Cours d'essai</a>
@@ -293,6 +316,20 @@
   <div class="section-inner">
     <div class="index">01 — horaire</div>
     <h2 class="section-title">Les cours</h2>
+<div class="fetes" id="fetes" data-until="2027-01-13">
+  <div class="f-photo"><div class="f-tag">17 déc. au 13 janv.</div><h3>Horaire<br>des fêtes</h3></div>
+  <ul>
+    <li><b>Jusqu'au vendredi 18 déc.</b><span>Horaire régulier</span></li>
+    <li><b>Lun. 21 et mer. 23</b><span><em>NoGi</em> 19 h à 20 h</span></li>
+    <li><b>Sam. 26 déc.</b><span><em>Gi et NoGi</em> 11 h</span></li>
+    <li><b>Lun. 28 et mer. 30</b><span><em>NoGi</em> 19 h à 20 h</span></li>
+    <li><b>Sam. 2 janv.</b><span><em>Gi et NoGi</em> 11 h</span></li>
+    <li><b>Lun. 4 janv.</b><span>Reprise de l'horaire à 18 h</span></li>
+    <li><b>Cours enfants</b><span>Reprise mercredi 13 janvier</span></li>
+  </ul>
+  <div class="f-note"><b>Le reste du temps,</b> tu veux t'entraîner, faire un open mat ou organiser une classe? C'est gratuit avec un abonnement actif. Sinon, le prix de l'Open Studio s'applique.</div>
+  <div class="f-brand">K-OSS</div>
+</div>
     <div class="tickets">
       <div class="ticket"><div class="name"><span class="postit-wrap postit-down class-postit"><input type="checkbox" id="postit-i-0" class="postit-check"><label for="postit-i-0" class="postit-name-btn">NOGI adulte</label><span class="postit" data-nosnippet><label for="postit-i-0" class="postit-close" aria-label="Fermer">✕</label><strong class="postit-tagline">Mouvement, intuition, résilience</strong><p>Le NOGI, c'est la version un peu plus moderne du BJJ. Le rythme, les contrôles, les déplacements, les transitions et les stratégies changent. Le mouvement prend une place centrale et les attaques de jambes deviennent beaucoup plus présentes.</p><p>Plus rapide, plus dynamique et sans les prises de tissu du GI, le NOGI impose une autre façon de combattre. C'est le même sport, mais dans une dimension complètement différente. Si on t'a déjà dit que c'est « comme le GI, mais sans le GI », on t'a menti — et sache que chez nous, on sait bien faire la différence.</p></span></span></div><div class="when mono">lun / mer 19h · jeu 12h · sam 11h</div><div class="free-pill">Jeudi 12 h · gratuit</div></div>
       <div class="ticket"><div class="name"><span class="postit-wrap postit-down class-postit"><input type="checkbox" id="postit-i-1" class="postit-check"><label for="postit-i-1" class="postit-name-btn">GI adulte</label><span class="postit" data-nosnippet><label for="postit-i-1" class="postit-close" aria-label="Fermer">✕</label><strong class="postit-tagline">Précision, patience, contrôle</strong><p>Le GI, c'est le Jiu-Jitsu Brésilien dans sa forme la plus traditionnelle. Le kimono fait partie intégrante du combat et permet d'utiliser les prises (les grips) sur le tissu pour contrôler, immobiliser, déséquilibrer et attaquer son adversaire.</p><p>Le rythme est souvent différent du NOGI : le GI permet de créer davantage de contrôle et de construire son jeu autour de la pression statique et de la précision.</p><p>C'est un jeu où chaque prise peut devenir une arme, et dans lequel l'habillement devient un outil puissant pour prendre l'avantage sur son partenaire. Le GI, ce n'est pas seulement porter un kimono — c'est apprendre à l'utiliser.</p></span></span></div><div class="when mono">mar / jeu 18h · sam 11h</div></div>
@@ -1402,5 +1439,11 @@
 
 
 <script src="site-data.js" defer></script>
+<script id="fetes-js">
+(function(){try{
+  var t=new Date().toLocaleDateString('en-CA',{timeZone:'America/Toronto'});
+  document.querySelectorAll('[data-until]').forEach(function(el){ if(el.closest('.fetes-banner')||el.classList.contains('fetes')){ if(t>el.getAttribute('data-until')) el.style.display='none'; } });
+}catch(e){}})();
+</script>
 </body>
 </html>
