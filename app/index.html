@@ -2082,7 +2082,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-12-15-vacances-noel-adultes';
+  const APP_BUILD = '2026-12-15-vacances-noel-adultes-v2';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -2901,7 +2901,7 @@
     return XMAS2_KEEP.some(k=>k.iso===iso && k.dow===c.dayOfWeek && k.time===t && k.re.test(c.name||''));
   }
   function xmas2Scan(){
-    const classes = (state.data.classes||[]).filter(c=>c.category!=='enfants' && c.category!=='evenement' && !c.isParty && !c.isAg && !(c.startDate && c.endDate));
+    const classes = (state.data.classes||[]).filter(c=>c.category!=='enfants' && c.category!=='evenement' && !c.isParty && !c.isAg && !(c.startDate && c.endDate) && !/queers/i.test(c.name||''));   // Queers & Allies (dimanche) : gardé pour l'instant, pas de confirmation d'annulation
     const cancel = [], keep = [], already = [];
     classes.forEach(c=>{
       for(let d=new Date(XMAS2_FROM+'T12:00:00'); isoDate(d) <= XMAS2_TO; d.setDate(d.getDate()+1)){
@@ -2946,6 +2946,13 @@
     const fmtD = iso => new Date(iso+'T12:00:00').toLocaleDateString('fr-CA',{weekday:'short',day:'numeric',month:'short'});
     const cancelIds = new Set(sc.cancel.map(x=>x.c.id+'|'+x.iso));
     const nb = (state.data.bookings||[]).filter(b=>cancelIds.has(b.classId+'|'+b.dateIso) && b.status==='confirmee').length;
+    const bkRows = (state.data.bookings||[]).filter(b=>cancelIds.has(b.classId+'|'+b.dateIso) && b.status==='confirmee').map(b=>{
+      const x = sc.cancel.find(y=>y.c.id===b.classId && y.iso===b.dateIso) || {};
+      const acct = findStudentAccount(b.studentEmail||'');
+      const mail = b.studentEmail || '';
+      return {iso:b.dateIso, t:x.t||'', cname:(x.c&&x.c.name)||'', who:b.studentName||(acct&&acct.name)||mail, mail, phone:(acct&&acct.phone)||'', id:b.id, credit:!!(b.membershipId && (state.data.memberships||[]).some(mm=>mm.id===b.membershipId && mm.type==='credits'))};
+    }).sort((a,b)=> a.iso<b.iso ? -1 : a.iso>b.iso ? 1 : (a.t<b.t ? -1 : a.t>b.t ? 1 : 0));
+    const bkHtml = bkRows.length ? `<table><tr><th>Date</th><th>Heure</th><th>Cours</th><th>Élève</th><th>Contact</th><th></th></tr>${bkRows.map(r=>`<tr><td>${escapeHtml(fmtD(r.iso))}</td><td>${escapeHtml(r.t)}</td><td>${escapeHtml(r.cname)}</td><td>${escapeHtml(r.who)}${r.credit?' <span style="color:var(--amber);font-size:11px;">(passe de cours)</span>':''}</td><td>${r.mail?`<a href="mailto:${escapeHtml(r.mail)}" style="color:inherit;">${escapeHtml(r.mail)}</a>`:''}${r.phone?'<br>'+escapeHtml(r.phone):''}</td><td style="white-space:nowrap;">${r.mail?`<button class="small-btn" data-action="open-student-detail" data-email="${escapeHtml(r.mail)}">Voir la fiche</button> `:''}<button class="small-btn" data-action="cancel-booking" data-id="${r.id}">Annuler la réservation</button></td></tr>`).join('')}</table><p class="muted" style="color:var(--chalk-dim);font-size:12px;margin-top:6px;">« Annuler la réservation » annule tout de suite, rend le crédit d’une passe de cours s’il y en a un, et n’envoie aucun courriel : écris à la personne toi-même.</p>` : '';
     const keepRows = sc.keep.map(x=>`<tr><td>${escapeHtml(fmtD(x.iso))}</td><td>${escapeHtml(x.t)}</td><td>${escapeHtml(x.c.name||'')}</td></tr>`).join('');
     const cancelRows = sc.cancel.map(x=>`<tr><td>${escapeHtml(fmtD(x.iso))}</td><td>${escapeHtml(x.t)}</td><td>${escapeHtml(x.c.name||'')}</td></tr>`).join('');
     const mRows = ms.map(m=>`<tr><td>${escapeHtml(m.studentName||m.studentEmail||'')}</td><td>${escapeHtml(m.planName||'')}</td><td>${escapeHtml(m.endDate)} → <strong>${escapeHtml(addDaysIsoFrom(m.endDate, XMAS_DAYS))}</strong></td></tr>`).join('');
@@ -2953,7 +2960,8 @@
     return adminCard('xmas-adults', `Vacances de Noël — cours adultes et abonnements (${ms.length} abonnement(s))`, `
       <p class="muted" style="color:var(--chalk-dim);">Dernier cours : vendredi 18 décembre à 14 h. Reprise : lundi 4 janvier à 18 h. Un seul clic fait tout, une seule fois : (1) annule les cours adultes de cette période avec la raison « Vacances de Noël » (${sc.cancel.length} cours à annuler), sauf ceux de la liste « gardés » ci-dessous, (2) ajoute ${XMAS_DAYS} jours (1 mois) à chaque abonnement illimité actif non enfant ci-dessous (mensuel, trimestriel, semestriel, annuel), (3) envoie une note dans le dossier de la personne et un courriel. Les abonnements enfants et les passes de cours ne sont pas touchés ici.</p>
       ${warn}
-      ${nb ? `<p style="color:var(--amber);font-size:12.5px;">⚠️ ${nb} réservation(s) confirmée(s) dans les cours annulés : elles ne sont pas modifiées.</p>` : ''}
+      ${nb ? `<p style="color:var(--amber);font-size:12.5px;">⚠️ ${nb} réservation(s) confirmée(s) dans les cours annulés : elles ne sont pas modifiées.</p><details style="margin:0 0 10px;"><summary class="small-btn" style="display:inline-block;cursor:pointer;">Voir ces réservations (${nb})</summary><div style="margin-top:8px;">${bkHtml}</div></details>` : ''}
+      <p class="muted" style="color:var(--chalk-dim);font-size:12.5px;">Les cours Queers &amp; Allies du dimanche ne sont pas touchés (gardés pour l’instant).</p>
       <div class="btn-row" style="margin-bottom:10px;"><button class="btn btn-primary" data-action="apply-xmas-adults">Annuler les cours, prolonger et avertir (${ms.length})</button></div>
       <div id="xmas2-results"></div>
       <h4 style="margin:14px 0 6px;font-family:var(--font-d);text-transform:uppercase;font-size:13px;color:var(--sage);">Cours gardés (${sc.keep.length})</h4>
