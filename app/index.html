@@ -2082,7 +2082,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-12-14-boite-messages';
+  const APP_BUILD = '2026-12-15-vacances-noel-adultes';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -2885,6 +2885,81 @@
       <div class="btn-row" style="margin-bottom:10px;"><button class="btn btn-primary" data-action="apply-xmas-kids">Prolonger et avertir (${ms.length})</button></div>
       <div id="xmas-results"></div>
       ${ms.length ? `<table><tr><th>Enfant</th><th>Abonnement</th><th>Fin</th></tr>${rows}</table>` : ''}
+    `, 'var(--sage)', 'var(--sage)', true);
+  }
+  // ===== Vacances de Noël 2026 — cours ADULTES (vendredi 18 déc. 14 h → lundi 4 janv. 18 h) + prolongation de 1 mois des abonnements illimités non enfants =====
+  // Cours gardés : NoGi lun./mer. 19 h (21, 23, 28, 30 déc.) et Gi/NoGi sam. 11 h (26 déc., 2 janv.). Tout le reste est annulé « Vacances de Noël ».
+  const XMAS2_FROM = '2026-12-18', XMAS2_TO = '2027-01-04';
+  const XMAS2_NOTE = 'Vacances de Noël. Les cours réguliers reprennent le lundi 4 janvier à 18 h.';
+  const XMAS2_KEEP = [
+    {iso:'2026-12-21', dow:0, time:'19:00', re:/no-?\s?gi/i, label:'NoGi'}, {iso:'2026-12-23', dow:2, time:'19:00', re:/no-?\s?gi/i, label:'NoGi'},
+    {iso:'2026-12-26', dow:5, time:'11:00', re:/\bgi\b|no-?\s?gi/i, label:'Gi et NoGi'},
+    {iso:'2026-12-28', dow:0, time:'19:00', re:/no-?\s?gi/i, label:'NoGi'}, {iso:'2026-12-30', dow:2, time:'19:00', re:/no-?\s?gi/i, label:'NoGi'},
+    {iso:'2027-01-02', dow:5, time:'11:00', re:/\bgi\b|no-?\s?gi/i, label:'Gi et NoGi'}
+  ];
+  function xmas2Keeps(c, iso, t){
+    return XMAS2_KEEP.some(k=>k.iso===iso && k.dow===c.dayOfWeek && k.time===t && k.re.test(c.name||''));
+  }
+  function xmas2Scan(){
+    const classes = (state.data.classes||[]).filter(c=>c.category!=='enfants' && c.category!=='evenement' && !c.isParty && !c.isAg && !(c.startDate && c.endDate));
+    const cancel = [], keep = [], already = [];
+    classes.forEach(c=>{
+      for(let d=new Date(XMAS2_FROM+'T12:00:00'); isoDate(d) <= XMAS2_TO; d.setDate(d.getDate()+1)){
+        if((d.getDay()+6)%7 !== c.dayOfWeek) continue;
+        const iso = isoDate(d), t = classTimeOn(c, iso) || '';
+        if(iso===XMAS2_FROM && t < '14:00') continue;      // le 18 déc., les cours avant 14 h ont lieu normalement
+        if(iso===XMAS2_TO && t >= '18:00') continue;        // le 4 janv., la reprise est à 18 h
+        if(xmas2Keeps(c, iso, t)){ keep.push({c, iso, t}); continue; }
+        const o = getClassOverride(c.id, iso);
+        if(o && o.cancelled) already.push({c, iso, t}); else cancel.push({c, iso, t});
+      }
+    });
+    const bySort = (a,b)=> a.iso<b.iso ? -1 : a.iso>b.iso ? 1 : (a.t<b.t ? -1 : a.t>b.t ? 1 : 0);
+    cancel.sort(bySort); keep.sort(bySort);
+    const missingKeep = XMAS2_KEEP.filter(k=>!keep.some(x=>x.iso===k.iso && x.t===k.time));
+    return {cancel, keep, already, missingKeep};
+  }
+  function xmas2Memberships(){
+    const today = todayIso();
+    return (state.data.memberships||[]).filter(m=>{
+      if(m.type!=='illimite' || m.status!=='active' || m.isContribution || m.xmasExt2026 || isScheduledFuture(m)) return false;
+      if((m.categories||[]).includes('enfants')) return false;     // les abonnements enfants sont traités par l'autre carte
+      if(!m.endDate || m.endDate < today) return false;
+      const plan = (state.data.membershipPlans||[]).find(p=>p.id===m.planId);
+      const days = (plan && plan.durationDays) ? plan.durationDays
+        : (m.startDate ? Math.round((new Date(m.endDate+'T12:00:00') - new Date(m.startDate+'T12:00:00'))/86400000) : 30);
+      return days >= 28;                                            // mensuel, trimestriel, semestriel, annuel (pas les accès d'un jour ou d'une semaine)
+    });
+  }
+  function xmas2NoteText(who, newEnd){
+    return 'Vacances de Noël : les cours réguliers sont en pause du 19 décembre au 3 janvier (dernier cours le vendredi 18 décembre à 14 h, reprise le lundi 4 janvier à 18 h). ' +
+      'Quelques cours sont offerts pendant la pause : NoGi les lundis et mercredis à 19 h (21, 23, 28 et 30 décembre) et Gi et NoGi les samedis à 11 h (26 décembre et 2 janvier).\n\n' +
+      'Pour compenser, nous avons ajouté 1 mois (' + XMAS_DAYS + ' jours) ' + (who ? 'à l’abonnement de ' + who : 'à ton abonnement') + '. Nouvelle date de fin : ' +
+      new Date(newEnd+'T12:00:00').toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric'}) + '.\n\nJoyeuses fêtes !';
+  }
+  function xmas2CardHtml(){
+    const ms = xmas2Memberships(), sc = xmas2Scan();
+    if(!ms.length && !sc.cancel.length){
+      const done = (state.data.memberships||[]).filter(m=>m.xmasExt2026 && !(m.categories||[]).includes('enfants')).length;
+      return (done && xmasActive()) ? adminCard('xmas-adults', '✅ Vacances de Noël adultes : fait', `<p class="muted" style="color:var(--chalk-dim);">${done} abonnement(s) prolongé(s) de ${XMAS_DAYS} jours, cours annulés du 18 décembre au 4 janvier.</p>`, 'var(--sage)', 'var(--sage)', false) : '';
+    }
+    const fmtD = iso => new Date(iso+'T12:00:00').toLocaleDateString('fr-CA',{weekday:'short',day:'numeric',month:'short'});
+    const cancelIds = new Set(sc.cancel.map(x=>x.c.id+'|'+x.iso));
+    const nb = (state.data.bookings||[]).filter(b=>cancelIds.has(b.classId+'|'+b.dateIso) && b.status==='confirmee').length;
+    const keepRows = sc.keep.map(x=>`<tr><td>${escapeHtml(fmtD(x.iso))}</td><td>${escapeHtml(x.t)}</td><td>${escapeHtml(x.c.name||'')}</td></tr>`).join('');
+    const cancelRows = sc.cancel.map(x=>`<tr><td>${escapeHtml(fmtD(x.iso))}</td><td>${escapeHtml(x.t)}</td><td>${escapeHtml(x.c.name||'')}</td></tr>`).join('');
+    const mRows = ms.map(m=>`<tr><td>${escapeHtml(m.studentName||m.studentEmail||'')}</td><td>${escapeHtml(m.planName||'')}</td><td>${escapeHtml(m.endDate)} → <strong>${escapeHtml(addDaysIsoFrom(m.endDate, XMAS_DAYS))}</strong></td></tr>`).join('');
+    const warn = sc.missingKeep.length ? `<p style="color:var(--amber);font-size:12.5px;">⚠️ Aucun cours trouvé à garder pour : ${sc.missingKeep.map(k=>escapeHtml(fmtD(k.iso)+' à '+k.time+' ('+k.label+')')).join(', ')}. Ces dates ne seront pas protégées : vérifie l’horaire avant de continuer.</p>` : '';
+    return adminCard('xmas-adults', `Vacances de Noël — cours adultes et abonnements (${ms.length} abonnement(s))`, `
+      <p class="muted" style="color:var(--chalk-dim);">Dernier cours : vendredi 18 décembre à 14 h. Reprise : lundi 4 janvier à 18 h. Un seul clic fait tout, une seule fois : (1) annule les cours adultes de cette période avec la raison « Vacances de Noël » (${sc.cancel.length} cours à annuler), sauf ceux de la liste « gardés » ci-dessous, (2) ajoute ${XMAS_DAYS} jours (1 mois) à chaque abonnement illimité actif non enfant ci-dessous (mensuel, trimestriel, semestriel, annuel), (3) envoie une note dans le dossier de la personne et un courriel. Les abonnements enfants et les passes de cours ne sont pas touchés ici.</p>
+      ${warn}
+      ${nb ? `<p style="color:var(--amber);font-size:12.5px;">⚠️ ${nb} réservation(s) confirmée(s) dans les cours annulés : elles ne sont pas modifiées.</p>` : ''}
+      <div class="btn-row" style="margin-bottom:10px;"><button class="btn btn-primary" data-action="apply-xmas-adults">Annuler les cours, prolonger et avertir (${ms.length})</button></div>
+      <div id="xmas2-results"></div>
+      <h4 style="margin:14px 0 6px;font-family:var(--font-d);text-transform:uppercase;font-size:13px;color:var(--sage);">Cours gardés (${sc.keep.length})</h4>
+      ${sc.keep.length ? `<table><tr><th>Date</th><th>Heure</th><th>Cours</th></tr>${keepRows}</table>` : '<p class="muted" style="color:var(--chalk-dim);">Aucun.</p>'}
+      <details style="margin-top:12px;"><summary style="cursor:pointer;">Cours qui seront annulés (${sc.cancel.length})</summary>${sc.cancel.length ? `<table><tr><th>Date</th><th>Heure</th><th>Cours</th></tr>${cancelRows}</table>` : ''}</details>
+      <details style="margin-top:12px;"><summary style="cursor:pointer;">Abonnements prolongés (${ms.length})</summary>${ms.length ? `<table><tr><th>Élève</th><th>Abonnement</th><th>Fin</th></tr>${mRows}</table>` : ''}</details>
     `, 'var(--sage)', 'var(--sage)', true);
   }
   // ===== Boîte de réception élève (14 déc. 2026) : notes des coachs + chat + réponses aux bugs, un seul endroit pour tout le compte =====
@@ -8714,6 +8789,7 @@ function tkDrawStar(cv, ang, label){
       })()}
 
       ${xmasCardHtml()}
+      ${xmas2CardHtml()}
 
       ${(()=>{
         const needReminder = accountsNeedingConsentReminder();
@@ -17593,6 +17669,55 @@ function tkDrawStar(cv, ang, label){
           }});
           if(r && r.error) throw r.error; ok++;
         }catch(err){ console.error('xmas courriel', em, err); fail++; }
+        await new Promise(r=>setTimeout(r,700));
+      }
+      showToast(fail ? ok+' courriels envoyés, '+fail+' échec(s).' : emails.length+' courriel(s) envoyé(s).');
+    }
+    else if(action==='apply-xmas-adults'){
+      const btn = e.currentTarget; btn.disabled = true;
+      const mgr = currentManager();
+      const ms = xmas2Memberships(), sc = xmas2Scan();
+      if(!ms.length && !sc.cancel.length){ showToast('Rien à faire : déjà appliqué.'); return; }
+      const now = Date.now();
+      sc.cancel.forEach(({c, iso})=>{
+        let o = getClassOverride(c.id, iso);
+        if(!o){ o = {id:uid(), classId:c.id, dateIso:iso, name:'', capacity:null, note:'', createdAt:now}; state.data.classOverrides.push(o); }
+        o.cancelled = true; o.hideFromSchedule = false;
+        if(!o.note) o.note = XMAS2_NOTE;
+        o.updatedAt = now;
+      });
+      const byAcct = {};
+      ms.forEach(m=>{
+        const old = m.endDate, nw = addDaysIsoFrom(old, XMAS_DAYS);
+        m.endDate = nw; m.xmasExt2026 = {days:XMAS_DAYS, from:old, at:now};
+        const email = (m.studentEmail||'').toLowerCase(); if(!email) return;
+        const acct = findStudentAccount(email);
+        let who = '';
+        if(m.profileId && acct){ const fm = (acct.familyMembers||[]).find(f=>f.id===m.profileId); if(fm && fm.name) who = fm.name; }
+        const text = xmas2NoteText(who, nw);
+        state.data.sharedItems.push({
+          id: uid(), kind:'text', category:'Coach', text,
+          anonymous:false, recipientType:'student', recipientManagerId:null,
+          recipientOwnerKey: notebookOwnerKey(email, m.profileId||null),
+          senderOwnerKey: mgr ? mgr.name : 'Coach', status:'delivered', createdAt: now, decidedAt: null,
+        });
+        if(!byAcct[email]) byAcct[email] = {acct};
+      });
+      try{ await persist(); }catch(err){ console.error('xmas2:', err); showToast('Échec de la sauvegarde : rien n’a été confirmé. Recharge la page et réessaie.'); btn.disabled = false; return; }
+      render();
+      const emails = Object.keys(byAcct);
+      showToast(sc.cancel.length + ' cours annulé(s), ' + ms.length + ' abonnement(s) prolongé(s). Envoi des courriels…');
+      let ok = 0, fail = 0;
+      for(let i=0;i<emails.length;i++){
+        const em = emails[i], a = byAcct[em].acct;
+        try{
+          const r = await sb.functions.invoke('koss-send-message-notification', {body:{
+            email: em, firstName: a ? (a.firstName || (a.name||'').split(' ')[0] || a.name) : em,
+            preview: 'Vacances de Noël : ton abonnement a été prolongé de 1 mois.', context:'note',
+            senderName: (mgr||{}).name || ''
+          }});
+          if(r && r.error) throw r.error; ok++;
+        }catch(err){ console.error('xmas2 courriel', em, err); fail++; }
         await new Promise(r=>setTimeout(r,700));
       }
       showToast(fail ? ok+' courriels envoyés, '+fail+' échec(s).' : emails.length+' courriel(s) envoyé(s).');
