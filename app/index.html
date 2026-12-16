@@ -2901,7 +2901,7 @@
     return XMAS2_KEEP.some(k=>k.iso===iso && k.dow===c.dayOfWeek && k.time===t && k.re.test(c.name||''));
   }
   function xmas2Scan(){
-    const classes = (state.data.classes||[]).filter(c=>c.category!=='enfants' && c.category!=='evenement' && !c.isParty && !c.isAg && !(c.startDate && c.endDate) && !/queers/i.test(c.name||''));   // Queers & Allies (dimanche) : gardé pour l'instant, pas de confirmation d'annulation
+    const classes = (state.data.classes||[]).filter(c=>c.category!=='enfants' && c.category!=='evenement' && !c.isParty && !c.isAg && !(c.startDate && c.endDate));
     const cancel = [], keep = [], already = [];
     classes.forEach(c=>{
       for(let d=new Date(XMAS2_FROM+'T12:00:00'); isoDate(d) <= XMAS2_TO; d.setDate(d.getDate()+1)){
@@ -2909,7 +2909,7 @@
         const iso = isoDate(d), t = classTimeOn(c, iso) || '';
         if(iso===XMAS2_FROM && t < '14:00') continue;      // le 18 déc., les cours avant 14 h ont lieu normalement
         if(iso===XMAS2_TO && t >= '18:00') continue;        // le 4 janv., la reprise est à 18 h
-        if(xmas2Keeps(c, iso, t)){ keep.push({c, iso, t}); continue; }
+        if(xmas2Keeps(c, iso, t) || /queers/i.test(c.name||'')){ keep.push({c, iso, t}); continue; }   // Queers & Allies (dimanche) : gardé pour l'instant, pas de confirmation d'annulation
         const o = getClassOverride(c.id, iso);
         if(o && o.cancelled) already.push({c, iso, t}); else cancel.push({c, iso, t});
       }
