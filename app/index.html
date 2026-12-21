@@ -546,6 +546,27 @@
     display:flex;flex-direction:column;align-items:center;
     padding:40px 20px;text-align:center;
   }
+  /* Espace gestionnaire (21 déc. 2026) : présences en premier, « À traiter », catégories à ouvrir */
+  .adm-pres{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:var(--amber);color:var(--ink);border:0;border-radius:10px;padding:18px;margin:0 0 12px;cursor:pointer;font-family:var(--font-b);}
+  .adm-pres b{display:block;font-family:var(--font-d);font-weight:600;font-size:22px;line-height:1.2;}
+  .adm-pres small{font-size:13px;}
+  .adm-pres i{font-style:normal;font-family:var(--font-d);font-size:24px;}
+  .adm-title{font-family:var(--font-d);font-size:17px;font-weight:600;margin:22px 0 10px;color:var(--chalk);}
+  .adm-todo{border:1px solid var(--coral);border-radius:10px;background:var(--bg-panel);overflow:hidden;}
+  .adm-todo button{display:flex;width:100%;align-items:center;gap:12px;text-align:left;background:none;border:0;border-top:1px solid var(--border);padding:12px 14px;min-height:46px;color:var(--chalk);font-family:var(--font-b);font-size:14px;cursor:pointer;}
+  .adm-todo button:first-child{border-top:0;}
+  .adm-todo b{font-family:var(--font-d);font-size:17px;color:var(--coral);min-width:24px;text-align:right;flex:none;white-space:nowrap;}
+  .adm-todo span{flex:1;min-width:0;}
+  .adm-todo i{font-style:normal;color:var(--chalk-dim);}
+  .adm-cat{border:1px solid var(--border);border-radius:10px;margin-bottom:10px;overflow:hidden;}
+  .adm-cat-head{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;background:var(--bg-tile);border:0;padding:15px 16px;text-align:left;color:var(--chalk);font-family:var(--font-b);cursor:pointer;}
+  .adm-cat-head b{font-family:var(--font-d);font-weight:600;font-size:18px;}
+  .adm-cat-head small{color:var(--chalk-dim);font-size:12px;margin-left:8px;}
+  .adm-cat-head i{font-style:normal;font-size:13px;color:var(--chalk-dim);}
+  .adm-cat-body{padding:10px 10px 0;}
+  .adm-cat-body .card{margin-bottom:10px;overflow-x:auto;}
+  .adm-cat-body .card > button h3{text-align:left;}
+  @media (max-width:480px){ .adm-cat-body{padding:8px 8px 0;} .adm-cat-body .card{padding:14px 12px;margin-bottom:8px;} }
   .link-list{list-style:none;padding:0;margin:0;}
   .link-list li{
     display:flex;justify-content:space-between;align-items:center;
@@ -2082,7 +2103,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-12-21-prix-2027-actualiser';
+  const APP_BUILD = '2026-12-21-gestion-categories';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -9319,24 +9340,39 @@ function tkDrawStar(cv, ang, label){
     const storageMo = (storageUsedBytes / 1000000).toFixed(1);
     const storageCapMo = Math.round(APP_STORAGE_CAP / 1000000);
 
-    return `
-      <div data-action="open-sales-detail" style="cursor:pointer;background:var(--bg-panel);border:1px solid var(--sage);border-radius:10px;padding:14px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <div>
-          <div style="font-family:var(--font-d);text-transform:uppercase;font-size:11px;letter-spacing:0.06em;color:var(--chalk-dim);">Revenu — ${escapeHtml(monthLabel)}</div>
-          <div style="font-family:var(--font-d);font-size:26px;color:var(--sage);text-decoration:underline dotted;text-underline-offset:4px;">${monthRevenue.toFixed(2)} $</div>
-        </div>
-        <span class="muted" style="color:var(--chalk-dim);font-size:12px;">${monthSales.length} vente${monthSales.length>1?'s':''} ce mois-ci — cliquer pour le détail</span>
-      </div>
-
-      ${adminCard('color-legend', 'Légende des couleurs de noms', `
+    // 21 déc. 2026 (demande d'Amélie : « trop de sections ») : prise de présences en premier, revenu,
+    // « À traiter », puis 5 catégories à ouvrir (Élèves, Argent, Cours, Messages, École).
+    // Chaque morceau est préparé dans S (ou SH pour les notes partagées), puis placé plus bas.
+    const S = {}, SH = {moderation:'', inbox:'', archive:'', flagged:''};
+    const adminPart = (key, title, html)=> `<div style="margin-top:14px;">${key==='color-legend' ? '' : `<h4 style="margin:0 0 8px;font-family:var(--font-d);font-size:14px;color:var(--chalk);">${title}</h4>`}${html}</div>`;
+    S.legend = `${adminPart('color-legend', 'Légende des couleurs de noms', `
         <p style="font-size:13px;margin:2px 0;"><strong style="color:#E8973F;">🟠 Orange</strong> : paiement en attente en ce moment</p>
         <p style="font-size:13px;margin:6px 0;"><strong style="color:var(--sage);">🟢 Vert</strong> : abonnement actif (1 mois, 3 mois, etc.)</p>
         <p style="font-size:13px;margin:6px 0;"><strong style="color:#B08FCE;">🟣 Mauve</strong> : passes/drop-in seulement, actif, jamais d’abonnement actif en ce moment</p>
         <p style="font-size:13px;margin:6px 0;"><strong style="color:#E8B94A;">🟡 Jaune</strong> : a déjà eu un mode de paiement actif (abonnement, 10 classes, drop-in, etc.), mais aucun actif maintenant</p>
         <p style="font-size:13px;margin:6px 0 2px;"><strong style="color:var(--chalk);">⚪ Blanc</strong> : n’a jamais rien acheté</p>
-      `, null, null, false)}
+      `, null, null, false)}`;
 
-      ${(()=>{
+    S.storage = `<div style="background:var(--bg-panel);border:1px solid ${storageColor};border-radius:10px;padding:14px 16px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div style="font-family:var(--font-d);text-transform:uppercase;font-size:11px;letter-spacing:0.06em;color:var(--chalk-dim);">Espace de stockage utilisé</div>
+          <span style="font-family:var(--font-d);font-size:14px;color:${storageColor};">${storageMo} Mo / ${storageCapMo} Mo (${storagePct}%)</span>
+        </div>
+        <div style="margin-top:8px;background:var(--border);border-radius:6px;height:8px;overflow:hidden;">
+          <div style="width:${storagePct}%;height:100%;background:${storageColor};"></div>
+        </div>
+        ${storagePct >= 70 ? `<p style="margin:8px 0 0;font-size:12px;color:${storageColor};">${storagePct >= 90 ? 'Presque plein — pense à augmenter le plafond ou à faire du ménage dans les photos.' : 'Approche de la limite, à surveiller.'}</p>` : ''}
+      </div>`;
+
+    S.revenue = `<div data-action="open-sales-detail" style="cursor:pointer;background:var(--bg-panel);border:1px solid var(--sage);border-radius:10px;padding:14px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <div style="font-family:var(--font-d);text-transform:uppercase;font-size:11px;letter-spacing:0.06em;color:var(--chalk-dim);">Revenu — ${escapeHtml(monthLabel)}</div>
+          <div style="font-family:var(--font-d);font-size:26px;color:var(--sage);text-decoration:underline dotted;text-underline-offset:4px;">${monthRevenue.toFixed(2)} $</div>
+        </div>
+        <span class="muted" style="color:var(--chalk-dim);font-size:12px;">${monthSales.length} vente${monthSales.length>1?'s':''} ce mois-ci — cliquer pour le détail</span>
+      </div>`;
+
+    S.inactivity = `${(()=>{
         const iaRows = inactivityRows();
         if(!iaRows.length) return '';
         const reqs = iaRows.filter(r=>r.status==='approval_requested').sort((a,b)=>String(a.approvalRequestedAt||'').localeCompare(String(b.approvalRequestedAt||'')));
@@ -9371,14 +9407,9 @@ function tkDrawStar(cv, ang, label){
           </table>` : '';
         return adminCard('inactivity', `Inactivité des comptes${reqs.length ? ' — '+reqs.length+' demande(s) à traiter' : ''}`, reqHtml + othersHtml,
           reqs.length ? 'var(--amber)' : null, reqs.length ? 'var(--amber)' : null, reqs.length > 0);
-      })()}
+      })()}`;
 
-      ${xmasCardHtml()}
-      ${prices2027CardHtml()}
-      ${xmas2CardHtml()}
-      ${nsCardHtml()}
-
-      ${(()=>{
+    S.consent = `${(()=>{
         const needReminder = accountsNeedingConsentReminder();
         if(!needReminder.length) return '';
         return adminCard('consent-reminders', `⚠️ Consentement non signé — membres ayant déjà réservé (${needReminder.length})`, `
@@ -9392,25 +9423,9 @@ function tkDrawStar(cv, ang, label){
             ${needReminder.map(p=>`<tr><td>${escapeHtml(p.name)}${p.parentName?' <span class="muted" style="font-size:11px;">(enfant de '+escapeHtml(p.parentName)+')</span>':''}</td><td>${escapeHtml(p.email)}</td></tr>`).join('')}
           </table>
         `, 'var(--coral)', 'var(--coral)', false);
-      })()}
+      })()}`;
 
-      <div style="background:var(--bg-panel);border:1px solid ${storageColor};border-radius:10px;padding:14px 16px;margin-bottom:14px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <div style="font-family:var(--font-d);text-transform:uppercase;font-size:11px;letter-spacing:0.06em;color:var(--chalk-dim);">Espace de stockage utilisé</div>
-          <span style="font-family:var(--font-d);font-size:14px;color:${storageColor};">${storageMo} Mo / ${storageCapMo} Mo (${storagePct}%)</span>
-        </div>
-        <div style="margin-top:8px;background:var(--border);border-radius:6px;height:8px;overflow:hidden;">
-          <div style="width:${storagePct}%;height:100%;background:${storageColor};"></div>
-        </div>
-        ${storagePct >= 70 ? `<p style="margin:8px 0 0;font-size:12px;color:${storageColor};">${storagePct >= 90 ? 'Presque plein — pense à augmenter le plafond ou à faire du ménage dans les photos.' : 'Approche de la limite, à surveiller.'}</p>` : ''}
-      </div>
-
-      ${adminCard('attendance-entry', 'Prise de présences', `
-        <p class="muted" style="color:var(--chalk-dim);">Les instructeurs peuvent cocher qui est présent à un cours et ajouter des participants sur place.</p>
-        <div class="btn-row"><button class="btn btn-primary" data-action="goto-attendance">Ouvrir la prise de présences</button></div>
-      `)}
-
-      ${allNotes.length ? adminCard('attendance-notes', `Notes de présence (${allNotes.length})`, `
+    S.attNotes = `${allNotes.length ? adminCard('attendance-notes', `Notes de présence (${allNotes.length})`, `
         <div class="btn-row" style="margin-top:0;margin-bottom:12px;">
           <button class="small-btn" style="${notesSortBy==='date'?'background:var(--amber);border-color:var(--amber);color:var(--ink);':''}" data-action="sort-notes" data-sort="date">Trier par date</button>
           <button class="small-btn" style="${notesSortBy==='student'?'background:var(--amber);border-color:var(--amber);color:var(--ink);':''}" data-action="sort-notes" data-sort="student">Trier par étudiant</button>
@@ -9429,9 +9444,9 @@ function tkDrawStar(cv, ang, label){
             </tr>
           `).join('')}
         </table>
-      `) : ''}
+      `) : ''}`;
 
-      ${(isSuperManager() && archivedNotes.length) ? adminCard('archived-notes', `Notes archivées (${archivedNotes.length})`, `
+    S.arc1 = `${(isSuperManager() && archivedNotes.length) ? adminPart('archived-notes', `Notes de présence archivées (${archivedNotes.length})`, `
         <p class="muted" style="color:var(--chalk-dim);">Notes supprimées par une gestionnaire ou son auteur. Seule la super-gestionnaire les voit et peut les supprimer pour de bon.</p>
         <table>
           <tr><th>Type</th><th>Sujet</th><th>Note</th><th>Date</th><th>Par</th><th></th></tr>
@@ -9446,9 +9461,9 @@ function tkDrawStar(cv, ang, label){
             </tr>
           `).join('')}
         </table>
-      `, null, null, false) : ''}
+      `, null, null, false) : ''}`;
 
-      ${unpaidAttendance.length ? adminCard('unpaid-attendance', `Présences sans abonnement (${unpaidAttendance.length})`, `
+    S.unpaid = `${unpaidAttendance.length ? adminCard('unpaid-attendance', `Présences sans abonnement (${unpaidAttendance.length})`, `
         <p class="muted" style="color:var(--chalk-dim);">Ces personnes ont participé à un cours sans abonnement valide pour la catégorie.</p>
         <table>
           <tr><th>Étudiant</th><th>Cours</th><th>Date</th><th></th></tr>
@@ -9465,9 +9480,9 @@ function tkDrawStar(cv, ang, label){
             </tr>`;
           }).join('')}
         </table>
-      `, 'var(--coral)', 'var(--coral)') : ''}
+      `, 'var(--coral)', 'var(--coral)') : ''}`;
 
-      ${(()=>{
+    S.bugs = `${(()=>{
         const allBugs = state.data.bugReports || [];
         const archived = state.data.bugReportsArchive || [];
         const q = state.bugSearchQuery || '';
@@ -9514,14 +9529,14 @@ function tkDrawStar(cv, ang, label){
           `;}).join('') : `<p class="muted" style="color:var(--chalk-dim);">${q ? 'Aucun résultat.' : 'Aucun bug signalé.'}</p>`}
           <button class="small-btn" data-action="open-bug-archive" style="margin-top:4px;">📁 Archives ${archived.length ? '('+archived.length+')' : ''}</button>
         `);
-      })()}
+      })()}`;
 
-      ${adminCard('pending-payments', `Paiements d\u2019abonnement à confirmer ${toConfirmMemberships.length ? '('+toConfirmMemberships.length+')' : ''}`, `
+    S.pending = `${adminCard('pending-payments', `Paiements d\u2019abonnement à confirmer ${toConfirmMemberships.length ? '('+toConfirmMemberships.length+')' : ''}`, `
         ${toConfirmMemberships.length ? `<table><tr><th>Étudiant</th><th>Formule</th><th></th></tr>${confirmRows}</table>`
           : '<p class="muted" style="color:var(--chalk-dim);">Rien en attente pour le moment.</p>'}
-      `)}
+      `)}`;
 
-      ${(()=>{
+    S.owed = `${(()=>{
         const owedOnSite = state.data.memberships.filter(membershipOwesOnSite).sort((x,y)=>(x.payOnSiteAt||0)-(y.payOnSiteAt||0));
         return owedOnSite.length ? adminCard('owed-on-site', `💵 À encaisser sur place (${owedOnSite.length})`, `
           <p class="muted" style="color:var(--chalk-dim);">Confirmés « paiera sur place » — ils ont leur place et apparaissent en rouge dans les participants jusqu’à ce que vous les marquiez payés.</p>
@@ -9534,9 +9549,9 @@ function tkDrawStar(cv, ang, label){
             </tr>`).join('')}
           </table>
         `, 'var(--coral)', 'var(--coral)') : '';
-      })()}
+      })()}`;
 
-      ${overdueInstallments.length ? adminCard('overdue-installments', `⚠️ Versements en retard (${overdueInstallments.length})`, `
+    S.overdue = `${overdueInstallments.length ? adminCard('overdue-installments', `⚠️ Versements en retard (${overdueInstallments.length})`, `
         <table><tr><th>Étudiant</th><th>Formule</th><th>Versement</th><th>Montant</th><th></th></tr>
           ${overdueInstallments.map(({membership:mm, inst, idx})=>`
             <tr>
@@ -9551,15 +9566,14 @@ function tkDrawStar(cv, ang, label){
             </tr>
           `).join('')}
         </table>
-      `, 'var(--coral)', 'var(--coral)') : ''}
+      `, 'var(--coral)', 'var(--coral)') : ''}`;
 
-      ${(()=>{
+    S.shared = `${(()=>{
         const pendingShared = pendingModerationSharedItems();
         const mgr = currentManager();
         const inbox = mgr ? receivedItemsForManager(mgr.id) : [];
-        let out = '';
         if(pendingShared.length){
-          out += adminCard('shared-moderation', `Notes anonymes à approuver (${pendingShared.length})`, `
+          SH.moderation = adminCard('shared-moderation', `Notes anonymes à approuver (${pendingShared.length})`, `
             <p class="muted" style="color:var(--chalk-dim);">Vous voyez le contenu, jamais qui l’envoie ni à qui elle est destinée — pour repérer les abus tout en gardant l’anonymat. Exception : si le message va à un enfant, vous voyez au minimum si l’expéditeur est un adulte ou un profil enfant. Si un message est inacceptable, utilisez « 🚩 Signaler » pour voir d’où il vient et à qui il était destiné (politique de tolérance zéro).</p>
             ${pendingShared.map(it=>{
               const toChild = it.recipientType==='student' && isChildOwnerKey(it.recipientOwnerKey);
@@ -9578,7 +9592,7 @@ function tkDrawStar(cv, ang, label){
           `, 'var(--amber)', 'var(--amber)');
         }
         if(mgr && inbox.length){
-          out += adminCard('shared-inbox', `Notes reçues pour ${escapeHtml(mgr.name)} (${inbox.length})`, `
+          SH.inbox = adminCard('shared-inbox', `Notes reçues pour ${escapeHtml(mgr.name)} (${inbox.length})`, `
             ${inbox.map(it=>`
               <div style="border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:10px;">
                 ${sharedContentPreviewHtml(it)}
@@ -9594,7 +9608,7 @@ function tkDrawStar(cv, ang, label){
         const archived = mgr ? archivedItemsForManager(mgr.id) : [];
         if(archived.length){
           if(!state.expandedArchivedNotes) state.expandedArchivedNotes = {};
-          out += adminCard('shared-archive', `Notes archivées pour ${escapeHtml(mgr.name)} (${archived.length})`, `
+          SH.archive = adminPart('shared-archive', `Notes reçues archivées pour ${escapeHtml(mgr.name)} (${archived.length})`, `
             <p class="muted" style="color:var(--chalk-dim);">Notes déjà marquées comme lues — conservées ici, elles ne disparaissent jamais toutes seules. Cliquez sur une note pour l’agrandir.</p>
             ${archived.map(it=>{
               const isNoteOpen = !!state.expandedArchivedNotes[it.id];
@@ -9621,7 +9635,7 @@ function tkDrawStar(cv, ang, label){
         }
         const flagged = flaggedInappropriateItems();
         if(flagged.length){
-          out += adminCard('shared-flagged', `🚩 Messages signalés inappropriés (${flagged.length})`, `
+          SH.flagged = adminCard('shared-flagged', `🚩 Messages signalés inappropriés (${flagged.length})`, `
             <p class="muted" style="color:var(--chalk-dim);">Exception à l’anonymat : ces messages ont été signalés comme inacceptables — l’origine et la destination sont révélées ici (politique de tolérance zéro).</p>
             ${flagged.map(it=>`
               <div style="border:1px solid var(--coral);border-radius:8px;padding:10px;margin-bottom:10px;">
@@ -9636,11 +9650,12 @@ function tkDrawStar(cv, ang, label){
             `).join('')}
           `, 'var(--coral)', 'var(--coral)');
         }
-        return out;
-      })()}
+        return '';
+      })()}`;
 
-      ${adminCard('intro-program', 'Programme d\u2019intro', introCardHtml())}
-      ${adminCard('students', 'Étudiants', `
+    S.intro = `${adminCard('intro-program', 'Programme d\u2019intro', introCardHtml())}`;
+
+    S.students = `${adminCard('students', 'Étudiants', `
         <div class="btn-row" style="margin-top:0;margin-bottom:14px;">
           <button class="btn btn-secondary" data-action="manage-memberships">Gérer les abonnements</button>
           <button class="btn btn-secondary" data-action="import-students">Importer des étudiants</button>
@@ -9653,10 +9668,11 @@ function tkDrawStar(cv, ang, label){
           ${state.studentSearchTried ? '<button class="small-btn" data-action="close-student-search">✕ Fermer la recherche</button>' : ''}
         </div>
         ${!state.studentSearchTried ? '<p class="muted" style="color:var(--chalk-dim);margin-top:10px;">Derniers comptes créés — laissez le champ vide et cliquez « Rechercher » pour voir tout le monde.</p>' : ''}
+        <details style="margin:12px 0 2px;"><summary style="cursor:pointer;color:var(--chalk-dim);font-size:13px;">Légende des couleurs de noms</summary>${S.legend}</details>
         ${searchResultsHtml}
-      `)}
+      `)}`;
 
-      ${adminCard('deleted-accounts', `Comptes supprimés ${(state.data.deletedAccounts||[]).length ? '('+state.data.deletedAccounts.length+')' : ''}`, `
+    S.deleted = `${adminCard('deleted-accounts', `Comptes supprimés ${(state.data.deletedAccounts||[]).length ? '('+state.data.deletedAccounts.length+')' : ''}`, `
         <p class="muted" style="color:var(--chalk-dim);">Gardés au moins 30 jours après la suppression, puis retirés automatiquement — sauf si réactivés ou supprimés pour de bon avant ce délai.</p>
         ${(state.data.deletedAccounts||[]).length ? `
           <table><tr><th>Nom</th><th>Courriel</th><th>Abonnement actif</th><th>Supprimé</th><th></th></tr>
@@ -9674,9 +9690,9 @@ function tkDrawStar(cv, ang, label){
             `).join('')}
           </table>
         ` : '<p class="muted" style="color:var(--chalk-dim);">Aucun compte supprimé récemment.</p>'}
-      `)}
+      `)}`;
 
-      ${adminCard('advanced-reports', 'Rapports', `
+    S.reports = `${adminCard('advanced-reports', 'Rapports', `
         <p class="muted" style="color:var(--chalk-dim);">Ventes, conversions intro-BJJ, présence et listes de courriels.</p>
         <div class="btn-row" style="margin-top:0;">
           <button class="btn btn-secondary" data-action="open-sales-report">Rapport de ventes</button>
@@ -9684,22 +9700,22 @@ function tkDrawStar(cv, ang, label){
           <button class="btn btn-secondary" data-action="open-noshow-report">Rapport de présence</button>
           <button class="btn btn-secondary" data-action="open-email-report">Listes de courriels</button>
         </div>
-      `)}
+      `)}`;
 
-      ${adminCard('plans', 'Formules d\u2019abonnement', `
+    S.plans = `${adminCard('plans', 'Formules d\u2019abonnement', `
         ${planRows || '<p class="muted" style="color:var(--chalk-dim);">Aucune formule. Ajoutez-en une ci-dessous.</p>'}
         <div class="btn-row">
           <button class="btn btn-primary" data-action="new-plan">+ Ajouter une formule</button>
           <button class="btn btn-sage" data-action="grant-membership">Offrir un abonnement gratuit</button>
         </div>
-      `)}
+      `)}`;
 
-      ${adminCard('classes', 'Cours', `
+    S.classes = `${adminCard('classes', 'Cours', `
         ${classRows || '<p class="muted" style="color:var(--chalk-dim);">Aucun cours. Ajoutez-en un ci-dessous.</p>'}
         <div class="btn-row"><button class="btn btn-primary" data-action="new-class">+ Ajouter un cours</button></div>
-      `)}
+      `)}`;
 
-      ${adminCard('categories', 'Catégories', `
+    S.categories = `${adminCard('categories', 'Catégories', `
         <p class="muted" style="color:var(--chalk-dim);">Utilisées pour classer les cours et les formules d’abonnement.</p>
         <ul class="link-list">
           ${CATEGORIES.map(cat=>`<li><span>${escapeHtml(cat.label)}</span><span style="color:var(--chalk-dim);font-size:11px;">(catégorie de base)</span></li>`).join('')}
@@ -9711,9 +9727,9 @@ function tkDrawStar(cv, ang, label){
           `).join('')}
         </ul>
         <div class="btn-row"><button class="btn btn-primary" data-action="new-category">+ Ajouter une catégorie</button></div>
-      `)}
+      `)}`;
 
-      ${adminCard('stickers', `Autocollants (${state.data.stickers.length})`, (()=>{
+    S.stickers = `${adminCard('stickers', `Autocollants (${state.data.stickers.length})`, (()=>{
         if(!state.expandedStickerGroups) state.expandedStickerGroups = {};
         const q = normalizeStr(state.stickerSearchQuery||'');
         const visible = q ? state.data.stickers.filter(s=>
@@ -9751,16 +9767,16 @@ function tkDrawStar(cv, ang, label){
           ${state.data.stickers.length ? (groupRows || '<p class="muted" style="color:var(--chalk-dim);margin-top:10px;">Aucun résultat.</p>') : '<p class="muted" style="color:var(--chalk-dim);">Aucun autocollant. Ajoutez-en un ci-dessous.</p>'}
           <div class="btn-row"><button class="btn btn-primary" data-action="new-sticker">+ Ajouter un autocollant</button><button class="btn btn-secondary" data-action="open-sticker-grant-multi">🎁 Attribuer à plusieurs</button></div>
         `;
-      })())}
+      })())}`;
 
-      ${adminCard('all-bookings', `Réservations effectuées aujourd\u2019hui (${upcomingBookings.length})`, `
+    S.bookings = `${adminCard('all-bookings', `Réservations effectuées aujourd\u2019hui (${upcomingBookings.length})`, `
         ${allRows ? `<table><tr><th>Étudiant</th><th>Cours</th><th>Date du cours</th><th>Statut</th><th></th></tr>${allRows}</table>`
           : '<p class="muted" style="color:var(--chalk-dim);">Personne n\u2019a réservé aujourd\u2019hui pour l\u2019instant.</p>'}
-      `)}
+      `)}`;
 
-      ${adminCard('managers', 'Gestionnaires', renderManagersSection())}
+    S.managers = `${adminCard('managers', 'Gestionnaires', renderManagersSection())}`;
 
-      ${adminCard('settings', 'Réglages', `
+    S.settings = `${adminCard('settings', 'Réglages', `
         <label>Nom du studio</label>
         <input id="settings-name" value="${escapeHtml(state.data.config.name)}">
         <div class="btn-row"><button class="btn btn-secondary" data-action="save-name">Enregistrer le nom</button></div>
@@ -9773,7 +9789,69 @@ function tkDrawStar(cv, ang, label){
         <p style="font-size:12px;color:var(--chalk-dim);margin:4px 0 8px;">Remplace toutes les données actuelles par celles d\u2019un fichier exporté précédemment.</p>
         <input type="file" id="restore-file" accept=".json,application/json">
         <div class="btn-row"><button class="btn btn-secondary" data-action="restore-data">Restaurer</button></div>
-      `)}
+      
+        <div style="margin-top:20px;">${S.storage}</div>
+      `)}`;
+
+    // Cartes temporaires : une fois faites (titre « ✅ »), elles passent dans « Terminé » (École).
+    const isDoneCard = h => h.includes('color:var(--sage);">✅');
+    const kidsCard = xmasCardHtml(), adultsCard = xmas2CardHtml(), schedCard = nsCardHtml(), pricesCard = prices2027CardHtml();
+    const p27Unmatched = state.data.prices2027Applied ? ((state.data.prices2027Report||{}).unmatched||[]).length : prices2027Preview().unmatched.length;
+    const tempCards = [
+      {html:kidsCard, done:isDoneCard(kidsCard)},
+      {html:adultsCard, done:isDoneCard(adultsCard)},
+      {html:schedCard, done:isDoneCard(schedCard)},
+      {html:pricesCard, done:isDoneCard(pricesCard) && !p27Unmatched, argent:true},
+    ].filter(c=>c.html);
+    const openTemp = argent => tempCards.filter(c=>!c.done && !!c.argent===argent).map(c=>c.html);
+    const doneCards = tempCards.filter(c=>c.done).map(c=>c.html);
+    const archives = [S.arc1, SH.archive].filter(Boolean).join('');
+
+    const cats = [
+      {key:'eleves', label:'Élèves', cards:[S.students, S.bookings, S.intro, S.consent, S.inactivity, S.deleted]},
+      {key:'argent', label:'Argent', cards:[...openTemp(true), S.pending, S.owed, S.overdue, S.unpaid, S.plans, S.reports]},
+      {key:'cours', label:'Cours', cards:[...openTemp(false), S.classes, S.categories]},
+      {key:'messages', label:'Messages', cards:[SH.flagged, SH.moderation, SH.inbox, S.attNotes, S.bugs, archives ? adminCard('archives', 'Archives', archives) : '']},
+      {key:'ecole', label:'École', cards:[S.stickers, S.managers, S.settings, doneCards.length ? adminCard('done-cards', `Terminé (${doneCards.length})`, doneCards.join('')) : '']},
+    ];
+
+    // « À traiter » : seulement ce qui attend une action. Une ligne = [nombre, texte, catégorie, carte].
+    const mgrNow = currentManager();
+    const todo = [
+      [flaggedInappropriateItems().length, 'Messages signalés inappropriés', 'messages', 'shared-flagged'],
+      [toConfirmMemberships.length, 'Paiements à confirmer', 'argent', 'pending-payments'],
+      [state.data.memberships.filter(membershipOwesOnSite).length, 'À encaisser sur place', 'argent', 'owed-on-site'],
+      [overdueInstallments.length, 'Versements en retard', 'argent', 'overdue-installments'],
+      [unpaidAttendance.length, 'Présences sans abonnement', 'argent', 'unpaid-attendance'],
+      [accountsNeedingConsentReminder().length, 'Consentements non signés', 'eleves', 'consent-reminders'],
+      [inactivityRows().filter(r=>r.status==='approval_requested').length, 'Demandes pour garder un compte inactif', 'eleves', 'inactivity'],
+      [pendingModerationSharedItems().length, 'Notes anonymes à approuver', 'messages', 'shared-moderation'],
+      [mgrNow ? receivedItemsForManager(mgrNow.id).length : 0, 'Notes reçues pour toi', 'messages', 'shared-inbox'],
+      [(state.data.bugReports||[]).filter(b=>(b.status||'en_attente')==='en_attente').length, 'Bugs et suggestions en attente', 'messages', 'bug-reports'],
+      [kidsCard && !isDoneCard(kidsCard) ? 1 : 0, 'Vacances de Noël enfants : à appliquer', 'cours', 'xmas-kids'],
+      [adultsCard && !isDoneCard(adultsCard) ? 1 : 0, 'Vacances de Noël adultes : à appliquer', 'cours', 'xmas-adults'],
+      [schedCard && !isDoneCard(schedCard) ? 1 : 0, 'Nouvel horaire du 4 janvier : à appliquer', 'cours', 'new-schedule'],
+      [state.data.prices2027Applied ? 0 : p27Unmatched, 'Formules sans nouveau prix, à vérifier avant le 1er janvier', 'argent', 'prices-2027'],
+      [storagePct >= 70 ? storagePct+' %' : 0, 'Espace de stockage presque plein', 'ecole', 'settings'],
+    ].filter(t=>t[0]);
+    if(!state.expandedAdminCats) state.expandedAdminCats = {};
+
+    return `
+      <button type="button" class="adm-pres" data-action="goto-attendance"><span><b>Prise de présences</b><small>Cocher les présences et ajouter des participants sur place</small></span><i>›</i></button>
+      ${S.revenue}
+      ${todo.length ? `
+        <h3 class="adm-title">À traiter</h3>
+        <div class="adm-todo">${todo.map(t=>`<button type="button" data-action="admin-todo-open" data-cat="${t[2]}" data-card="${t[3]}"><b>${t[0]}</b><span>${t[1]}</span><i>›</i></button>`).join('')}</div>
+      ` : ''}
+      <h3 class="adm-title">Tout le reste</h3>
+      ${cats.map(c=>{
+        const cards = c.cards.filter(h=>h && h.trim());
+        const isOpen = !!state.expandedAdminCats[c.key];
+        return `<div class="adm-cat" id="adm-cat-${c.key}">
+          <button type="button" class="adm-cat-head" data-action="toggle-admin-cat" data-cat="${c.key}" aria-expanded="${isOpen}"><span><b>${c.label}</b><small>${cards.length} section${cards.length>1?'s':''}</small></span><i>${isOpen?'▲':'▼'}</i></button>
+          ${isOpen ? `<div class="adm-cat-body">${cards.join('')}</div>` : ''}
+        </div>`;
+      }).join('')}
     `;
   }
 
@@ -17148,6 +17226,22 @@ function tkDrawStar(cv, ang, label){
       state.modal = null; closeModalDom();
       render();
       showToast('Compte supprimé pour toujours.');
+    }
+    else if(action==='toggle-admin-cat'){
+      const key = e.currentTarget.dataset.cat;
+      if(!state.expandedAdminCats) state.expandedAdminCats = {};
+      state.expandedAdminCats[key] = !state.expandedAdminCats[key];
+      render();
+    }
+    else if(action==='admin-todo-open'){
+      const cat = e.currentTarget.dataset.cat, card = e.currentTarget.dataset.card;
+      if(!state.expandedAdminCats) state.expandedAdminCats = {};
+      if(!state.expandedAdminCards) state.expandedAdminCards = {};
+      state.expandedAdminCats[cat] = true;
+      state.expandedAdminCards[card] = true;
+      render();
+      const target = document.querySelector('[data-action="toggle-admin-card"][data-card="'+card+'"]');
+      if(target && target.parentElement) target.parentElement.scrollIntoView({block:'start', behavior:'smooth'});
     }
     else if(action==='toggle-admin-card'){
       const key = e.currentTarget.dataset.card;
