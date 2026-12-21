@@ -56,6 +56,7 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
 .a-dark li{ font-size:15px; }
 .a-dark .intro-card-text{ font-size:15px; }
 .prix{ display:grid; grid-template-columns:1fr 1fr; border-top:2px solid var(--tan); }
+@media (min-width:701px){ html.p27 .prix{ grid-template-columns:1fr 1fr 1fr; } }
 .prix > div{ padding:24px 24px 24px 0; }
 .prix > div + div{ padding-left:24px; border-left:1px dashed rgba(255,251,248,.25); }
 .prix b{ display:block; font-size:52px; font-weight:800; line-height:1; color:var(--tan); }
@@ -90,6 +91,9 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
 .fetes-banner b{font-weight:800;text-transform:uppercase;letter-spacing:.03em;font-size:20px;}
 .fetes-banner span{font-weight:500;}
 </style>
+<script>(function(){try{var d=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto"}).format(new Date());if(d>="2027-01-01")document.documentElement.classList.add("p27");}catch(e){}})();</script>
+<style>/* Nouveaux prix du 1er janvier 2027 : data-prix="avant" visible jusqu'au 31 déc., data-prix="apres" dès le 1er janv. (heure de Montréal) */
+html:not(.p27) [data-prix="apres"]{display:none!important}html.p27 [data-prix="avant"]{display:none!important}</style>
 </head>
 <body data-v="parent">
 <div class="fetes-banner" data-until="2027-01-04"><p><b>Horaire des fêtes</b><span>Muay Thaï en pause du 19 décembre au 3 janvier. Reprise le mardi 5 janvier.</span></p></div>
@@ -183,6 +187,7 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
   <div class="prix">
     <div><b>25 $</b><span>par cours, par personne</span></div>
     <div><b>150 $</b><span class="v-parent">par mois pour les deux cours par semaine (au lieu d’environ 200 $ à la carte)</span><span class="v-ado">par mois pour deux cours par semaine (au lieu d’environ 200 $ si tu paies à chaque cours)</span></div>
+    <div data-prix="apres"><b>370 $</b><span class="v-parent">pour 3 mois (environ 123 $ par mois)</span><span class="v-ado">pour 3 mois (environ 123 $ par mois)</span></div>
   </div>
   <div class="toi v-ado"><h3>Tu paies toi-même ?</h3><p>Si ça sort de ta poche et pas de celle de tes parents, on a un tarif spécial pour toi. Appelle-nous au <a href="tel:4388699187" data-field-href="telephone" data-field-href-type="tel" data-field="telephone" style="color:inherit;text-decoration:underline;">438-869-9187</a>.</p></div>
   <div class="couvre v-parent">

@@ -33,7 +33,7 @@
   "url": "https://kossmtl.ca/",
   "telephone": "+1-438-869-9187",
   "email": "kossmtl@gmail.com",
-  "priceRange": "20$-165$",
+  "priceRange": "25$-180$",
   "founder": {
     "@type": "Person",
     "name": "Amélie",
@@ -771,6 +771,9 @@
     .babillard-modal-box{ padding:20px; }
   }
 </style>
+<script>(function(){try{var d=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto"}).format(new Date());if(d>="2027-01-01")document.documentElement.classList.add("p27");}catch(e){}})();</script>
+<style>/* Nouveaux prix du 1er janvier 2027 : data-prix="avant" visible jusqu'au 31 déc., data-prix="apres" dès le 1er janv. (heure de Montréal) */
+html:not(.p27) [data-prix="apres"]{display:none!important}html.p27 [data-prix="avant"]{display:none!important}</style>
 </head>
 <body>
 <div class="fab-scroll-track">
@@ -1123,7 +1126,7 @@
   </div>
 </section>
 <section id="prix">
-  <div class="section-inner">
+  <div class="section-inner" data-prix="avant">
     <h2 class="index">06 — prix</h2>
     <div class="price-grid">
       <div class="price-card">
@@ -1242,6 +1245,141 @@
           <p>* Contacte-nous pour savoir à qui s'adresse le prix promotionnel.</p>
           <p>** Ton espace de tatami doit être nettoyé après ton passage. Si tu veux qu'on le fasse pour toi, des frais de 2,00 $ par zone de 75 pi² utilisée te seront facturés. Totalité du tatami = 20 $.</p>
           <p>*** Parce qu'on est trop sweet, on peut même laver ton équipement pour toi et nous assurer que tu as toujours serviette et vêtements propres, savon et shampoing (naturels bien entendu) à chacune de tes visites. Fini le linge qui pue dans le fond de ton sac. On s'en occupe pour toi :)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="section-inner" data-prix="apres">
+    <h2 class="index">06 — prix</h2>
+    <div class="price-grid">
+      <div class="price-card">
+        <div class="price-value">25 $</div>
+        <a class="price-label" href="https://kossmtl.ca/app/" target="_blank" rel="noopener">Drop-in</a>
+        <div class="price-sub">Une classe, sans engagement</div>
+      </div>
+      <div class="price-card">
+        <div class="price-value">150 $</div>
+        <a class="price-label" href="https://kossmtl.ca/app/" target="_blank" rel="noopener">4-17 ans BJJ — 1 mois</a>
+        <div class="price-sub">Abonnement mensuel jeunesse</div>
+      </div>
+      <div class="price-card">
+        <div class="price-value">165 $</div>
+        <a class="price-label" href="https://kossmtl.ca/app/" target="_blank" rel="noopener">BJJ adulte — 1 mois</a>
+        <div class="price-sub">Accès illimité aux classes BJJ</div>
+      </div>
+      <div class="price-pair">
+        <div class="price-card price-card--highlight">
+          <div class="price-badge">Le plus populaire</div>
+          <div class="price-value">180 $</div>
+          <a class="price-label" href="https://kossmtl.ca/app/" target="_blank" rel="noopener">Tout illimité — 1 mois</a>
+          <div class="price-sub">BJJ, Muay Thaï &amp; Yoga — tout inclus</div>
+        </div>
+        <div class="price-card price-card--highlight-alt">
+          <div class="price-badge">Le plus économique</div>
+          <div class="price-value">1 615 $</div>
+          <a class="price-label" href="https://kossmtl.ca/app/" target="_blank" rel="noopener">Tout illimité — 1 an</a>
+          <div class="price-sub">Économise 25 % vs mensuel</div>
+        </div>
+      </div>
+    </div>
+    <div class="price-foot">
+      <p>Le prix t'empêche de t'entraîner? Notre programme <a href="#tarifs-modal-2027" style="color:inherit;text-decoration:underline;font-weight:700;">Pay What You Can</a> est là pour tout le monde. Open studio gratuit en tout temps pour les membres.</p>
+      <a class="price-link" href="#tarifs-modal-2027">Voir la grille tarifaire complète →</a>
+    </div>
+    <div id="tarifs-modal-2027" class="modal">
+      <a href="#_" class="modal-backdrop" aria-label="Fermer"></a>
+      <div class="modal-box tarifs-modal-box">
+        <a href="#_" class="modal-close" aria-label="Fermer">✕</a>
+        <h3>Grille tarifaire complète</h3>
+        <div class="tarifs-table-wrap">
+        <table class="tarifs-table">
+          <colgroup>
+            <col class="tarifs-col-name">
+            <col class="tarifs-col-price"><col class="tarifs-col-price"><col class="tarifs-col-price">
+            <col class="tarifs-col-price"><col class="tarifs-col-price"><col class="tarifs-col-price">
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="tarifs-corner"></th>
+              <th colspan="2">Occasionnel</th>
+              <th colspan="4">Abonnements</th>
+            </tr>
+            <tr>
+              <th class="tarifs-corner"></th>
+              <th>Drop-in</th>
+              <th>10 classes</th>
+              <th>1 mois</th>
+              <th>3 mois</th>
+              <th>6 mois</th>
+              <th>1 an</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">4-17 ans BJJ</th>
+              <td>25,00 $</td><td>250,00 $</td><td>150,00 $</td><td>370,00 $</td><td>680,00 $</td><td>1 290,00 $</td>
+            </tr>
+            <tr>
+              <th scope="row">12-17 ans Muay Thaï</th>
+              <td>25,00 $</td><td class="tarifs-na">N/A</td><td>150,00 $</td><td>370,00 $</td><td class="tarifs-na">N/A</td><td class="tarifs-na">N/A</td>
+            </tr>
+            <tr>
+              <th scope="row">Adultes BJJ</th>
+              <td>25,00 $</td><td>200,00 $</td><td>165,00 $</td><td>410,00 $</td><td>745,00 $</td><td>1 415,00 $</td>
+            </tr>
+            <tr>
+              <th scope="row">Adultes Muay Thaï</th>
+              <td>25,00 $</td><td>200,00 $</td><td>145,00 $</td><td>360,00 $</td><td>655,00 $</td><td>1 245,00 $</td>
+            </tr>
+            <tr>
+              <th scope="row">Adultes Yoga</th>
+              <td>25,00 $</td><td>200,00 $</td><td>145,00 $</td><td>360,00 $</td><td>655,00 $</td><td>1 245,00 $</td>
+            </tr>
+            <tr>
+              <th scope="row">Adultes tout illimité</th>
+              <td class="tarifs-na">N/A</td><td class="tarifs-na">N/A</td><td>180,00 $</td><td>460,00 $</td><td>850,00 $</td><td>1 615,00 $</td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="tarifs-pwyc" style="margin:18px 0 6px;padding:16px 18px;background:#DBC3A7;color:#28292E;font-size:15px;line-height:1.5;">
+          <p style="margin:0 0 6px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;">Programme Pay What You Can</p>
+          <p style="margin:0;">On veut ouvrir nos tatamis à tout le monde. Tu es accepté automatiquement si tu es en situation de précarité, membre de la communauté LGBTQIA2S+, étudiant ou référé par un organisme communautaire. Tu n'es dans aucune de ces situations, mais le prix t'empêche de t'entraîner? Appelle-nous quand même. Le programme est là pour toi aussi. On regarde ta situation ensemble et on te fait un prix sur mesure.</p>
+          <p style="margin:8px 0 0;font-weight:700;"><a href="tel:4388699187" style="color:inherit;">438-869-9187</a> · <a href="mailto:kossmtl@gmail.com" style="color:inherit;">kossmtl@gmail.com</a></p>
+        </div>
+        <div class="tarifs-notes">
+          <div class="tarifs-note-row">
+            <span class="tarifs-note-label">Drop-in additionnel</span>
+            <p>Pour participer à une classe non incluse dans ton abonnement, tu pourras le faire au tarif de 5 $.</p>
+          </div>
+          <div class="tarifs-note-row">
+            <span class="tarifs-note-label">Forfait 3 classes</span>
+            <p>BJJ, Muay Thaï ou Yoga : 65&nbsp;$ pour 3 classes.</p>
+          </div>
+          <div class="tarifs-note-row">
+            <span class="tarifs-note-label">Cartes de cours</span>
+            <p>Tes cartes (3 ou 10 classes) sont valides 1 an après l'achat. Après 1 an, les cours qui restent ne sont pas perdus : leur valeur devient un crédit dans ton compte, pour ta prochaine carte ou ton prochain abonnement. Ex. : 3 cours restants sur une carte de 10 à 200&nbsp;$ = 60&nbsp;$ de crédit.</p>
+          </div>
+          <div class="tarifs-note-row">
+            <span class="tarifs-note-label">Parents-enfants</span>
+            <p>1 parent et 1 enfant : 45&nbsp;$. 1 parent et 2 enfants : 55&nbsp;$. Si l'enfant est déjà abonné : 15&nbsp;$ pour le parent.</p>
+          </div>
+          <div class="tarifs-note-row">
+            <span class="tarifs-note-label">Open mat</span>
+            <p>Gratuit en tout temps pour tous, inscription sur <a href="https://kossmtl.ca/app/" style="color:inherit;text-decoration:underline;">l'app K-OSS</a> obligatoire.</p>
+          </div>
+          <div class="tarifs-note-row">
+            <span class="tarifs-note-label">Open studio</span>
+            <p>Gratuit pour les membres, 10 $ de l'heure/personne pour les non-membres*.</p>
+          </div>
+          <div class="tarifs-note-row">
+            <span class="tarifs-note-label">VIP</span>
+            <p>Frais additionnel de 75 $ par mois**.</p>
+          </div>
+        </div>
+        <div class="tarifs-footnotes">
+          <p>* Ton espace de tatami doit être nettoyé après ton passage. Si tu veux qu'on le fasse pour toi, des frais de 2,00 $ par zone de 75 pi² utilisée te seront facturés, jusqu'à un maximum de 10 $ pour la totalité du tatami.</p>
+          <p>** Parce qu'on est trop sweet, on peut même laver ton équipement pour toi et nous assurer que tu as toujours serviette et vêtements propres, savon et shampoing (naturels bien entendu) à chacune de tes visites. Fini le linge qui pue dans le fond de ton sac. On s'en occupe pour toi :)</p>
         </div>
       </div>
     </div>

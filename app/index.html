@@ -1864,6 +1864,9 @@
       state.data.migratedMemberPricingV1 = true;
       changed = true;
     }
+    // 21 déc. 2026 : nouveaux prix (dès le 1er janv. 2027) + cartes expirées -> crédit au compte.
+    try{ if(applyPrices2027IfDue()) changed = true; }catch(err){ console.error('Prix 2027:', err); }
+    try{ if(sweepAccountCredits()) changed = true; }catch(err){ console.error('Crédit au compte:', err); }
     if(changed) persist();
   }
 
@@ -2082,7 +2085,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-12-21-nouvel-horaire-4-janvier';
+  const APP_BUILD = '2026-12-21-prix-2027';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -4622,6 +4625,12 @@
       planPrice: free ? null : (customPrice != null ? customPrice : priceForPurchase(plan, email, profileId)),
       createdAt: Date.now()
     };
+    // 21 déc. 2026 : crédit au compte appliqué automatiquement (carte de 3/10 cours ou abonnement).
+    if(!free && customPrice == null && planUsesAccountCredit(plan)){
+      const base = parsePriceAmount(m.planPrice);
+      const use = Math.min(acctCreditAvailable(email), base);
+      if(use > 0){ m.planPriceBeforeCredit = m.planPrice; m.accountCreditApplied = r2(use); m.planPrice = p27Money(base - use); }
+    }
     if(plan.type === 'illimite'){
       m.creditsRemaining = null;
       if(free) setMembershipDates(m, plan, todayIso());
@@ -5186,7 +5195,7 @@
 
   // ---------- Passes de X cours : validité 1 an, barre de progression, visites ----------
   const PASS_VALID_DAYS = 365;
-  const PASS_NOTE = 'Valide 1 an à partir de la date de début. Les cours non utilisés à l’expiration ne sont ni remboursés ni crédités.';
+  const PASS_NOTE = 'Valide 1 an à partir de la date de début. Après 1 an, les cours non utilisés deviennent un crédit dans ton compte (selon le prix payé par cours), pour ta prochaine carte ou ton prochain abonnement.';
   function addDaysIsoFrom(iso, n){ const d = new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return isoDate(d); }
   function planIsPass(plan){ return !!(plan && plan.type==='credits' && !plan.isIntroProgram); }
   // Fixe les dates d'un abonnement : illimité = durée de la formule ; pass (hors programmes d'intro) = 1 an.
@@ -5218,11 +5227,231 @@
     if(!m || m.type!=='credits') return '';
     const exp = m.endDate ? fmtScheduledDate(m.endDate) : '';
     if(ds==='active'){
-      return passBarHtml(m) + (exp ? `<div style="font-size:11px;color:var(--chalk-dim);">⏳ Expire le ${exp}. Les cours non utilisés ne sont ni remboursés ni crédités.</div>` : '');
+      const per = passPerClassValue(m);
+      return passBarHtml(m) + (exp ? `<div style="font-size:11px;color:var(--chalk-dim);">⏳ Valide jusqu’au ${exp}. Après, les cours non utilisés deviennent un crédit dans ton compte${per>0 ? ' ('+p27Money(per)+' par cours)' : ''}.</div>` : '');
     }
+    if(ds==='expiree' && m.expiryCreditAmount) return `<div style="font-size:11px;color:var(--sage);">Expirée le ${exp} — ${m.expiryCreditClasses||''} cours non utilisé${(m.expiryCreditClasses||0)>1?'s':''} : crédit de ${p27Money(m.expiryCreditAmount)} versé dans ton compte.</div>`;
     if(ds==='expiree' && (m.creditsRemaining||0) <= 0 && !(m.endDate && m.endDate < todayIso())) return `<div style="font-size:11px;color:var(--chalk-dim);">Tous les cours de cette passe ont été utilisés.</div>`;
-    if(ds==='expiree' && exp && m.endDate < todayIso()) return `<div style="font-size:11px;color:var(--chalk-dim);">Expirée le ${exp} — les cours non utilisés ne sont ni remboursés ni crédités.</div>`;
+    if(ds==='expiree' && exp && m.endDate < todayIso()) return `<div style="font-size:11px;color:var(--chalk-dim);">Expirée le ${exp}.</div>`;
     return '';
+  }
+
+
+  // ===== Nouveaux prix du 1er janvier 2027 + cartes valides 1 an -> crédit au compte (21 déc. 2026) =====
+  // Les prix changent tout seuls à minuit le 1er janvier : à chaque chargement/affichage, si on est
+  // le 1er janvier 2027 ou après, chaque formule reconnue (catégories + durée ou nombre de cours)
+  // reçoit son nouveau prix, une seule fois (state.data.prices2027Applied). Les formules non
+  // reconnues ne sont PAS touchées et sont listées dans la carte admin « Nouveaux prix ».
+  // Le prix de chaque abonnement est figé à l'achat (m.planPrice) : un achat du 31 déc. garde l'ancien prix.
+  const PRICES2027_FROM = '2027-01-01';
+  function prices2027Active(){ try{ return todayIso() >= PRICES2027_FROM; }catch(e){ return false; } }
+  const P27_ILL = {
+    'bjj_adulte':               [165, 410, 745, 1415],
+    'enfants':                  [150, 370, 680, 1290],
+    'muay_thai':                [145, 360, 655, 1245],
+    'yoga':                     [145, 360, 655, 1245],
+    'bjj_adulte,muay_thai,yoga':[180, 460, 850, 1615]
+  };
+  const P27_ILL_NAMES = {'muay_thai':'Adult Muay Thai', 'yoga':'Adult Yoga'};
+  const P27_DROPIN = 25, P27_DROPIN_MEMBER = 5, P27_PACK3 = 65;
+  const P27_PACK10 = {'bjj_adulte':200, 'muay_thai':200, 'yoga':200, 'enfants':250};
+  function p27Money(n){ return (Math.round(n*100)/100).toFixed(2).replace(/\.00$/,'') + ' $'; }
+  function p27Cats(plan){ return (plan.categories||[]).slice().sort().join(','); }
+  function p27Bucket(days){ days = days||30; return days<=31 ? 0 : days<=95 ? 1 : days<=190 ? 2 : 3; }
+  // Nouveau prix d'une formule, ou null si elle n'est pas reconnue / ne change pas (Intro BJJ : 129 $, inchangé).
+  function price2027For(plan){
+    if(!plan || plan.isIntroProgram) return null;
+    const cats = p27Cats(plan), name = (plan.name||'');
+    if(cats.indexOf('intro_bjj')>=0 || /^intro/i.test(name)) return null;
+    if(cats==='parents_enfants' || /enfants? \+ 1 parent/i.test(name)){
+      if(/^2 enfants/i.test(name)) return {price:'55 $'};
+      return {price:'45 $', memberPrice: plan.memberPrice ? '15 $' : undefined};
+    }
+    if(plan.type==='illimite'){
+      const row = P27_ILL[cats]; if(!row) return null;
+      return {price: p27Money(row[p27Bucket(plan.durationDays)])};
+    }
+    if(plan.type==='credits'){
+      const n = plan.creditsCount||0;
+      if(n===1 && ['bjj_adulte','muay_thai','yoga','enfants'].indexOf(cats)>=0)
+        return {price: p27Money(P27_DROPIN), memberPrice: plan.memberPrice ? p27Money(P27_DROPIN_MEMBER) : undefined};
+      if(n===3 && ['bjj_adulte','muay_thai','yoga'].indexOf(cats)>=0) return {price: p27Money(P27_PACK3)};
+      if(n===10 && P27_PACK10[cats]) return {price: p27Money(P27_PACK10[cats])};
+    }
+    return null;
+  }
+  // Abonnements 3, 6 et 12 mois à créer s'ils n'existent pas encore (nouveaux pour le yoga).
+  function prices2027MissingPlans(){
+    const plans = state.data.membershipPlans || [];
+    const out = [];
+    ['yoga','muay_thai'].forEach(cat=>{
+      [[90,1,'3 Months'],[180,2,'6 Months'],[365,3,'1 Year']].forEach(([days,b,label])=>{
+        const exists = plans.some(p=>p.type==='illimite' && p27Cats(p)===cat && p27Bucket(p.durationDays)===b);
+        if(!exists) out.push({cat, days, name: label+' '+P27_ILL_NAMES[cat], price: p27Money(P27_ILL[cat][b])});
+      });
+    });
+    return out;
+  }
+  function prices2027Preview(){
+    const rows = [], unmatched = [];
+    (state.data.membershipPlans||[]).forEach(p=>{
+      const np = price2027For(p);
+      if(np) rows.push({p, np});
+      else if(!p.isIntroProgram && p27Cats(p).indexOf('intro_bjj')<0 && !/^intro/i.test(p.name||'')) unmatched.push(p);
+    });
+    return {rows, unmatched, missing: prices2027MissingPlans()};
+  }
+  // Applique les nouveaux prix une seule fois, dès le 1er janvier. Retourne true si les données ont changé.
+  function applyPrices2027IfDue(){
+    if(!state.data || state.data.prices2027Applied || !prices2027Active()) return false;
+    const pv = prices2027Preview();
+    const report = {at: Date.now(), changed: [], created: [], unmatched: pv.unmatched.map(p=>p.name)};
+    pv.rows.forEach(({p, np})=>{
+      report.changed.push({name:p.name, from:p.price, to:np.price, memberFrom:p.memberPrice||null, memberTo:np.memberPrice||null});
+      p.pricePrev2026 = p.price; p.price = np.price;
+      if(np.memberPrice){ p.memberPricePrev2026 = p.memberPrice; p.memberPrice = np.memberPrice; }
+    });
+    const plans = state.data.membershipPlans || (state.data.membershipPlans = []);
+    pv.missing.forEach(mp=>{
+      const tpl = plans.find(p=>p.type==='illimite' && p27Cats(p)===mp.cat) || plans.find(p=>p.type==='illimite' && p27Cats(p)==='bjj_adulte');
+      if(!tpl) return;
+      const np = JSON.parse(JSON.stringify(tpl));
+      np.id = uid(); np.name = mp.name; np.categories = [mp.cat]; np.durationDays = mp.days; np.price = mp.price;
+      delete np.memberPrice; delete np.pricePrev2026; delete np.memberPricePrev2026; np.paymentLink = '';
+      plans.push(np);
+      report.created.push({name: mp.name, price: mp.price});
+    });
+    state.data.prices2027Applied = true;
+    state.data.prices2027Report = report;
+    return true;
+  }
+  function prices2027CardHtml(){
+    if(state.data.prices2027Applied){
+      const r = state.data.prices2027Report || {};
+      if(todayIso() > '2027-01-31') return '';
+      return adminCard('prices-2027', '✅ Nouveaux prix du 1er janvier : appliqués', `
+        <p class="muted" style="color:var(--chalk-dim);">${(r.changed||[]).length} formule(s) mise(s) à jour${(r.created||[]).length ? ', '+r.created.length+' créée(s) ('+r.created.map(c=>escapeHtml(c.name)).join(', ')+')' : ''}.</p>
+        ${(r.unmatched||[]).length ? `<p style="color:var(--amber);font-size:12.5px;">⚠️ Formules non touchées (à vérifier à la main dans « Formules d’abonnement ») : ${r.unmatched.map(n=>escapeHtml(n)).join(', ')}</p>` : ''}
+      `, 'var(--sage)', 'var(--sage)', false);
+    }
+    const pv = prices2027Preview();
+    const rows = pv.rows.map(({p,np})=>`<tr><td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.price||'')}${p.memberPrice?' <span style="color:var(--chalk-dim);">('+escapeHtml(p.memberPrice)+' membres)</span>':''}</td><td><strong>${escapeHtml(np.price)}</strong>${np.memberPrice?' <span style="color:var(--chalk-dim);">('+escapeHtml(np.memberPrice)+' membres)</span>':''}</td></tr>`).join('');
+    return adminCard('prices-2027', `Nouveaux prix du 1er janvier (automatique)`, `
+      <p class="muted" style="color:var(--chalk-dim);">Rien à faire : à minuit le 1er janvier 2027, l’app applique toute seule ces prix. Jusqu’au 31 décembre, les achats se font aux prix actuels. Le prix de chaque abonnement est figé au moment de l’achat.</p>
+      <table style="width:100%;font-size:13px;border-collapse:collapse;"><tr><th style="text-align:left;">Formule</th><th style="text-align:left;">Prix actuel</th><th style="text-align:left;">Dès le 1er janvier</th></tr>${rows}</table>
+      ${pv.missing.length ? `<p style="font-size:12.5px;margin-top:10px;">Nouvelles formules créées le 1er janvier : ${pv.missing.map(m=>escapeHtml(m.name)+' ('+escapeHtml(m.price)+')').join(', ')}.</p>` : ''}
+      ${pv.unmatched.length ? `<p style="color:var(--amber);font-size:12.5px;margin-top:10px;">⚠️ Formules que l’app ne reconnaît pas (leur prix ne changera PAS tout seul) : ${pv.unmatched.map(p=>escapeHtml(p.name)+' — '+escapeHtml(p.price||'')).join(' · ')}</p>` : ''}
+    `, 'var(--amber)', 'var(--amber)', false);
+  }
+
+  // ----- Bandeau « Nos prix changent le 1er janvier » (élèves, jusqu'au 31 décembre) -----
+  const PRICE_BANNER_LS = 'koss_price_banner_closed_2027';
+  function priceBannerActive(){ try{ return todayIso() < PRICES2027_FROM; }catch(e){ return false; } }
+  function priceBannerDaysLeft(){
+    const a = new Date(todayIso()+'T12:00:00'), b = new Date(PRICES2027_FROM+'T12:00:00');
+    return Math.max(1, Math.round((b-a)/86400000));
+  }
+  function priceBannerHtml(opts){
+    opts = opts || {};
+    if(!priceBannerActive() || isManagerContext()) return '';
+    if(!opts.compact){ try{ if(localStorage.getItem(PRICE_BANNER_LS)==='1') return ''; }catch(e){} }
+    const n = priceBannerDaysLeft();
+    const kicker = n<=1 ? 'Dernier jour' : 'Plus que '+n+' jours';
+    const row = (l, a, b)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span>${l}</span><span><strong>${a}</strong> <span style="color:var(--chalk-dim);">→ ${b}</span></span></div>`;
+    if(opts.compact){
+      return `<div style="border-left:3px solid var(--amber);background:var(--bg-tile);padding:10px 12px;margin:4px 0 12px;font-size:13px;line-height:1.45;"><span style="font-family:var(--font-d);letter-spacing:.12em;text-transform:uppercase;font-size:11px;color:var(--amber);">${kicker}</span><br><strong>Nos prix changent le 1er janvier.</strong> Jusqu’au 31 décembre, tu achètes encore au prix actuel.</div>`;
+    }
+    return `<div style="max-width:480px;margin:0 auto 14px;background:var(--bg-panel);border-left:3px solid var(--amber);padding:16px 16px 14px;color:var(--chalk);">
+      <div style="font-family:var(--font-d);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);">${kicker}</div>
+      <div style="font-family:var(--font-d);font-weight:700;text-transform:uppercase;font-size:22px;line-height:1.15;margin:6px 0 8px;">Nos prix changent<br>le 1<span style="text-transform:none;">er</span> janvier</div>
+      <p style="font-size:13.5px;line-height:1.5;margin:0 0 10px;">Jusqu’au 31 décembre, tu peux encore acheter ton abonnement ou ta carte de cours au prix actuel.</p>
+      <div style="border-top:1px solid var(--border);">${row('BJJ adulte · 1 mois','145 $','165 $')}${row('BJJ adulte · 1 an','1 245 $','1 415 $')}${row('Tout illimité · 1 an','1 480 $','1 615 $')}</div>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+        <button type="button" data-action="browse-plans" style="background:var(--amber);color:var(--ink);border:0;border-radius:0;padding:10px 14px;font-family:var(--font-d);text-transform:uppercase;letter-spacing:.06em;font-size:13px;cursor:pointer;">Voir les formules</button>
+        <button type="button" data-action="close-price-banner" style="background:transparent;color:var(--chalk);border:1px solid var(--chalk-dim);border-radius:0;padding:10px 14px;font-family:var(--font-d);text-transform:uppercase;letter-spacing:.06em;font-size:13px;cursor:pointer;">Fermer</button>
+      </div>
+    </div>`;
+  }
+
+  // ----- Crédit au compte : cartes de cours expirées (1 an) -> crédit, utilisé à l'achat suivant -----
+  // Le crédit vit sur le compte (acct.accountCredit, en dollars) avec un historique (acct.accountCreditLog).
+  // Valeur = prix payé par cours x cours restants (ex. carte de 10 à 200 $, 3 cours restants = 60 $).
+  // Il s'applique tout seul à la prochaine carte de 3 ou 10 cours ou au prochain abonnement (pas les drop-in
+  // ni les programmes Intro). Il est « réservé » pendant qu'un achat attend son paiement et n'est retiré du
+  // compte qu'une fois l'achat actif (voir sweepAccountCredits, rejoué à chaque chargement).
+  const ACCOUNT_CREDIT_FROM = '2026-12-21';
+  function r2(n){ return Math.round((n||0)*100)/100; }
+  function acctCreditBalance(acct){ return acct ? Math.max(0, r2(acct.accountCredit||0)) : 0; }
+  function acctCreditReserved(email){
+    const e = String(email||'').toLowerCase();
+    return r2((state.data.memberships||[]).filter(m=>m.accountCreditApplied && !m.accountCreditDeducted &&
+      (m.status==='attente_paiement' || m.status==='paiement_declare') && String(m.studentEmail||'').toLowerCase()===e)
+      .reduce((s,m)=>s+(m.accountCreditApplied||0), 0));
+  }
+  function acctCreditAvailable(email){ return Math.max(0, r2(acctCreditBalance(findStudentAccount(email)) - acctCreditReserved(email))); }
+  function planUsesAccountCredit(plan){ return !!plan && !plan.isIntroProgram && (plan.type==='illimite' || (plan.type==='credits' && (plan.creditsCount||0)>=3)); }
+  function passPerClassValue(m){
+    if(!m || m.grantedFree) return 0;
+    const paid = parsePriceAmount(m.planPriceBeforeCredit || m.planPrice);
+    const total = passTotal(m);
+    return (paid>0 && total>0) ? r2(paid/total) : 0;
+  }
+  function sweepAccountCredits(){
+    let changed = false;
+    const today = todayIso();
+    (state.data.memberships||[]).forEach(m=>{
+      if(!m) return;
+      // 1) Carte expirée avec des cours restants -> crédit au compte (une seule fois par carte).
+      if(m.type==='credits' && m.status==='active' && !m.expiryCreditDone && !m.introStart &&
+         !m.contributionCredit && !m.isContribution && !m.loanCredit && !m.loanBundle && !m.loanFee){
+        const plan = state.data.membershipPlans.find(p=>p.id===m.planId);
+        if(!plan || planIsPass(plan)){
+          if(!m.endDate){
+            const st = m.startDate || (m.createdAt ? isoDate(new Date(m.createdAt)) : null);
+            if(st){ m.endDate = addDaysIsoFrom(st, PASS_VALID_DAYS); changed = true; }
+          }
+          // Seules les cartes qui expirent à partir du 21 déc. 2026 sont converties : celles déjà expirées
+          // avant (sous l'ancienne règle « ni remboursés ni crédités ») ne sont pas touchées.
+          if(m.endDate && m.endDate < today && m.endDate >= ACCOUNT_CREDIT_FROM){
+            const rem = Math.max(0, m.creditsRemaining||0);
+            const amt = r2(passPerClassValue(m) * rem);
+            const acct = findStudentAccount(m.studentEmail);
+            m.expiryCreditDone = true; changed = true;
+            if(rem>0 && amt>0 && acct){
+              acct.accountCredit = r2(acctCreditBalance(acct) + amt);
+              (acct.accountCreditLog = acct.accountCreditLog || []).push({at: Date.now(), amount: amt, kind:'expiration', membershipId: m.id, label: (m.planName||'Carte')+' — '+rem+' cours non utilisé'+(rem>1?'s':'')});
+              m.expiryCreditAmount = amt; m.expiryCreditClasses = rem; m.creditsRemaining = 0;
+            }
+          }
+        }
+      }
+      // 2) Achat payé en partie avec le crédit : on retire le crédit du compte une fois l'achat actif.
+      if(m.accountCreditApplied && !m.accountCreditDeducted && m.status==='active'){
+        const acct = findStudentAccount(m.studentEmail);
+        if(acct){
+          const used = Math.min(acctCreditBalance(acct), r2(m.accountCreditApplied));
+          acct.accountCredit = r2(acctCreditBalance(acct) - used);
+          (acct.accountCreditLog = acct.accountCreditLog || []).push({at: Date.now(), amount: -used, kind:'achat', membershipId: m.id, label: m.planName||'Achat'});
+        }
+        m.accountCreditDeducted = true; changed = true;
+      }
+    });
+    return changed;
+  }
+  function accountCreditBoxHtml(email){
+    const acct = findStudentAccount(email);
+    const bal = acctCreditBalance(acct);
+    if(!bal) return '';
+    return `<div class="ct-box ct-box-acc" style="margin-top:18px;--ct-acc:rgb(147,180,143);--ct-acc-bg:rgba(147,180,143,.12);">💚 <strong>Crédit au compte : ${p27Money(bal)}</strong><br><span style="font-size:12.5px;">Appliqué automatiquement à ta prochaine carte de cours (3 ou 10 classes) ou à ton prochain abonnement.</span></div>`;
+  }
+  // Achat entièrement couvert par le crédit (0 $ à payer) : on active tout de suite, sans Helcim.
+  async function finishCreditOnlyPurchase(m){
+    m.paidWithAccountCredit = true;
+    activateMembership(m);
+    sweepAccountCredits();
+    await persist();
+    state.modal = null; closeModalDom(); render();
+    showToast('Payé avec ton crédit au compte. C’est activé !');
   }
 
   // Visites : réservations confirmées dont la date est passée ou aujourd'hui (annulées / liste d'attente exclues)
@@ -6901,6 +7130,7 @@ function tkDrawStar(cv, ang, label){
 
   function render(){
     settleClassPayments();
+    try{ if(state.data && applyPrices2027IfDue()){ const pp = persist(); if(pp && pp.catch) pp.catch(()=>{}); } }catch(err){ console.error('Prix 2027:', err); }
     const app = document.getElementById('app');
     if(!state.data){
       // state.loadFailed = échec réel de connexion/lecture (voir loadData) — on ne montre JAMAIS
@@ -7553,6 +7783,7 @@ function tkDrawStar(cv, ang, label){
     }
 
     return `
+      ${priceBannerHtml()}
       ${freeThuBannerHtml()}
       ${myWeekBookingsHtml}
       ${bookingDayOnly ? `
@@ -7730,6 +7961,7 @@ function tkDrawStar(cv, ang, label){
         ${pwField('acc-confirm-pw', "Confirmer le nouveau mot de passe", {wrapStyle:'margin-top:8px;'})}
         <div class="btn-row"><button class="btn btn-secondary" data-action="update-account-password">Mettre à jour le mot de passe</button></div>
 
+        ${accountCreditBoxHtml(email)}
         ${(()=>{ const cc = state.data.memberships.filter(m=>m.contributionCredit && m.status==='active' && !m.usedBookingId && m.studentEmail.toLowerCase()===email.toLowerCase());
           return cc.length ? `<div class="ct-box ct-box-acc" style="margin-top:18px;--ct-acc:rgb(147,180,143);--ct-acc-bg:rgba(147,180,143,.12);">💚 <strong>${cc.length} crédit${cc.length>1?'s':''} de contribution</strong> — valable${cc.length>1?'s':''} pour un autre cours à contribution volontaire (Queers &amp; Allies). Tu le verras à la réservation.</div>` : ''; })()}
         ${(()=>{ if(!acct) return ''; const used = loanFreeUsed(email,null), left = Math.max(0,LOAN_FREE-used), bl = loanBundleLeft(email,null);
@@ -8912,6 +9144,7 @@ function tkDrawStar(cv, ang, label){
       })()}
 
       ${xmasCardHtml()}
+      ${prices2027CardHtml()}
       ${xmas2CardHtml()}
       ${nsCardHtml()}
 
@@ -10371,6 +10604,7 @@ function tkDrawStar(cv, ang, label){
             <label>Mot de passe</label>
             ${pwField('nm-password', "Créez-en un si c'est votre 1re visite")}
           `}
+          ${priceBannerHtml({compact:true})}
           <label style="margin-top:14px;">Formules disponibles</label>
           ${groupsHtml || '<p class="muted" style="color:var(--chalk-dim);">Aucune formule disponible pour l\u2019instant — contactez le studio.</p>'}
           <div class="btn-row"><button class="btn btn-secondary" data-action="close-modal">Fermer</button></div>
@@ -10506,13 +10740,15 @@ function tkDrawStar(cv, ang, label){
         : `<p style="font-size:12px;color:var(--chalk-dim);margin-top:2px;">Prix membre (${escapeHtml(plan.memberPrice)}) réservé aux personnes ayant un abonnement illimité actif.</p>`
       ) : '';
       const needsContactGate = !!profileId && !contactConfirmed && !childHasPriorActivity(email, profileId);
+      const creditUse = (introPrice==null && !introStart && planUsesAccountCredit(plan)) ? Math.min(acctCreditAvailable(email), parsePriceAmount(displayPrice)) : 0;
+      const creditNote = creditUse > 0 ? `<p style="font-size:12.5px;color:var(--sage);margin-top:4px;">💚 Crédit au compte appliqué : −${p27Money(creditUse)}. À payer : <strong>${p27Money(parsePriceAmount(displayPrice)-creditUse)}</strong>.</p>` : '';
       const passNoteBlock = (planIsPass(plan) && !introStart) ? `<p style="font-size:12px;color:var(--amber);border:1px solid var(--amber);border-radius:8px;padding:8px 10px;margin:8px 0 0;line-height:1.4;">⏳ ${PASS_NOTE}</p>` : '';
       html = `
         <div class="modal">
           <button class="close-x" data-action="close-modal">✕</button>
           <h3>${escapeHtml(plan.name)}</h3>
           ${needsContactGate ? '' : `<p class="muted">${plan.type==='illimite' ? plan.durationDays+' jours illimité' : plan.creditsCount+' cours'} · ${escapeHtml(displayPrice)}${introStart?` · Programme du ${formatShortDate(introStart)}`:''}</p>
-          ${memberPriceNote}${passNoteBlock}`}
+          ${memberPriceNote}${creditNote}${passNoteBlock}`}
           ${needsContactGate ? `
             <div style="border:2px solid var(--coral);background:rgba(255,90,90,0.12);border-radius:10px;padding:16px;margin-top:6px;">
               <p style="font-size:14px;color:var(--coral);font-weight:700;margin:0 0 10px;line-height:1.5;">⚠️ Avez-vous contacté le club avant d’inscrire votre enfant pour la première fois ? Un contact téléphonique ou par courriel est obligatoire avant l’inscription au cours d’essai. Le cours d’essai est obligatoire, à la date mentionnée sous l’onglet <a href="https://kossmtl.ca/#important" target="_blank" rel="noopener" style="color:var(--coral);text-decoration:underline;">Cours d’essai pour enfants</a> sur le site web. Aucun remboursement n’est offert en cas d’absence.</p>
@@ -10543,7 +10779,7 @@ function tkDrawStar(cv, ang, label){
               ${plan.paymentLink ? `<a href="${escapeHtml(plan.paymentLink)}" target="_blank" rel="noopener">Utilisez ce lien à la place</a>, puis` : 'Contactez le studio, ou'}
               <button class="small-btn" data-action="confirm-purchase" data-plan="${plan.id}" data-name="${escapeHtml(name)}" data-email="${escapeHtml(email)}" data-new="${isNewAccount?'1':''}" data-profile="${profileId||''}">déclarez votre paiement manuellement</button>.
             </p>
-            <p style="font-size:12px;color:var(--chalk-dim);margin-top:10px;">Vous désirez profiter de notre programme « <a href="https://kossmtl.ca/#communaute" target="_blank" rel="noopener" style="color:var(--amber);">pay what you can</a> », du prix promotionnel ou payer sur place, en argent comptant ?
+            <p style="font-size:12px;color:var(--chalk-dim);margin-top:10px;">Vous désirez profiter de notre programme « <a href="https://kossmtl.ca/#communaute" target="_blank" rel="noopener" style="color:var(--amber);">pay what you can</a> » ou payer sur place, en argent comptant ?
               <button class="small-btn" data-action="show-onsite-contact-warning" data-plan="${plan.id}" data-name="${escapeHtml(name)}" data-email="${escapeHtml(email)}" data-new="${isNewAccount?'1':''}" data-profile="${profileId||''}">OUI</button>
             </p>
           `}
@@ -11439,6 +11675,7 @@ function tkDrawStar(cv, ang, label){
             <p class="muted">${escapeHtml(acct.email)}${acct.phone?' · '+escapeHtml(acct.phone):''}</p>
             <div class="btn-row"><button class="btn btn-primary" data-action="grant-membership-for" data-email="${escapeHtml(email)}" data-name="${escapeHtml(acct.name)}">Offrir un abonnement</button></div>
             ${tkStudentButtonHtml(email, acct.name)}
+            ${(()=>{ const b = acctCreditBalance(findStudentAccount(email)); return b ? `<p style="font-size:13px;color:var(--sage);margin:8px 0 0;">💚 Crédit au compte : <strong>${p27Money(b)}</strong></p>` : ''; })()}
             ${unpaidAttendanceHtml(email, null)}
             ${studentVisitsHtml(email, null, !!(m.payload && m.payload.showVisits))}
 
@@ -14760,6 +14997,10 @@ function tkDrawStar(cv, ang, label){
       showToast('Cours enregistré.');
     }
 
+    else if(action==='close-price-banner'){
+      try{ localStorage.setItem(PRICE_BANNER_LS, '1'); }catch(err){}
+      render();
+    }
     else if(action==='browse-plans'){
       let name='', email='';
       if(state.studentSession){
@@ -15339,6 +15580,7 @@ function tkDrawStar(cv, ang, label){
       }
       if(introStart){ m.introStart = introStart; m.introEnd = introEnd; if(introPrice) m.planPrice = introPrice+' $'; applyIntroDiscountMeta(m, email, introStart, introPrice); }
       await persist();
+      if(!introStart && m.accountCreditApplied && m.status==='attente_paiement' && parsePriceAmount(m.planPrice) <= 0){ await finishCreditOnlyPurchase(m); return; }
 
       btn.disabled = true;
       const originalLabel = btn.textContent;
@@ -15503,6 +15745,7 @@ function tkDrawStar(cv, ang, label){
       if(!m || m.planId !== plan.id || (m.profileId||null)!==(profileId||null)){
         m = activatePlanForStudent(plan, name, email, false, profileId);
       }
+      if(!introStart && m.accountCreditApplied && m.status==='attente_paiement' && parsePriceAmount(m.planPrice) <= 0){ await finishCreditOnlyPurchase(m); return; }
       m.status = 'paiement_declare';
       if(introStart){
         m.introStart = introStart; m.introEnd = introEnd; m.planPrice = introPrice+' $';
