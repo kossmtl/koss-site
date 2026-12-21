@@ -18,10 +18,10 @@
 <style>
 :root{ --deep:#472833; --sage:#BA9CA4; --paper-2:#EADCD8; --tan:#EADFC8; }
 .hero-photo{ width:100%; height:100%; object-fit:cover; object-position:center 22%; display:block; }
-.hero-panel .hero-sub{ max-width:420px; font-size:18px; line-height:1.35; margin:14px 0 0; color:#fff; }
+.hero-panel .hero-sub{ max-width:400px; font-size:18px; line-height:1.35; margin:14px 0 0; color:#fff; }
 .hero-intro{ font-size:14px; line-height:1.4; margin:8px 0 0; max-width:420px; color:#fff; opacity:.85; }
 @media (min-width:701px){ .hero-media::before{ background:linear-gradient(to right, var(--deep) 0%, rgba(71,40,51,0.88) 10%, rgba(71,40,51,0) 38%); } }
-@media (max-width:700px){ .hero-media{ margin-top:8px; height:520px; } .hero-photo{ object-position:center top; } .hero-media::before{ background:linear-gradient(to bottom, var(--deep) 0%, rgba(71,40,51,0) 14%); } }
+@media (max-width:700px){ .hero-media{ margin-top:8px; height:560px; } .hero-photo{ object-position:center top; } .hero-media::before{ background:linear-gradient(to bottom, var(--deep) 0%, rgba(71,40,51,0) 14%); } }
 .a-sec{ padding:64px 28px; font-family:'Aestetico',sans-serif; }
 .a-sec .in{ max-width:1100px; margin:0 auto; }
 .a-light{ background:var(--tan); color:var(--ink); }
@@ -31,11 +31,7 @@
 .a-sec p, .a-sec li{ font-size:17px; line-height:1.6; max-width:700px; }
 .a-sec a{ color:inherit; }
 .a-sec a.btn-primary{ color:var(--ink); }
-@media (max-width:700px){ .hero h1{ font-size:44px; line-height:1.05; margin-top:34px; } }
 body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !important; }
-.choix{ position:sticky; top:0; z-index:20; display:flex; justify-content:center; gap:10px; padding:10px 14px; background:var(--ink); font-family:'Aestetico',sans-serif; }
-.choix a{ flex:1; max-width:240px; text-align:center; padding:11px 8px; border:1px solid var(--tan); color:var(--tan); text-decoration:none; font-weight:800; text-transform:uppercase; font-size:14px; }
-.choix a[aria-current="true"]{ background:var(--tan); color:var(--ink); }
 .a-sec h2.long{ font-size:clamp(26px,3.6vw,38px); line-height:1.1; max-width:800px; }
 .toi{ border:2px solid var(--tan); padding:20px 24px; margin:24px 0 0; }
 .toi h3{ font-weight:800; text-transform:uppercase; font-size:20px; margin:0 0 8px; color:var(--tan); }
@@ -65,8 +61,16 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
 .acces p{ margin:0; font-size:15px; }
 @media (max-width:700px){ .a-sec{ padding:48px 22px; } .stats,.prix{ grid-template-columns:1fr; } .stat, .stat:nth-child(n+4){ grid-column:auto; padding:20px 0 4px; } .prix > div, .prix > div + div{ padding:20px 0; border-left:none; } }
 </style>
+<style id="fetes-css">
+.fetes-banner{position:relative;background:#16171a url('../../photos/noel-bandeau.jpg') center/cover no-repeat;color:#FFFBF8;font-family:'Aestetico',sans-serif;overflow:hidden;}
+.fetes-banner::before{content:"";position:absolute;inset:0;background:rgba(10,10,12,.58);pointer-events:none;}
+.fetes-banner p{position:relative;margin:0;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:center;padding:22px 20px;font-size:16px;text-align:center;text-shadow:0 0 3px rgba(0,0,0,.9),0 2px 14px rgba(0,0,0,.9);}
+.fetes-banner b{font-weight:800;text-transform:uppercase;letter-spacing:.03em;font-size:20px;}
+.fetes-banner span{font-weight:500;}
+</style>
 </head>
 <body data-v="parent">
+<div class="fetes-banner" data-until="2027-01-04"><p><b>Horaire des fêtes</b><span>Muay Thaï en pause du 19 décembre au 3 janvier. Reprise le mardi 5 janvier.</span></p></div>
 <nav class="nav">
   <a class="brand" href="/" style="text-decoration:none">K-OSS</a>
   <a class="nav-cta" href="/muaythai/">Muay Thaï</a>
@@ -75,23 +79,18 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
   <div class="hero-panel">
     <div class="stamp">100 %<br>DIRIGÉE<br>PAR UNE<br>FEMME</div>
     <div class="eyebrow">Villeray — Montréal</div>
-    <div data-nosnippet><h1>Muay Thaï<br>ados<span>.</span></h1></div>
-    <p class="hero-sub">Pour les 12 à 17 ans, avec Sophie</p>
+    <div data-nosnippet><h1>Muay<br>Thai<span>.</span></h1></div>
+    <p class="hero-sub">Pour les ados de 12 à 17 ans, avec Sophie</p>
     <p class="hero-intro">Mardi et jeudi à 16 h, dès le 1er février.<br>Tous les niveaux, matériel prêté.</p>
     <div class="hero-ctas" data-nosnippet>
       <a class="btn-primary" href="#ado" data-choix="ado">Je suis un ado</a>
-      <a class="btn-primary" href="#parent" data-choix="parent">Je suis un parent</a>
+      <a class="btn-ghost" href="#parent" data-choix="parent">Je suis un parent</a>
     </div>
     <div class="hero-media">
       <img class="hero-photo" src="../../photos/sophie.jpg" alt="Sophie, coach de Muay Thaï chez K-OSS" decoding="async">
     </div>
   </div>
 </header>
-
-<div class="choix" id="choix" data-nosnippet>
-  <a href="#ado" data-choix="ado">Je suis un ado</a>
-  <a href="#parent" data-choix="parent">Je suis un parent</a>
-</div>
 
 <section class="a-sec a-light" id="pourquoi"><div class="in">
   <p class="a-num">01 — pourquoi</p>
@@ -206,7 +205,7 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
   liens.forEach(function(l){ l.addEventListener('click',function(e){
     e.preventDefault(); var v=l.getAttribute('data-choix'); choisir(v);
     history.replaceState(null,'','#'+v);
-    if(l.closest('.hero')) document.getElementById('choix').scrollIntoView({behavior:'smooth'});
+    if(l.closest('.hero')) document.getElementById('pourquoi').scrollIntoView({behavior:'smooth'});
   }); });
   function lire(){ choisir(location.hash==='#ado'||location.hash==='#acces-ado' ? 'ado':'parent'); }
   window.addEventListener('hashchange',function(){ if(location.hash==='#ado'||location.hash==='#parent') lire(); });
@@ -239,5 +238,11 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
     </div>
   </div>
 </footer>
+<script id="fetes-js">
+(function(){try{
+  var t=new Date().toLocaleDateString('en-CA',{timeZone:'America/Toronto'});
+  document.querySelectorAll('.fetes-banner[data-until]').forEach(function(el){ if(t>el.getAttribute('data-until')) el.style.display='none'; });
+}catch(e){}})();
+</script>
 </body>
 </html>
