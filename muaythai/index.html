@@ -303,7 +303,9 @@
   #faq .faq-item p{ margin:12px 0 0; max-width:760px; line-height:1.6; }
 </style>
 <style>.hero-panel .hero-sub{ max-width:400px; line-height:1.35; }
-.hero-intro{ font-size:14px; line-height:1.4; margin:8px 0 0; max-width:420px; color:var(--cream,#fff); opacity:.85; }</style>
+.hero-intro{ font-size:14px; line-height:1.4; margin:8px 0 0; max-width:420px; color:var(--cream,#fff); opacity:.85; }
+/* Alignement avec la page Yoga : la phrase sous le titre fait 2 lignes ici, donc on retire 4 px avant les boutons pour qu'ils tombent au même endroit (bureau et tablette; sur mobile les deux pages sont déjà identiques) */
+@media (min-width:701px){ .hero-ctas{ margin-top:32px; } }</style>
 <style id="fetes-css">
 .fetes-banner{position:relative;background:#16171a url('../photos/noel-bandeau.jpg') center/cover no-repeat;color:#FFFBF8;font-family:'Aestetico',sans-serif;overflow:hidden;}
 .fetes-banner::before{content:"";position:absolute;inset:0;background:rgba(10,10,12,.58);pointer-events:none;}
