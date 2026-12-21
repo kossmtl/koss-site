@@ -2082,7 +2082,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-12-15-vacances-noel-adultes-v2';
+  const APP_BUILD = '2026-12-21-nouvel-horaire-4-janvier';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -2824,12 +2824,38 @@
   // Depuis le 13 oct. 2026 : TOUT cours marqué « gratuit » (c.free) est à contribution volontaire.
   function isFreeForLifeClass(c){ return !!(c && c.freeForLife); }   // jeudi midi : gratuit pour toujours, 0 $ (18 nov. 2026)
   function isContributionClass(c){ return !!(c && !c.freeForLife && !c.isAg && (c.free || (c.name && c.name.trim()==='Queers & Allies'))); }
-  function freeThuClass(){ try{ return (state.data.classes||[]).find(c=>c.freeForLife && !(c.startDate && c.endDate)) || null; }catch(e){ return null; } }
-  // Prochain jeudi midi gratuit : celui de cette semaine s'il n'est pas déjà passé, sinon celui de la semaine suivante.
+  // 21 déc. 2026 : le cours gratuit passe du jeudi 12 h au mercredi 19 h (GI Essentials) dès le 4 janv. 2027.
+  // On prend celui qui est en vigueur aujourd'hui (pas fini), sinon le prochain à commencer.
+  function freeThuClass(){
+    try{
+      const today = todayIso();
+      const cands = (state.data.classes||[]).filter(c=>c.freeForLife && !(c.startDate && c.endDate) && (!c.endDate || c.endDate >= today));
+      if(!cands.length) return null;
+      const active = cands.find(c=>!c.startDate || c.startDate <= today);
+      return active || cands.slice().sort((a,b)=>(a.startDate||'').localeCompare(b.startDate||''))[0];
+    }catch(e){ return null; }
+  }
+  function freeClassHourLabel(c){
+    const m = /^(\d{1,2}):(\d{2})$/.exec((c && c.time) || '');
+    if(!m) return '';
+    return parseInt(m[1],10) + ' H' + (m[2]!=='00' ? ' ' + m[2] : '');
+  }
+  function freeClassWhen(c){
+    const h = parseInt(((c && c.time) || '12:00').split(':')[0],10);
+    const part = h < 12 ? 'matin' : h <= 13 ? 'midi' : h < 18 ? 'après-midi' : 'soir';
+    return ((DAYS[(c && c.dayOfWeek) || 0]) || '').toLowerCase() + ' ' + part;
+  }
+  // Prochaine date du cours gratuit : celle de cette semaine si elle n'est pas déjà passée, sinon la semaine suivante
+  // (et jamais avant le début du cours, s'il commence plus tard).
   function nextFreeThuDate(){
     const c = freeThuClass(); if(!c) return null;
     const thisIso = isoDate(getWeekDates(0)[c.dayOfWeek]);
-    return isClassPast(c, thisIso) ? addDaysIsoFrom(thisIso, 7) : thisIso;
+    let iso = isClassPast(c, thisIso) ? addDaysIsoFrom(thisIso, 7) : thisIso;
+    if(c.startDate && iso < c.startDate){
+      iso = c.startDate;
+      while(((new Date(iso+'T12:00:00').getDay()+6)%7) !== c.dayOfWeek) iso = addDaysIsoFrom(iso, 1);
+    }
+    return iso;
   }
   function goToFreeThu(){
     const iso = nextFreeThuDate();
@@ -2848,7 +2874,7 @@
     const kids = (state.data.classes||[]).filter(c=>c.category==='enfants' && !(c.startDate && c.endDate));
     kids.forEach(c=>{
       for(let d=new Date(XMAS_FROM+'T12:00:00'); isoDate(d) <= XMAS_TO; d.setDate(d.getDate()+1)){
-        if((d.getDay()+6)%7 === c.dayOfWeek) fn(c, isoDate(d));
+        if((d.getDay()+6)%7 === c.dayOfWeek && (!c.startDate || isoDate(d) >= c.startDate) && (!c.endDate || isoDate(d) <= c.endDate)) fn(c, isoDate(d));
       }
     });
   }
@@ -2907,6 +2933,7 @@
       for(let d=new Date(XMAS2_FROM+'T12:00:00'); isoDate(d) <= XMAS2_TO; d.setDate(d.getDate()+1)){
         if((d.getDay()+6)%7 !== c.dayOfWeek) continue;
         const iso = isoDate(d), t = classTimeOn(c, iso) || '';
+        if((c.startDate && iso < c.startDate) || (c.endDate && iso > c.endDate)) continue;   // cours pas encore commencé ou déjà terminé ce jour-là
         if(iso===XMAS2_FROM && t < '14:00') continue;      // le 18 déc., les cours avant 14 h ont lieu normalement
         if(iso===XMAS2_TO && t >= '18:00') continue;        // le 4 janv., la reprise est à 18 h
         if(xmas2Keeps(c, iso, t) || /queers/i.test(c.name||'')){ keep.push({c, iso, t}); continue; }   // Queers & Allies (dimanche) : gardé pour l'instant, pas de confirmation d'annulation
@@ -2968,6 +2995,94 @@
       ${sc.keep.length ? `<table><tr><th>Date</th><th>Heure</th><th>Cours</th></tr>${keepRows}</table>` : '<p class="muted" style="color:var(--chalk-dim);">Aucun.</p>'}
       <details style="margin-top:12px;"><summary style="cursor:pointer;">Cours qui seront annulés (${sc.cancel.length})</summary>${sc.cancel.length ? `<table><tr><th>Date</th><th>Heure</th><th>Cours</th></tr>${cancelRows}</table>` : ''}</details>
       <details style="margin-top:12px;"><summary style="cursor:pointer;">Abonnements prolongés (${ms.length})</summary>${ms.length ? `<table><tr><th>Élève</th><th>Abonnement</th><th>Fin</th></tr>${mRows}</table>` : ''}</details>
+    `, 'var(--sage)', 'var(--sage)', true);
+  }
+  // ===== Nouvel horaire du 4 janvier 2027 (adultes, Muay Thaï, Yoga) + Muay Thaï ado dès le 1er février (21 déc. 2026) =====
+  // Un clic : les anciens cours réguliers se terminent le 3 janvier (date de fin), les nouveaux commencent le 4 janvier (date de début).
+  // Rien ne change avant le 4 janvier. Les cours enfants, Queers & Allies, l'Intro au BJJ et les événements ne sont pas touchés.
+  const NS_FROM = '2027-01-04', NS_OLD_END = '2027-01-03', NS_ADO_FROM = '2027-02-01', NS_KIDS_FROM = '2027-01-13', NS_KIDS_OLD_END = '2027-01-12';
+  function nsEndFor(c){ return c && c.category==='enfants' ? NS_KIDS_OLD_END : NS_OLD_END; }
+  const NS_TARGET = [
+    {dow:0, time:'19:00', name:'NOGI Essentials', category:'bjj_adulte'},
+    {dow:0, time:'20:00', name:'NOGI Skills', category:'bjj_adulte'},
+    {dow:1, time:'17:30', name:'Muay Thaï', category:'muay_thai'},
+    {dow:1, time:'19:00', name:'Yoga', category:'yoga', dur:90},
+    {dow:2, time:'09:00', name:'NOGI Skills/Essentials', category:'bjj_adulte'},
+    {dow:2, time:'19:00', name:'GI Essentials', category:'bjj_adulte', freeForLife:true},
+    {dow:2, time:'20:00', name:'NOGI Skills', category:'bjj_adulte'},
+    {dow:3, time:'17:30', name:'Muay Thaï', category:'muay_thai'},
+    {dow:3, time:'19:00', name:'Yoga', category:'yoga', dur:90},
+    {dow:4, time:'09:00', name:'GI Skills/Essentials', category:'bjj_adulte'},
+    {dow:4, time:'10:00', name:'Muay Thaï', category:'muay_thai'},
+    {dow:4, time:'11:30', name:'Yoga', category:'yoga', dur:90},
+    {dow:5, time:'10:00', name:'GI & NOGI Performance', category:'bjj_adulte'},
+    {dow:5, time:'09:00', name:'Kids Essentials', category:'enfants', from:NS_KIDS_FROM},
+    {dow:1, time:'16:00', name:'Muay Thaï ado', category:'enfants', from:NS_ADO_FROM, ado:true},
+    {dow:3, time:'16:00', name:'Muay Thaï ado', category:'enfants', from:NS_ADO_FROM, ado:true}
+  ];
+  function nsSame(c, t){ return c.dayOfWeek===t.dow && c.time===t.time && c.category===t.category && (c.name||'').trim().toLowerCase()===t.name.toLowerCase(); }
+  function nsActive(){ try{ return todayIso() < '2027-02-15'; }catch(e){ return false; } }
+  function nsScan(){
+    const all = state.data.classes || [];
+    const old = all.filter(c=> (['bjj_adulte','muay_thai','yoga'].indexOf(c.category)>=0 || (c.category==='enfants' && c.dayOfWeek===5 && c.time!=='09:00' && !/ado/i.test(c.name||''))) && !c.isParty && !c.isAg && !c.nsNew
+      && !(c.startDate && c.endDate) && !c.endDate && !(c.startDate && c.startDate >= (c.category==='enfants' ? NS_KIDS_FROM : NS_FROM))
+      && !/^\s*intro\b/i.test(c.name||'') && !/queers/i.test(c.name||''));
+    const targets = NS_TARGET.map(t=>{
+      const done = all.find(c=>c.nsNew && nsSame(c, t));
+      const keepOld = (!t.from && !t.freeForLife) ? old.find(c=>nsSame(c, t) && !c.startDate) : null;
+      return {t, status: done ? 'done' : keepOld ? 'keep' : 'create', keepOld};
+    });
+    const kept = new Set(targets.filter(x=>x.keepOld).map(x=>x.keepOld.id));
+    const toEnd = old.filter(c=>!kept.has(c.id)).sort((a,b)=>a.dayOfWeek-b.dayOfWeek || (a.time||'').localeCompare(b.time||''));
+    const toCreate = targets.filter(x=>x.status==='create').map(x=>{
+      const t = x.t;
+      const sameName = all.find(c=>c.category===t.category && !c.nsNew && !(c.startDate && c.endDate) && (c.name||'').trim().toLowerCase()===t.name.toLowerCase());
+      const tpl = sameName || all.find(c=>c.category===t.category && !c.nsNew && !c.free && !(c.startDate && c.endDate)) || all.find(c=>c.category===t.category && !(c.startDate && c.endDate)) || null;
+      const free = !!t.freeForLife;
+      const o = {
+        id: uid(), name: t.name, dayOfWeek: t.dow, time: t.time, category: t.category,
+        capacity: (tpl && tpl.capacity) || 16,
+        price: free ? 'Gratuit pour toujours' : ((tpl && !tpl.free && tpl.price) || 'Inclus dans l\u2019abonnement'),
+        free: free,
+        description: t.ado ? 'Muay Thaï pour les 12 à 17 ans, avec Sophie.' : ((tpl && tpl.description) || ''),
+        startDate: t.from || NS_FROM, endDate: null,
+        durationMinutes: t.dur || (tpl && tpl.durationMinutes) || 60,
+        color: (tpl && tpl.color) || null, nsNew: true
+      };
+      if(free) o.freeForLife = true;
+      return o;
+    });
+    const toEndIds = new Set(toEnd.map(c=>c.id));
+    const endById = {}; toEnd.forEach(c=>{ endById[c.id] = nsEndFor(c); });
+    const orphanBookings = (state.data.bookings||[]).filter(b=>toEndIds.has(b.classId) && b.dateIso > endById[b.classId] && b.status==='confirmee');
+    return {targets, toEnd, toCreate, kept: old.filter(c=>kept.has(c.id)), orphanBookings};
+  }
+  function nsCardHtml(){
+    const sc = nsScan();
+    if(!sc.toEnd.length && !sc.toCreate.length){
+      const done = (state.data.classes||[]).filter(c=>c.nsNew).length;
+      return (done && nsActive()) ? adminCard('new-schedule', '✅ Nouvel horaire du 4 janvier : fait', `<p class="muted" style="color:var(--chalk-dim);">${done} nouveau(x) cours en place. Les anciens cours se terminent le 3 janvier, les nouveaux commencent le 4 janvier (Muay Thaï ado : le 1er février).</p>`, 'var(--sage)', 'var(--sage)', false) : '';
+    }
+    const day = c=>DAYS[c.dayOfWeek] || '';
+    const fmtD = iso => new Date(iso+'T12:00:00').toLocaleDateString('fr-CA',{weekday:'short',day:'numeric',month:'short'});
+    const endRows = sc.toEnd.map(c=>`<tr><td>${escapeHtml(day(c))}</td><td>${escapeHtml(c.time||'')}</td><td>${escapeHtml(c.name||'')}</td></tr>`).join('');
+    const newRows = sc.toCreate.map(c=>`<tr><td>${escapeHtml(day(c))}</td><td>${escapeHtml(c.time||'')}</td><td>${escapeHtml(c.name||'')}${c.freeForLife?' <strong>(gratuit pour toujours)</strong>':''}</td><td>dès le ${escapeHtml(fmtD(c.startDate))}</td></tr>`).join('');
+    const keepRows = sc.kept.map(c=>`<tr><td>${escapeHtml(day(c))}</td><td>${escapeHtml(c.time||'')}</td><td>${escapeHtml(c.name||'')}</td></tr>`).join('');
+    const bkRows = sc.orphanBookings.map(b=>{
+      const c = (state.data.classes||[]).find(x=>x.id===b.classId) || {};
+      const acct = findStudentAccount(b.studentEmail||'');
+      return {iso:b.dateIso, t:c.time||'', cname:c.name||'', who:b.studentName||(acct&&acct.name)||b.studentEmail||'', mail:b.studentEmail||'', phone:(acct&&acct.phone)||''};
+    }).sort((a,b)=> a.iso<b.iso ? -1 : a.iso>b.iso ? 1 : (a.t<b.t ? -1 : 1));
+    const bkHtml = bkRows.length ? `<table><tr><th>Date</th><th>Heure</th><th>Cours</th><th>Élève</th><th>Contact</th></tr>${bkRows.map(r=>`<tr><td>${escapeHtml(fmtD(r.iso))}</td><td>${escapeHtml(r.t)}</td><td>${escapeHtml(r.cname)}</td><td>${escapeHtml(r.who)}</td><td>${r.mail?`<a href="mailto:${escapeHtml(r.mail)}">${escapeHtml(r.mail)}</a>`:''}${r.phone?' · '+escapeHtml(r.phone):''}</td></tr>`).join('')}</table>` : '';
+    return adminCard('new-schedule', `Nouvel horaire du 4 janvier (${sc.toEnd.length} fin(s), ${sc.toCreate.length} nouveau(x))`, `
+      <p class="muted" style="color:var(--chalk-dim);">Un seul clic : les anciens cours réguliers (BJJ adulte, Muay Thaï, Yoga) se terminent le <strong>3 janvier</strong> et les nouveaux commencent le <strong>4 janvier</strong>. <strong>Rien ne change avant le 4 janvier.</strong> Le cours gratuit devient le GI Essentials du mercredi 19 h. Le Muay Thaï ado (mardi et jeudi 16 h, catégorie Enfants) commence le <strong>1er février</strong>.</p>
+      <p class="muted" style="color:var(--chalk-dim);font-size:12.5px;">Pas touchés : Queers &amp; Allies, Intro au BJJ, événements. Cours enfants : seul le samedi passe de 10 h à 9 h, dès la reprise du 13 janvier (les autres cours enfants gardent leurs heures).</p>
+      ${sc.orphanBookings.length ? `<p style="color:var(--amber);font-size:12.5px;">⚠️ ${sc.orphanBookings.length} réservation(s) confirmée(s) à partir du 4 janvier dans des cours qui se terminent : elles ne sont pas modifiées. Tu peux les contacter :</p><details style="margin:0 0 10px;"><summary class="small-btn" style="display:inline-block;cursor:pointer;">Voir ces réservations (${sc.orphanBookings.length})</summary>${bkHtml}</details>` : ''}
+      <div class="btn-row" style="margin-bottom:10px;"><button class="btn btn-primary" data-action="apply-new-schedule">Appliquer le nouvel horaire (${sc.toEnd.length} fin(s), ${sc.toCreate.length} nouveau(x))</button></div>
+      <h4 style="margin:14px 0 6px;font-family:var(--font-d);text-transform:uppercase;font-size:13px;color:var(--sage);">Nouveaux cours (${sc.toCreate.length})</h4>
+      ${sc.toCreate.length ? `<table><tr><th>Jour</th><th>Heure</th><th>Cours</th><th>Début</th></tr>${newRows}</table>` : '<p class="muted" style="color:var(--chalk-dim);">Aucun.</p>'}
+      <details style="margin-top:12px;"><summary style="cursor:pointer;">Anciens cours qui se terminent (3 janvier; samedi enfants : 12 janvier) (${sc.toEnd.length})</summary>${sc.toEnd.length ? `<table><tr><th>Jour</th><th>Heure</th><th>Cours</th></tr>${endRows}</table>` : ''}</details>
+      <details style="margin-top:12px;"><summary style="cursor:pointer;">Cours déjà identiques, gardés tels quels (${sc.kept.length})</summary>${sc.kept.length ? `<table><tr><th>Jour</th><th>Heure</th><th>Cours</th></tr>${keepRows}</table>` : ''}</details>
     `, 'var(--sage)', 'var(--sage)', true);
   }
   // ===== Boîte de réception élève (14 déc. 2026) : notes des coachs + chat + réponses aux bugs, un seul endroit pour tout le compte =====
@@ -3197,8 +3312,8 @@
   function freeThuBannerHtml(){
     if(isManagerContext() || !freeThuClass()) return '';
     return `<div style="max-width:480px;margin:0 auto 14px;background:var(--sage);color:#25262A;border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-      <div><div style="font-family:var(--font-d);font-size:13px;letter-spacing:.08em;font-weight:700;">JEUDI 12 H · GRATUIT POUR TOUJOURS</div>
-      <div style="font-size:12.5px;margin-top:2px;">NOGI Skills/Essentials : sans abonnement, sans frais.</div></div>
+      <div><div style="font-family:var(--font-d);font-size:13px;letter-spacing:.08em;font-weight:700;">${escapeHtml(((DAYS[freeThuClass().dayOfWeek]||'')).toUpperCase())} ${escapeHtml(freeClassHourLabel(freeThuClass()))} · GRATUIT POUR TOUJOURS</div>
+      <div style="font-size:12.5px;margin-top:2px;">${escapeHtml(freeThuClass().name||'')} : sans abonnement, sans frais.</div></div>
       <button type="button" data-action="free-thu-go" style="background:#25262A;color:var(--chalk);border:0;border-radius:8px;padding:9px 14px;font-family:var(--font-d);font-size:13px;letter-spacing:.05em;cursor:pointer;">Voir le cours</button>
     </div>`;
   }
@@ -3223,9 +3338,9 @@
     g.setAttribute('role','dialog'); g.setAttribute('aria-modal','true');
     g.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(20,21,24,.78);display:flex;align-items:center;justify-content:center;padding:20px;';
     g.innerHTML = `<div style="background:var(--sage);color:#25262A;border-radius:14px;max-width:380px;width:100%;padding:26px 22px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5);">
-      <div style="font-family:var(--font-d);font-size:12px;letter-spacing:.14em;font-weight:700;">JEUDI 12 H</div>
+      <div style="font-family:var(--font-d);font-size:12px;letter-spacing:.14em;font-weight:700;">${escapeHtml(((DAYS[freeThuClass().dayOfWeek]||'')).toUpperCase())} ${escapeHtml(freeClassHourLabel(freeThuClass()))}</div>
       <div style="font-family:var(--font-d);font-size:34px;line-height:1.05;font-weight:700;text-transform:uppercase;margin:8px 0 10px;">Gratuit.<br>Pour toujours.</div>
-      <div style="font-size:14px;line-height:1.4;margin-bottom:18px;">Le cours NOGI Skills/Essentials du jeudi midi est offert gratuitement, sans abonnement. Viens t'entraîner !</div>
+      <div style="font-size:14px;line-height:1.4;margin-bottom:18px;">Le cours ${escapeHtml(freeThuClass().name||'')} du ${escapeHtml(freeClassWhen(freeThuClass()))} est offert gratuitement, sans abonnement. Viens t'entraîner !</div>
       <button type="button" id="ftp-go" style="display:block;width:100%;background:#25262A;color:var(--chalk);border:0;border-radius:10px;padding:13px;font-family:var(--font-d);font-size:15px;letter-spacing:.05em;cursor:pointer;">Voir le cours</button>
       <button type="button" id="ftp-close" style="display:block;width:100%;background:transparent;color:#25262A;border:0;padding:12px;font-size:13px;text-decoration:underline;cursor:pointer;">Plus tard</button>
     </div>`;
@@ -8798,6 +8913,7 @@ function tkDrawStar(cv, ang, label){
 
       ${xmasCardHtml()}
       ${xmas2CardHtml()}
+      ${nsCardHtml()}
 
       ${(()=>{
         const needReminder = accountsNeedingConsentReminder();
@@ -11777,7 +11893,7 @@ function tkDrawStar(cv, ang, label){
         let rowsHtml = '';
         if(dI){
           const wd = (new Date(dI+'T12:00:00').getDay()+6)%7;
-          const cls = state.data.classes.filter(c=>c.dayOfWeek===wd && (!c.startDate || !c.endDate || (dI>=c.startDate && dI<=c.endDate))).slice().sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+          const cls = state.data.classes.filter(c=>c.dayOfWeek===wd && ((!c.startDate || dI>=c.startDate) && (!c.endDate || dI<=c.endDate))).slice().sort((a,b)=>(a.time||'').localeCompare(b.time||''));
           rowsHtml = cls.map(c=>{
             const ec = getEffectiveClass(c, dI);
             if(ec && ec.cancelled) return '';
@@ -17680,6 +17796,17 @@ function tkDrawStar(cv, ang, label){
         await new Promise(r=>setTimeout(r,700));
       }
       showToast(fail ? ok+' courriels envoyés, '+fail+' échec(s).' : emails.length+' courriel(s) envoyé(s).');
+    }
+    else if(action==='apply-new-schedule'){
+      const btn = e.currentTarget; btn.disabled = true;
+      const sc = nsScan();
+      if(!sc.toEnd.length && !sc.toCreate.length){ showToast('Rien à faire : déjà appliqué.'); return; }
+      const now = Date.now();
+      sc.toEnd.forEach(c=>{ c.endDate = nsEndFor(c); c.nsEnded = {at:now}; });
+      sc.toCreate.forEach(o=>{ state.data.classes.push(o); });
+      try{ await persist(); }catch(err){ console.error('nouvel horaire:', err); showToast('Échec de la sauvegarde : rien n’a été confirmé. Recharge la page et réessaie.'); btn.disabled = false; return; }
+      render();
+      showToast(sc.toEnd.length + ' cours se terminent le 3 janvier, ' + sc.toCreate.length + ' nouveau(x) cours commencent le 4 janvier (ou le 1er février).');
     }
     else if(action==='apply-xmas-adults'){
       const btn = e.currentTarget; btn.disabled = true;

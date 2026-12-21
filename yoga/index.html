@@ -27,7 +27,7 @@
       "@id": "https://kossmtl.ca/yoga/#page",
       "url": "https://kossmtl.ca/yoga/",
       "name": "Yoga d'alignement à Villeray, Montréal | Cours tous niveaux | K-OSS",
-      "description": "Cours de yoga d'alignement à Villeray, Montréal : précision des postures, mobilité et conscience du corps. Tous niveaux, aucun matériel requis. Mardi et jeudi 19 h 30, vendredi 12 h.",
+      "description": "Cours de yoga d'alignement à Villeray, Montréal : précision des postures, mobilité et conscience du corps. Tous niveaux, aucun matériel requis. Mardi et jeudi 19 h, vendredi 11 h 30.",
       "inLanguage": "fr-CA",
       "isPartOf": {
         "@type": "WebSite",
@@ -97,7 +97,7 @@
       "@id": "https://kossmtl.ca/yoga/#service",
       "name": "Cours de Yoga d'alignement",
       "serviceType": "Yoga",
-      "description": "Cours de Yoga d'alignement : précision des postures, mobilité et conscience du corps pour développer force, souplesse, équilibre et contrôle. Mardi et jeudi 19 h 30, vendredi 12 h.",
+      "description": "Cours de Yoga d'alignement : précision des postures, mobilité et conscience du corps pour développer force, souplesse, équilibre et contrôle. Mardi et jeudi 19 h, vendredi 11 h 30.",
       "provider": {
         "@id": "https://kossmtl.ca/#gym"
       },
@@ -148,7 +148,7 @@
           "name": "À quelle fréquence ont lieu les cours ?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Chaque semaine : mardi et jeudi à 19 h 30, vendredi à 12 h, à Villeray, Montréal."
+            "text": "Chaque semaine : mardi et jeudi à 19 h, vendredi à 11 h 30, à Villeray, Montréal."
           }
         },
         {
@@ -307,8 +307,16 @@
 </style>
 <style>.hero-panel .hero-sub{ max-width:400px; line-height:1.35; }
 .hero-intro{ font-size:14px; line-height:1.4; margin:8px 0 0; max-width:380px; color:var(--cream,#fff); opacity:.85; }</style>
+<style id="fetes-css">
+.fetes-banner{position:relative;background:#16171a url('../photos/noel-bandeau.jpg') center/cover no-repeat;color:#FFFBF8;font-family:'Aestetico',sans-serif;overflow:hidden;}
+.fetes-banner::before{content:"";position:absolute;inset:0;background:rgba(10,10,12,.58);pointer-events:none;}
+.fetes-banner p{position:relative;margin:0;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:center;padding:22px 20px;font-size:16px;text-align:center;text-shadow:0 0 3px rgba(0,0,0,.9),0 2px 14px rgba(0,0,0,.9);}
+.fetes-banner b{font-weight:800;text-transform:uppercase;letter-spacing:.03em;font-size:20px;}
+.fetes-banner span{font-weight:500;}
+</style>
 </head>
 <body>
+<div class="fetes-banner" data-until="2027-01-04"><p><b>Horaire des fêtes</b><span>Yoga en pause du 19 décembre au 3 janvier. Reprise le mardi 5 janvier.</span></p></div>
 <nav class="nav">
   <a class="brand" href="/" style="text-decoration:none">K-OSS</a>
   <a class="nav-cta" href="/app/">Réserver</a>
@@ -354,9 +362,9 @@
     <h2 class="section-title">Les cours</h2>
     <p class="semaine">Chaque nouveau concept est <strong>introduit</strong> à partir du <strong>jeudi</strong>.</p>
     <div class="tickets">
-      <div class="ticket"><div class="name">Mardi</div><div class="when mono">19h30</div></div>
-      <div class="ticket"><div class="name">Jeudi</div><div class="when mono">19h30</div></div>
-      <div class="ticket"><div class="name">Vendredi</div><div class="when mono">12h</div></div>
+      <div class="ticket"><div class="name">Mardi</div><div class="when mono">19h</div></div>
+      <div class="ticket"><div class="name">Jeudi</div><div class="when mono">19h</div></div>
+      <div class="ticket"><div class="name">Vendredi</div><div class="when mono">11h30</div></div>
     </div>
     <p class="materiel"><strong>Le mois en 4 thèmes, un par semaine</strong></p>
     <ol class="materiel themes"><li>Postures debout</li><li>Flexions avant et torsions</li><li>Extensions arrière et inversions</li><li>Restauration et pranayama</li></ol>
@@ -440,7 +448,7 @@
       <details class="faq-item"><summary>Faut-il de l’expérience ?</summary><p>Non. Les cours sont ouverts à tous les niveaux, y compris aux débutants. Chaque nouveau concept est introduit à partir du jeudi, puis repris pendant la semaine.</p></details>
       <details class="faq-item"><summary>Je ne suis ni en forme ni sportif, est-ce que je peux venir quand même ?</summary><p>Viens comme tu es, on s’occupe du reste.</p></details>
       <details class="faq-item"><summary>Quel matériel apporter ?</summary><p>Aucun matériel n’est requis. Viens simplement avec des vêtements confortables.</p></details>
-      <details class="faq-item"><summary>À quelle fréquence ont lieu les cours ?</summary><p>Chaque semaine : mardi et jeudi à 19 h 30, vendredi à 12 h, à Villeray, Montréal.</p></details>
+      <details class="faq-item"><summary>À quelle fréquence ont lieu les cours ?</summary><p>Chaque semaine : mardi et jeudi à 19 h, vendredi à 11 h 30, à Villeray, Montréal.</p></details>
       <details class="faq-item"><summary>Le yoga peut-il compléter le jiu-jitsu ou le Muay Thaï ?</summary><p>Oui. La mobilité, la respiration et le contrôle du corps travaillés en yoga se retrouvent directement sur les tapis de jiu-jitsu et au Muay Thaï.</p></details>
     </div>
   </div>
@@ -1235,6 +1243,12 @@
     .then(syncCoach)
     .then(loadSiteData);
 })();
+</script>
+<script id="fetes-js">
+(function(){try{
+  var t=new Date().toLocaleDateString('en-CA',{timeZone:'America/Toronto'});
+  document.querySelectorAll('.fetes-banner[data-until]').forEach(function(el){ if(t>el.getAttribute('data-until')) el.style.display='none'; });
+}catch(e){}})();
 </script>
 </body>
 </html>

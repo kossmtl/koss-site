@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BJJ gratuit à Montréal | École dirigée par une femme · K-OSS</title>
-<meta name="description" content="K-OSS, 1re école de BJJ ouverte par une femme au pays. Cours gratuit le jeudi midi à Villeray, cours mixtes tous niveaux, programme d'intro pour débutants.">
+<meta name="description" content="K-OSS, 1re école de BJJ ouverte par une femme au pays. Cours gratuit le mercredi soir à Villeray, cours mixtes tous niveaux, programme d'intro pour débutants.">
 <link rel="canonical" href="https://kossmtl.ca/">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/icons/favicon-32x32.png" type="image/png" sizes="32x32">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="K-OSS Jiu-Jitsu">
 <meta property="og:title" content="BJJ gratuit à Montréal | École dirigée par une femme · K-OSS">
-<meta property="og:description" content="K-OSS, 1re école de BJJ ouverte par une femme au pays. Cours gratuit le jeudi midi à Villeray, cours mixtes tous niveaux, programme d'intro pour débutants.">
+<meta property="og:description" content="K-OSS, 1re école de BJJ ouverte par une femme au pays. Cours gratuit le mercredi soir à Villeray, cours mixtes tous niveaux, programme d'intro pour débutants.">
 <meta property="og:url" content="https://kossmtl.ca/">
 <meta property="og:image" content="https://kossmtl.ca/photos/team-photo.jpg">
 <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
 <meta property="og:locale" content="fr_CA">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="BJJ gratuit à Montréal | École dirigée par une femme · K-OSS">
-<meta name="twitter:description" content="K-OSS, 1re école de BJJ ouverte par une femme au pays. Cours gratuit le jeudi midi à Villeray, cours mixtes tous niveaux, programme d'intro pour débutants.">
+<meta name="twitter:description" content="K-OSS, 1re école de BJJ ouverte par une femme au pays. Cours gratuit le mercredi soir à Villeray, cours mixtes tous niveaux, programme d'intro pour débutants.">
 <meta name="twitter:image" content="https://kossmtl.ca/photos/team-photo.jpg">
 <link rel="stylesheet" href="site.css?v=politiques">
 <style>
@@ -78,21 +78,33 @@
   "openingHoursSpecification": [
     {
       "@type": "OpeningHoursSpecification",
-      "dayOfWeek": ["Monday", "Tuesday", "Wednesday"],
+      "dayOfWeek": "Monday",
+      "opens": "17:00",
+      "closes": "21:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": "Tuesday",
+      "opens": "17:30",
+      "closes": "20:30"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": "Wednesday",
+      "opens": "09:00",
+      "closes": "10:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": "Wednesday",
       "opens": "17:00",
       "closes": "21:00"
     },
     {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": "Thursday",
-      "opens": "12:00",
-      "closes": "13:00"
-    },
-    {
-      "@type": "OpeningHoursSpecification",
-      "dayOfWeek": "Thursday",
-      "opens": "17:00",
-      "closes": "21:00"
+      "opens": "17:30",
+      "closes": "20:30"
     },
     {
       "@type": "OpeningHoursSpecification",
@@ -103,8 +115,8 @@
     {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": "Saturday",
-      "opens": "10:00",
-      "closes": "14:00"
+      "opens": "09:00",
+      "closes": "11:00"
     },
     {
       "@type": "OpeningHoursSpecification",
@@ -120,11 +132,11 @@
 {
   "@context": "https://schema.org",
   "@type": "Course",
-  "name": "Cours de jiu-jitsu brésilien gratuit — NoGi du jeudi midi",
-  "description": "Cours de BJJ NoGi gratuit, pour toujours, tous les jeudis à 12 h à Villeray, Montréal. Sans abonnement, cours mixte, tous niveaux. École dirigée par une femme. Réservation sur l'app K-OSS.",
+  "name": "Cours de jiu-jitsu brésilien gratuit — GI du mercredi soir",
+  "description": "Cours de BJJ GI gratuit, pour toujours, tous les mercredis à 19 h à Villeray, Montréal. Sans abonnement, cours mixte, tous niveaux. École dirigée par une femme. Réservation sur l'app K-OSS.",
   "inLanguage": "fr-CA",
   "provider": { "@type": "ExerciseGym", "name": "K-OSS Jiu-Jitsu", "url": "https://kossmtl.ca/", "address": { "@type": "PostalAddress", "streetAddress": "1871 rue Bélanger", "addressLocality": "Montréal", "addressRegion": "QC", "postalCode": "H2G 1B6", "addressCountry": "CA" } },
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CAD", "url": "https://kossmtl.ca/#jeudi-gratuit", "availability": "https://schema.org/InStock" }
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CAD", "url": "https://kossmtl.ca/#cours-gratuit", "availability": "https://schema.org/InStock" }
 }
 </script>
 <script type="application/ld+json">
@@ -147,6 +159,24 @@
 .horaire-table td.h-block, .horaire-table td.h-blank{ height:20px; padding:0 4px; overflow:hidden; }
 .horaire-table td.h-heure{ height:20px; padding:0 2px; white-space:nowrap; font-size:11.5px; }
 .horaire-table td.h-pink{ white-space:normal; font-size:11px; line-height:1.1; }
+/* Horaire complet : style foncé (coins carrés, sans bordure), mêmes couleurs que l'image Instagram */
+#horaire-modal .horaire-modal-box{ background:#28292E; border:none; }
+#horaire-modal .horaire-modal-box h3{ color:#FFFBF8; }
+#horaire-modal .horaire-download{ color:#DBC3A7; }
+#horaire-modal .horaire-download:hover{ color:#FFFBF8; }
+#horaire-modal .modal-close{ color:#FFFBF8; }
+.horaire-table thead th{ color:#FFFBF8; }
+.horaire-table .h-heure, .horaire-table thead .h-heure-head{ background:#28292E; color:#9b9b9e; border-bottom:none; font-weight:600; }
+.horaire-table thead .h-heure-head{ color:#FFFBF8; }
+.horaire-table td.h-block{ border:none; border-radius:0; color:#28292E; font-weight:600; }
+.horaire-table td.h-os{ background:#3F4043; color:#C8C8CA; }
+.horaire-table td.h-dark{ background:#DBC3A7; color:#28292E; }
+.horaire-table td.h-sage{ background:#AEBA8F; }
+.horaire-table td.h-cyan{ background:#D7E0C9; }
+.horaire-table td.h-tan{ background:#FFFBF8; }
+.horaire-table td.h-pink{ color:#FFFBF8; font-weight:800; font-size:10.5px; background-color:#28292E; border:3px solid transparent; background-image:linear-gradient(#28292E,#28292E), linear-gradient(90deg,#E8452C,#E8A12C,#B7D633,#2CB6A8,#5B49D6,#8A3FC9); background-origin:border-box; background-clip:padding-box, border-box; }
+#horaire-modal .horaire-foot p{ color:#9b9b9e; }
+#horaire-modal .horaire-foot a{ color:#9b9b9e; }
 </style>
 
 <style id="fetes-css">
@@ -156,6 +186,9 @@
 .fetes-banner b{font-weight:800;text-transform:uppercase;letter-spacing:.03em;font-size:20px;}
 .fetes-banner span{font-weight:500;}
 .fetes-banner u{font-weight:700;text-underline-offset:3px;}
+.nouvel-horaire{margin:0 0 6px;font-family:'Aestetico',sans-serif;font-size:16px;line-height:1.4;color:var(--ink);}
+.nouvel-horaire b{font-weight:800;}
+.nouvel-horaire.nh-2{margin-bottom:22px;}
 .fetes{max-width:1100px;margin:0 auto 40px;background:#28292E;color:#FFFBF8;font-family:'Aestetico',sans-serif;border:1px solid rgba(219,195,167,.25);}
 .fetes .f-photo{position:relative;padding:44px 44px 40px;background:linear-gradient(90deg,rgba(40,41,46,.78) 0%,rgba(40,41,46,.4) 55%,rgba(40,41,46,.05) 100%),url('photos/noel-fetes.jpg') center 50%/cover;min-height:250px;}
 .fetes .f-tag{font-size:14px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#DBC3A7;}
@@ -207,7 +240,7 @@
     <div class="eyebrow">Villeray — Montréal</div>
     <div data-nosnippet><h1>Jiu-<br>Jitsu<span>.</span></h1></div>
     <p class="hero-sub">1re école de BJJ ouverte par une femme au pays</p>
-    <p class="hero-intro">Cours gratuit le jeudi midi à Villeray. Cours mixtes tous niveaux, programme d'intro pour débutants.</p>
+    <p class="hero-intro">Cours gratuit le mercredi soir à Villeray. Cours mixtes tous niveaux, programme d'intro pour débutants.</p>
     <div class="hero-ctas" data-nosnippet>
       <a class="btn-primary" href="a-propos.html">En savoir plus</a>
       <a class="btn-ghost" href="#horaire">Voir l'horaire</a>
@@ -301,11 +334,11 @@
         <p class="intro-card-text">Une classe à vivre ensemble, pour découvrir le tatami en famille.</p>
         <a class="intro-card-link" href="https://clients.mindbodyonline.com/classic/ws?studioid=5736529&stype=-7&sVT=8&sView=day&sLoc=0" data-field-href="lien_parents_enfants" target="_blank" rel="noopener">Réserver ma place →</a>
       </div>
-      <div class="free-thu-card" id="jeudi-gratuit">
+      <div class="free-thu-card" id="cours-gratuit"><span id="jeudi-gratuit"></span>
         <div class="free-thu-text">
-          <div class="free-thu-label">Jeudi 12 h · NOGI Skills/Essentials</div>
+          <div class="free-thu-label">Mercredi 19 h · GI Essentials</div>
           <h3 class="free-thu-title">Gratuit. Pour toujours.</h3>
-          <p class="free-thu-sub">Le cours du jeudi midi est offert gratuitement, sans abonnement. Viens t'entraîner avec nous.</p>
+          <p class="free-thu-sub">Le cours du mercredi soir est offert gratuitement, sans abonnement. Viens t'entraîner avec nous.</p>
         </div>
         <a class="free-thu-btn" href="https://kossmtl.ca/app/" target="_blank" rel="noopener">Réserver ma place →</a>
       </div>
@@ -322,20 +355,24 @@
     <li><b>Jusqu'au vendredi 18 déc.</b><span>Horaire régulier</span></li>
     <li><b>Lun. 21 et mer. 23</b><span><em>NoGi</em> 19 h à 20 h</span></li>
     <li><b>Sam. 26 déc.</b><span><em>Gi et NoGi</em> 11 h</span></li>
+    <li><b>Dim. 27 déc.</b><span><em>Queers &amp; Allies</em> 16 h</span></li>
     <li><b>Lun. 28 et mer. 30</b><span><em>NoGi</em> 19 h à 20 h</span></li>
     <li><b>Sam. 2 janv.</b><span><em>Gi et NoGi</em> 11 h</span></li>
+    <li><b>Dim. 3 janv.</b><span><em>Queers &amp; Allies</em> 16 h</span></li>
     <li><b>Lun. 4 janv.</b><span>Reprise de l'horaire à 18 h</span></li>
     <li><b>Cours enfants</b><span>Reprise mercredi 13 janvier</span></li>
   </ul>
   <div class="f-note"><b>Le reste du temps,</b> tu veux t'entraîner, faire un open mat ou organiser une classe? C'est gratuit avec un abonnement actif. Sinon, le prix de l'Open Studio s'applique.</div>
   <div class="f-brand">K-OSS</div>
 </div>
+    <p class="nouvel-horaire nh-1" data-until="2027-01-13"><b>Nouvel horaire à partir du lundi 4 janvier.</b> Les cours enfants reprennent le mercredi 13 janvier.</p>
+    <p class="nouvel-horaire nh-2" data-until="2027-02-01"><b>Muay Thaï ado :</b> les cours commencent le 1er février.</p>
     <div class="tickets">
-      <div class="ticket"><div class="name"><span class="postit-wrap postit-down class-postit"><input type="checkbox" id="postit-i-0" class="postit-check"><label for="postit-i-0" class="postit-name-btn">NOGI adulte</label><span class="postit" data-nosnippet><label for="postit-i-0" class="postit-close" aria-label="Fermer">✕</label><strong class="postit-tagline">Mouvement, intuition, résilience</strong><p>Le NOGI, c'est la version un peu plus moderne du BJJ. Le rythme, les contrôles, les déplacements, les transitions et les stratégies changent. Le mouvement prend une place centrale et les attaques de jambes deviennent beaucoup plus présentes.</p><p>Plus rapide, plus dynamique et sans les prises de tissu du GI, le NOGI impose une autre façon de combattre. C'est le même sport, mais dans une dimension complètement différente. Si on t'a déjà dit que c'est « comme le GI, mais sans le GI », on t'a menti — et sache que chez nous, on sait bien faire la différence.</p></span></span></div><div class="when mono">lun / mer 19h · jeu 12h · sam 11h</div><div class="free-pill">Jeudi 12 h · gratuit</div></div>
-      <div class="ticket"><div class="name"><span class="postit-wrap postit-down class-postit"><input type="checkbox" id="postit-i-1" class="postit-check"><label for="postit-i-1" class="postit-name-btn">GI adulte</label><span class="postit" data-nosnippet><label for="postit-i-1" class="postit-close" aria-label="Fermer">✕</label><strong class="postit-tagline">Précision, patience, contrôle</strong><p>Le GI, c'est le Jiu-Jitsu Brésilien dans sa forme la plus traditionnelle. Le kimono fait partie intégrante du combat et permet d'utiliser les prises (les grips) sur le tissu pour contrôler, immobiliser, déséquilibrer et attaquer son adversaire.</p><p>Le rythme est souvent différent du NOGI : le GI permet de créer davantage de contrôle et de construire son jeu autour de la pression statique et de la précision.</p><p>C'est un jeu où chaque prise peut devenir une arme, et dans lequel l'habillement devient un outil puissant pour prendre l'avantage sur son partenaire. Le GI, ce n'est pas seulement porter un kimono — c'est apprendre à l'utiliser.</p></span></span></div><div class="when mono">mar / jeu 18h · sam 11h</div></div>
-      <div class="ticket"><div class="name"><span class="postit-wrap postit-down class-postit"><input type="checkbox" id="postit-i-2" class="postit-check"><label for="postit-i-2" class="postit-name-btn">Enfants</label><span class="postit" data-nosnippet><label for="postit-i-2" class="postit-close" aria-label="Fermer">✕</label><strong class="postit-tagline">Instinct, réflexes, autonomie</strong><p>On enseigne aux enfants dès l'âge de 6 ans. Notre méthode d'apprentissage par l'expérimentation leur permet de développer leurs réflexes et leur compréhension du jiu-jitsu plus rapidement qu'avec la méthode traditionnelle.</p><p>On est convaincus que développer leur instinct leur sera plus profitable que d'apprendre 200 techniques par cœur.</p><p>On est aussi conscients que c'est parfois un stress (ou un petit break :P) de laisser ton enfant avec des inconnus — c'est pourquoi on t'invite à venir nous rencontrer. Appelle-nous pour prendre rendez-vous, venir prendre un café et jaser : on saura répondre à tes questions et te rassurer. <a href="tel:4388699187" data-field-href="telephone" data-field-href-type="tel" data-field="telephone">438-869-9187</a></p><p class="postit-note">Note importante : tous les enfants doivent faire un cours d'essai avant de pouvoir intégrer nos classes régulières. Prochain cours d'essai : <span data-field="date_essai_enfants">2 décembre 2026</span>, <span data-field="heure_essai_enfants">17h</span>. <a href="https://www.mindbodyonline.com/explore/locations/jiu-jitsu-k-oss-inc" data-field-href="lien_mindbody_general" target="_blank" rel="noopener">Inscriptions ici</a>.</p></span></span></div><div class="when mono">lun / mer 17h · sam 10h</div></div>
-      <div class="ticket"><div class="name has-info"><span class="postit-wrap postit-down class-postit"><input type="checkbox" id="postit-i-3" class="postit-check"><label for="postit-i-3" class="postit-name-btn">Muay Thaï</label><span class="postit" data-nosnippet><label for="postit-i-3" class="postit-close" aria-label="Fermer">✕</label><strong class="postit-tagline">Puissance, technique, vitesse</strong><p>Le Muay Thaï, c'est un sport de combat complet basé sur les poings, les jambes, les genoux et les coudes.</p><p>Originaire de Thaïlande, il se distingue par son approche directe, son travail de distance et son combat rapproché. Tu y développes ta technique, ton cardio, tes réflexes et ta capacité à rester efficace sous pression.</p><p class="postit-note"><a href="/muaythai/">Voir la page Muay Thaï →</a></p></span></span><a class="name-info" href="/muaythai/" aria-label="Voir la page Muay Thaï" title="Voir la page Muay Thaï"><svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg></a></div><div class="when mono">mar / jeu 17h · ven 9h</div></div>
-      <div class="ticket"><div class="name has-info"><span class="postit-wrap postit-down class-postit"><input type="checkbox" id="postit-i-4" class="postit-check"><label for="postit-i-4" class="postit-name-btn">Yoga</label><span class="postit" data-nosnippet><label for="postit-i-4" class="postit-close" aria-label="Fermer">✕</label><strong class="postit-tagline">Respiration, mobilité, conscience</strong><p>Le Yoga d'alignement met l'accent sur la précision des postures, la mobilité et la conscience du corps.</p><p>Chaque mouvement est travaillé avec attention afin de développer force, souplesse, équilibre et contrôle. Une pratique accessible, mais exigeante, qui permet de mieux comprendre son corps et de bouger plus efficacement.</p><p class="postit-note"><a href="/yoga/">Voir la page Yoga →</a></p></span></span><a class="name-info" style="margin-left:0;" href="/yoga/" aria-label="Voir la page Yoga" title="Voir la page Yoga"><svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg></a></div><div class="when mono">mar / jeu 19h30 · ven 12h</div></div>
+      <div class="ticket"><div class="name"><span class="postit-wrap postit-down class-postit"><input type="checkbox" id="postit-i-0" class="postit-check"><label for="postit-i-0" class="postit-name-btn">NOGI adulte</label><span class="postit" data-nosnippet><label for="postit-i-0" class="postit-close" aria-label="Fermer">✕</label><strong class="postit-tagline">Mouvement, intuition, résilience</strong><p>Le NOGI, c'est la version un peu plus moderne du BJJ. Le rythme, les contrôles, les déplacements, les transitions et les stratégies changent. Le mouvement prend une place centrale et les attaques de jambes deviennent beaucoup plus présentes.</p><p>Plus rapide, plus dynamique et sans les prises de tissu du GI, le NOGI impose une autre façon de combattre. C'est le même sport, mais dans une dimension complètement différente. Si on t'a déjà dit que c'est « comme le GI, mais sans le GI », on t'a menti — et sache que chez nous, on sait bien faire la différence.</p></span></span></div><div class="when mono">lun 19h, 20h · mer 9h, 20h · sam&nbsp;10h</div></div>
+      <div class="ticket"><div class="name"><span class="postit-wrap postit-down class-postit"><input type="checkbox" id="postit-i-1" class="postit-check"><label for="postit-i-1" class="postit-name-btn">GI adulte</label><span class="postit" data-nosnippet><label for="postit-i-1" class="postit-close" aria-label="Fermer">✕</label><strong class="postit-tagline">Précision, patience, contrôle</strong><p>Le GI, c'est le Jiu-Jitsu Brésilien dans sa forme la plus traditionnelle. Le kimono fait partie intégrante du combat et permet d'utiliser les prises (les grips) sur le tissu pour contrôler, immobiliser, déséquilibrer et attaquer son adversaire.</p><p>Le rythme est souvent différent du NOGI : le GI permet de créer davantage de contrôle et de construire son jeu autour de la pression statique et de la précision.</p><p>C'est un jeu où chaque prise peut devenir une arme, et dans lequel l'habillement devient un outil puissant pour prendre l'avantage sur son partenaire. Le GI, ce n'est pas seulement porter un kimono — c'est apprendre à l'utiliser.</p></span></span></div><div class="when mono">mer 19h · ven 9h · sam 10h</div><div class="free-pill">Mercredi 19 h · gratuit</div></div>
+      <div class="ticket"><div class="name"><span class="postit-wrap postit-down class-postit"><input type="checkbox" id="postit-i-2" class="postit-check"><label for="postit-i-2" class="postit-name-btn">Enfants</label><span class="postit" data-nosnippet><label for="postit-i-2" class="postit-close" aria-label="Fermer">✕</label><strong class="postit-tagline">Instinct, réflexes, autonomie</strong><p>On enseigne aux enfants dès l'âge de 6 ans. Notre méthode d'apprentissage par l'expérimentation leur permet de développer leurs réflexes et leur compréhension du jiu-jitsu plus rapidement qu'avec la méthode traditionnelle.</p><p>On est convaincus que développer leur instinct leur sera plus profitable que d'apprendre 200 techniques par cœur.</p><p>On est aussi conscients que c'est parfois un stress (ou un petit break :P) de laisser ton enfant avec des inconnus — c'est pourquoi on t'invite à venir nous rencontrer. Appelle-nous pour prendre rendez-vous, venir prendre un café et jaser : on saura répondre à tes questions et te rassurer. <a href="tel:4388699187" data-field-href="telephone" data-field-href-type="tel" data-field="telephone">438-869-9187</a></p><p class="postit-note">Note importante : tous les enfants doivent faire un cours d'essai avant de pouvoir intégrer nos classes régulières. Prochain cours d'essai : <span data-field="date_essai_enfants">2 décembre 2026</span>, <span data-field="heure_essai_enfants">17h</span>. <a href="https://www.mindbodyonline.com/explore/locations/jiu-jitsu-k-oss-inc" data-field-href="lien_mindbody_general" target="_blank" rel="noopener">Inscriptions ici</a>.</p></span></span></div><div class="when mono">lun / mer 17h · sam 9h</div></div>
+      <div class="ticket"><div class="name has-info"><span class="postit-wrap postit-down class-postit"><input type="checkbox" id="postit-i-3" class="postit-check"><label for="postit-i-3" class="postit-name-btn">Muay Thaï</label><span class="postit" data-nosnippet><label for="postit-i-3" class="postit-close" aria-label="Fermer">✕</label><strong class="postit-tagline">Puissance, technique, vitesse</strong><p>Le Muay Thaï, c'est un sport de combat complet basé sur les poings, les jambes, les genoux et les coudes.</p><p>Originaire de Thaïlande, il se distingue par son approche directe, son travail de distance et son combat rapproché. Tu y développes ta technique, ton cardio, tes réflexes et ta capacité à rester efficace sous pression.</p><p class="postit-note"><a href="/muaythai/">Voir la page Muay Thaï →</a></p></span></span><a class="name-info" href="/muaythai/" aria-label="Voir la page Muay Thaï" title="Voir la page Muay Thaï"><svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg></a></div><div class="when mono">mar / jeu 17h30 · ven 10h</div></div>
+      <div class="ticket"><div class="name has-info"><span class="postit-wrap postit-down class-postit"><input type="checkbox" id="postit-i-4" class="postit-check"><label for="postit-i-4" class="postit-name-btn">Yoga</label><span class="postit" data-nosnippet><label for="postit-i-4" class="postit-close" aria-label="Fermer">✕</label><strong class="postit-tagline">Respiration, mobilité, conscience</strong><p>Le Yoga d'alignement met l'accent sur la précision des postures, la mobilité et la conscience du corps.</p><p>Chaque mouvement est travaillé avec attention afin de développer force, souplesse, équilibre et contrôle. Une pratique accessible, mais exigeante, qui permet de mieux comprendre son corps et de bouger plus efficacement.</p><p class="postit-note"><a href="/yoga/">Voir la page Yoga →</a></p></span></span><a class="name-info" style="margin-left:0;" href="/yoga/" aria-label="Voir la page Yoga" title="Voir la page Yoga"><svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg></a></div><div class="when mono">mar / jeu 19h · ven 11h30</div></div>
       <div class="ticket"><div class="name"><span class="postit-wrap postit-down class-postit"><input type="checkbox" id="postit-i-5" class="postit-check"><label for="postit-i-5" class="postit-name-btn">Open studio</label><span class="postit" data-nosnippet><label for="postit-i-5" class="postit-close" aria-label="Fermer">✕</label><strong class="postit-tagline">Espace, liberté, autonomie</strong><p>L'open studio, c'est la location du tatami en dehors des cours réguliers — pour pratiquer librement, à ton rythme, peu importe la discipline, du moment que c'est pieds nus.</p><p>C'est toujours gratuit pour les membres. Pour les non-membres, c'est 10 $/heure par personne. Réservation obligatoire — appelle-nous pour réserver ton créneau au <a href="tel:4388699187" data-field-href="telephone" data-field-href-type="tel" data-field="telephone">438-869-9187</a>.</p></span></span></div><div class="when mono">sur réservation</div></div>
     </div>
     <a class="horaire-link" href="#horaire-modal">Voir l'horaire complet →</a>
@@ -1054,34 +1091,34 @@
 </tr>
 </thead>
         <tbody>
-          <tr><td class="h-heure" rowspan="2">7:00 · 8:00</td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-block h-os" rowspan="4">OPEN STUDIO*</td><td class="h-blank"></td><td class="h-block h-os" rowspan="18">OPEN STUDIO*</td></tr>
-          <tr><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td></tr>
-          <tr><td class="h-heure" rowspan="2">8:00 · 9:00</td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td></tr>
-          <tr><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td></tr>
-          <tr><td class="h-heure" rowspan="2">9:00 · 10:00</td><td class="h-block h-os" rowspan="14">OPEN STUDIO*</td><td class="h-block h-os" rowspan="14">OPEN STUDIO*</td><td class="h-block h-os" rowspan="14">OPEN STUDIO*</td><td class="h-block h-os" rowspan="6">OPEN STUDIO*</td><td class="h-block h-cyan" rowspan="2">Muay Thaï</td><td class="h-blank"></td></tr>
-          <tr><td class="h-blank"></td></tr>
-          <tr><td class="h-heure" rowspan="2">10:00 · 11:00</td><td class="h-block h-os" rowspan="4">OPEN STUDIO*</td><td class="h-block h-sage" rowspan="2">Kids<br/>Essentials</td></tr>
+          <tr><td class="h-heure" rowspan="2">7:00 · 8:00</td><td class="h-block h-os" rowspan="20">OPEN STUDIO*</td><td class="h-block h-os" rowspan="18">OPEN STUDIO*</td><td class="h-block h-os" rowspan="2">OPEN STUDIO*</td><td class="h-block h-os" rowspan="18">OPEN STUDIO*</td><td class="h-block h-os" rowspan="2">OPEN STUDIO*</td><td class="h-block h-os" rowspan="2">OPEN STUDIO*</td><td class="h-block h-os" rowspan="18">OPEN STUDIO*</td></tr>
           <tr></tr>
-          <tr><td class="h-heure" rowspan="2">11:00 · 12:00</td><td class="h-block h-dark" rowspan="2">GI &amp; NOGI<br/>Performance</td></tr>
+          <tr><td class="h-heure" rowspan="2">8:00 · 9:00</td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td></tr>
+          <tr><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td></tr>
+          <tr><td class="h-heure" rowspan="2">9:00 · 10:00</td><td class="h-block h-dark" rowspan="2">NOGI<br>(Skills/Essentials)</td><td class="h-block h-dark" rowspan="2">GI<br>(Skills/Essentials)</td><td class="h-block h-sage" rowspan="2">Kids<br>(Essentials)</td></tr>
           <tr></tr>
-          <tr><td class="h-heure" rowspan="2">12:00 · 13:00</td><td class="h-block h-dark" rowspan="2">NOGI (Gratuit)<br/>Skills/Essentials</td><td class="h-block h-tan" rowspan="3">Yoga<br/>(12h00-13h30)</td><td class="h-block h-os" rowspan="18">OPEN STUDIO*</td></tr>
+          <tr><td class="h-heure" rowspan="2">10:00 · 11:00</td><td class="h-block h-os" rowspan="14">OPEN STUDIO*</td><td class="h-block h-cyan" rowspan="2">Muay Thaï</td><td class="h-block h-dark" rowspan="2">GI/NOGI<br>(Performance)</td></tr>
           <tr></tr>
-          <tr><td class="h-heure" rowspan="2">13:00 · 14:00</td><td class="h-block h-os" rowspan="6">OPEN STUDIO*</td></tr>
-          <tr><td class="h-block h-os" rowspan="15">OPEN STUDIO*</td></tr>
+          <tr><td class="h-heure" rowspan="2">11:00 · 12:00</td><td class="h-blank"></td><td class="h-block h-os" rowspan="20">OPEN STUDIO*</td></tr>
+          <tr><td class="h-block h-tan" rowspan="3">Yoga</td></tr>
+          <tr><td class="h-heure" rowspan="2">12:00 · 13:00</td></tr>
+          <tr></tr>
+          <tr><td class="h-heure" rowspan="2">13:00 · 14:00</td><td class="h-block h-os" rowspan="16">OPEN STUDIO*</td></tr>
+          <tr></tr>
           <tr><td class="h-heure" rowspan="2">14:00 · 15:00</td></tr>
           <tr></tr>
           <tr><td class="h-heure" rowspan="2">15:00 · 16:00</td></tr>
           <tr></tr>
-          <tr><td class="h-heure" rowspan="2">16:00 · 17:00</td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-block h-pink" rowspan="2">QUEERS &amp; ALLIES**</td></tr>
-          <tr><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td><td class="h-blank"></td></tr>
-          <tr><td class="h-heure" rowspan="2">17:00 · 18:00</td><td class="h-block h-sage" rowspan="2">Kids<br/>Skills</td><td class="h-block h-cyan" rowspan="2">Muay Thaï</td><td class="h-block h-sage" rowspan="2">Kids<br/>Skills/Essentials</td><td class="h-block h-cyan" rowspan="2">Muay Thaï</td><td class="h-block h-os" rowspan="8">OPEN STUDIO*</td></tr>
+          <tr><td class="h-heure" rowspan="2">16:00 · 17:00</td><td class="h-block h-cyan" rowspan="2">Muay Thaï ado<br>dès le 1er fév.</td><td class="h-block h-cyan" rowspan="2">Muay Thaï ado<br>dès le 1er fév.</td><td class="h-block h-pink" rowspan="2">QUEERS &amp; ALLIES**</td></tr>
           <tr></tr>
-          <tr><td class="h-heure" rowspan="2">18:00 · 19:00</td><td class="h-block h-dark" rowspan="2">Intro au BJJ</td><td class="h-block h-dark" rowspan="2">GI<br/>Essentials</td><td class="h-block h-dark" rowspan="2">Intro au BJJ</td><td class="h-block h-dark" rowspan="2">GI<br/>Essentials</td></tr>
+          <tr><td class="h-heure" rowspan="2">17:00 · 18:00</td><td class="h-block h-sage" rowspan="2">Kids<br>(Essentials)</td><td class="h-blank"></td><td class="h-block h-sage" rowspan="2">Kids<br>(Skills)</td><td class="h-blank"></td><td class="h-block h-os" rowspan="8">OPEN STUDIO*</td></tr>
+          <tr><td class="h-block h-cyan" rowspan="2">Muay Thaï</td><td class="h-block h-cyan" rowspan="2">Muay Thaï</td></tr>
+          <tr><td class="h-heure" rowspan="2">18:00 · 19:00</td><td class="h-block h-dark" rowspan="2">Intro au BJJ<br>(Essentials)</td><td class="h-block h-dark" rowspan="2">Intro au BJJ<br>(Essentials)</td></tr>
+          <tr><td class="h-blank"></td><td class="h-blank"></td></tr>
+          <tr><td class="h-heure" rowspan="2">19:00 · 20:00</td><td class="h-block h-dark" rowspan="2">NOGI<br>(Essentials)</td><td class="h-block h-tan" rowspan="3">Yoga</td><td class="h-block h-dark" rowspan="2">GI (Gratuit)<br>(Essentials)</td><td class="h-block h-tan" rowspan="3">Yoga</td></tr>
           <tr></tr>
-          <tr><td class="h-heure" rowspan="2">19:00 · 20:00</td><td class="h-block h-dark" rowspan="2">NOGI<br/>Skills</td><td class="h-blank"></td><td class="h-block h-dark" rowspan="2">NOGI<br/>Skills</td><td class="h-blank"></td></tr>
-          <tr><td class="h-block h-tan" rowspan="3">Yoga<br/>(19h30-21h00)</td><td class="h-block h-tan" rowspan="3">Yoga<br/>(19h30-21h00)</td></tr>
-          <tr><td class="h-heure" rowspan="2">20:00 · 21:00</td><td class="h-block h-os" rowspan="2">OPEN STUDIO*</td><td class="h-block h-os" rowspan="2">OPEN STUDIO*</td></tr>
-          <tr></tr>
+          <tr><td class="h-heure" rowspan="2">20:00 · 21:00</td><td class="h-block h-dark" rowspan="2">NOGI<br>(Skills)</td><td class="h-block h-dark" rowspan="2">NOGI<br>(Skills)</td></tr>
+          <tr><td class="h-blank"></td><td class="h-blank"></td></tr>
         </tbody>
       </table>
     </div>
@@ -1442,7 +1479,7 @@
 <script id="fetes-js">
 (function(){try{
   var t=new Date().toLocaleDateString('en-CA',{timeZone:'America/Toronto'});
-  document.querySelectorAll('[data-until]').forEach(function(el){ if(el.closest('.fetes-banner')||el.classList.contains('fetes')){ if(t>el.getAttribute('data-until')) el.style.display='none'; } });
+  document.querySelectorAll('[data-until]').forEach(function(el){ if(el.closest('.fetes-banner')||el.classList.contains('fetes')||el.classList.contains('nouvel-horaire')){ if(t>el.getAttribute('data-until')) el.style.display='none'; } });
 }catch(e){}})();
 </script>
 </body>
