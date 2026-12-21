@@ -77,6 +77,11 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
   .stat p{ font-size:13px; line-height:1.4; margin:8px 0 6px; }
   .stat small{ font-size:11px; }
 }
+/* Photo de Sophie dans la section « la coach » (à remplacer par une photo de face quand elle sera disponible : changer l'adresse de l'image ci-dessous) */
+.coach-grid{ display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:40px; align-items:center; }
+.coach-photo{ margin:0; aspect-ratio:1/1; border-radius:14px; background:#191919 url('../../photos/yoga-fiche.jpg') 90% 30%/auto 150% no-repeat; }
+@media (max-width:900px){ .coach-grid{ grid-template-columns:minmax(0,1fr) 260px; gap:28px; } }
+@media (max-width:760px){ .coach-grid{ grid-template-columns:1fr; gap:24px; } }
 </style>
 <style id="fetes-css">
 .fetes-banner{position:relative;background:#16171a url('../../photos/noel-bandeau.jpg') center/cover no-repeat;color:#FFFBF8;font-family:'Aestetico',sans-serif;overflow:hidden;}
@@ -113,9 +118,9 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
   <p class="a-num">01 — pourquoi</p>
   <div class="v-parent">
   <h2 class="long">Changer le monde, ça passe par la jeunesse : c’est par là qu’on voulait commencer.</h2>
-  <p>L’adolescence est une période remplie de défis. On veut offrir aux jeunes un endroit où ils se sentent à l’aise d’être eux-mêmes, et où garçons et filles apprennent à cohabiter et à se respecter. Avec la montée du masculinisme et les chiffres troublants sur la violence entre partenaires intimes, ça nous apparaît essentiel.</p>
-  <p>Personne ne devrait être campé dans un rôle imposé par les images qu’on reçoit. Voir une femme dans un rôle de fighter et d’autorité positive, ça fait du bien à tout le monde. Pour les garçons, c’est un autre modèle inspirant. Pour les filles, c’est impératif.</p>
-  <p>Mais un modèle ne suffit pas : pour être soi-même et apprendre à respecter l’autre, il faut d’abord se sentir en sécurité. C’est pourquoi aucun comportement déplacé n’est toléré ici : c’est non négociable. Parents, soyez rassurés et lisez nos politiques de <a href="../../tolerance-zero/">tolérance zéro</a> et <a href="../../politique-inclusion/">d’inclusion</a>.</p>
+  <p>L’adolescence est une période remplie de défis. Avec la montée du masculinisme et les chiffres troublants sur la violence entre partenaires intimes, on trouvait essentiel d’agir. Les sports de combat sont souvent associés à une idée de la force basée sur la domination. Nous, on veut montrer autre chose : une force qui vient avec le contrôle et la maîtrise de soi, la confiance et le respect de son partenaire. Nos cours sont mixtes, et c’est voulu. On veut offrir aux jeunes un endroit où ils se sentent à l’aise d’être eux-mêmes, et où ils apprennent à cohabiter et à se respecter.</p>
+  <p>Sur les réseaux sociaux, les jeunes reçoivent sans arrêt des images de ce qu’ils devraient être. Personne ne devrait être enfermé dans ce rôle-là. Le cours est donné par Sophie, une femme qui se bat et qui mène le groupe. Pour plusieurs jeunes, c’est un modèle qu’on voit rarement. Pour d’autres, c’est la preuve qu’il y a de la place pour eux et elles sur le tatami.</p>
+  <p>Mais un modèle ne suffit pas : pour être soi-même et apprendre à respecter l’autre, il faut d’abord se sentir en sécurité. C’est pourquoi aucun comportement déplacé n’est toléré ici. C’est non négociable. Parents, soyez rassurés et lisez nos politiques de <a href="../../tolerance-zero/">tolérance zéro</a> et <a href="../../politique-inclusion/">d’inclusion</a>.</p>
   </div>
   <div class="v-ado">
   <h2 class="long">Changer le monde, ça passe par les jeunes et c’est avec toi qu’on voulait commencer.</h2>
@@ -133,7 +138,7 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
     <div class="intro-card">
       <div class="intro-card-label-row"><span class="intro-card-label">Pour qui</span></div>
       <div class="intro-card-date">12 à 17 ans</div>
-      <p class="intro-card-text v-parent">Que votre jeune n’en ait jamais fait ou soit déjà avancé, il a sa place ici. Gars et filles ensemble.</p>
+      <p class="intro-card-text v-parent">Que votre jeune n’en ait jamais fait ou soit déjà avancé, il a sa place ici. Les cours sont mixtes.</p>
       <p class="intro-card-text v-ado">Tu commences ou tu as déjà de l’expérience ? Tu as ta place ici. Cours mixtes. Pour les gens de tous les horizons.</p>
     </div>
     <div class="intro-card">
@@ -159,6 +164,7 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
 <section class="a-sec a-light" id="coach"><div class="in">
   <p class="a-num">03 — <span class="v-parent">la coach</span><span class="v-ado">ta coach</span></p>
   <h2>Sophie.</h2>
+  <div class="coach-grid"><div class="coach-text">
   <div class="v-parent">
   <p>Sophie enseigne le Muay Thaï depuis longtemps. Orthopédagogue, elle accompagne aussi les ados depuis des années et les connaît bien.</p>
   <p>Avec elle, les jeunes apprennent bien plus qu’à se battre. Elle les encadre, les amène à s’ouvrir, lance la discussion et veille à ce que le respect soit toujours au rendez-vous.</p>
@@ -167,6 +173,8 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
   <p>Sophie enseigne le Muay Thaï depuis longtemps. Elle est aussi orthopédagogue. Ça fait des années qu’elle travaille avec les ados, et elle les connaît bien.</p>
   <p>Avec elle, tu apprends bien plus qu’à te battre. Elle t’encadre, t’aide à t’ouvrir et lance des discussions. Et elle s’assure que le respect est toujours là.</p>
   </div>
+</div>
+  <figure class="coach-photo" role="img" aria-label="Sophie, coach de Muay Thaï chez K-OSS"></figure></div>
 </div></section>
 
 <section class="a-sec a-dark" id="tarifs"><div class="in">
@@ -199,9 +207,9 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
   </div>
   <div class="acces v-parent" id="acces-parent">
     <h3>Programme d’accessibilité au sport</h3>
-    <p>On veut que tout le monde puisse s’entraîner, peu importe ses revenus. Le prix est un obstacle ? Écrivez-nous, on va s’arranger. Ce n’est pas automatique, mais on a des abonnements à prix modique, souvent sur référence d’un organisme communautaire ou après discussion avec les participants.</p>
-    <p>L’objectif : quand les parents qui le peuvent paient le plein prix, ça nous permet d’offrir le même accès au sport, à prix réduit, à des jeunes qui ne pourraient pas en faire autrement.</p>
-    <p>Et on fait notre part : chez nous, la communauté se serre les coudes. Grâce à la générosité de certains instructeurs et participants, qui assument eux-mêmes les frais d’inscription, des gens qui n’en ont pas les moyens peuvent s’entraîner. D’ailleurs, la plupart de nos entraîneurs sont bénévoles.</p>
+    <p>On veut que tout le monde puisse s’entraîner, peu importe ses revenus. Le prix est un obstacle ? Écrivez-nous, on va trouver une solution ensemble. On a des abonnements à prix réduit, et on regarde chaque situation au cas par cas. Si votre jeune est suivi par un organisme ou un intervenant, celui-ci peut aussi nous contacter directement.</p>
+    <p><strong>Comment ça marche ?</strong> Quand les familles qui en ont les moyens paient le plein prix, ça nous permet d’offrir le même accès au sport, à prix réduit, aux jeunes qui ne pourraient pas en faire autrement.</p>
+    <p>Mais ça ne repose pas juste sur les familles. Chez nous, la communauté se serre les coudes. Certains instructeurs et membres paient eux-mêmes l’inscription de quelqu’un qui n’en a pas les moyens. Et la plupart de nos entraîneurs sont bénévoles.</p>
   </div>
   <div class="acces v-ado" id="acces-ado">
     <h3>Programme d’accessibilité au sport</h3>
