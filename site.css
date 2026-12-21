@@ -182,6 +182,9 @@
   .free-thu-sub{ margin:0; font-size:15px; max-width:48ch; }
   .free-thu-btn{ background:var(--ink); color:var(--paper); padding:15px 26px; font-family:'Aestetico', sans-serif; font-weight:600; font-size:14px; text-decoration:none; white-space:nowrap; }
   .free-thu-btn:hover{ background:var(--deep); }
+  /* Le petit repère invisible #jeudi-gratuit (ancre de lien) ne doit pas compter comme 3e élément de la carte : sinon le texte se retrouve au centre au lieu d'être à gauche */
+  .free-thu-card{ position:relative; }
+  .free-thu-card > #jeudi-gratuit{ position:absolute; top:0; left:0; width:0; height:0; }
   .free-pill{ display:inline-block; margin-top:10px; background:var(--sage); color:var(--ink); font-family:'Aestetico', sans-serif; font-weight:800; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; padding:4px 9px; }
   @media (max-width:700px){
     .intro-banner-grid{ grid-template-columns:1fr; }
