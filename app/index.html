@@ -1683,11 +1683,8 @@
     }
     // 18 nov. 2026 : le cours du jeudi midi (BJJ adulte, 12 h) est gratuit POUR TOUJOURS, 0 $, aucune contribution
     // demandée. Rejouée à chaque chargement (idempotente) : survit à un cours recréé ou modifié.
-    state.data.classes.forEach(c=>{
-      if(c.dayOfWeek===3 && c.time==='12:00' && c.category==='bjj_adulte' && !(c.startDate && c.endDate) && !c.freeForLife){
-        c.free = true; c.freeForLife = true; c.price = 'Gratuit pour toujours'; changed = true;
-      }
-    });
+    // 21 déc. 2026 : retiré. Le cours gratuit est maintenant le GI du mercredi 19 h (dès le 4 janv. 2027) ;
+    // un futur cours du jeudi midi ne doit plus devenir gratuit tout seul.
     if(!state.data.migratedFreeClassesV1){
       state.data.classes.forEach(c=>{
         if(c.name && c.name.trim()==='Queers & Allies'){ c.free = true; }
@@ -2085,7 +2082,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-12-21-prix-2027';
+  const APP_BUILD = '2026-12-21-prix-2027-messages';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -3136,6 +3133,194 @@
     return out.sort((x,y)=>y.at-x.at);
   }
   function inboxUnreadCount(){ try{ return inboxItems().filter(i=>i.box==='inbox' && !i.read).length; }catch(e){ return 0; } }
+  // ===== Boîte de messages côté client, même visuel que la boîte des gestionnaires (21 déc. 2026) =====
+  // Réutilise les classes .mc-* du centre de messages des gestionnaires. Dossiers : Reçus, Non lus, Envoyés,
+  // Archivés, Corbeille. Contenu : conversation avec K-OSS (messageThreads), notes reçues des coachs et des
+  // élèves (sharedItems), réponses aux bugs, et notes envoyées. L'état (lu, archivé, corbeille) reste sur le
+  // compte élève (a.inbox), comme avant. Nouveau message : à un coach ou à un·e élève (sharedItems), avec
+  // l'option anonyme et la vérification par une gestionnaire, exactement comme « Message à un coach ».
+  function smcState(){ if(!state.smc) state.smc = {box:'inbox', sel:null, q:'', checked:{}, selecting:false, menu:false, compose:null}; return state.smc; }
+  function smcFmt(at){ if(!at) return ''; const d = new Date(at); return d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'}) + ', ' + d.getHours() + ' h ' + String(d.getMinutes()).padStart(2,'0'); }
+  function smcDay(at){ return at ? new Date(at).toLocaleDateString('fr-CA',{day:'numeric',month:'short'}) : ''; }
+  function smcRecipientLabel(si){
+    if(si.recipientType==='coach'){ const mg = (state.data.managers||[]).find(x=>x.id===si.recipientManagerId); return mg ? mg.name : 'Coach'; }
+    const ok = parseOwnerKey(si.recipientOwnerKey||''); const a = findStudentAccount(ok.email||'');
+    return a ? (getProfileName(a, ok.profileId) || a.name || 'Élève') : 'Élève';
+  }
+  function smcItems(){
+    const a = inboxAcct(); if(!a) return [];
+    const email = a.email.toLowerCase(), now = Date.now();
+    const out = inboxItems().map(it=>Object.assign({}, it, {sent:false}, it.type==='thread' ? {who:'K-OSS', tag:'Conversation'} : {}));
+    (state.data.sharedItems||[]).forEach(si=>{
+      if(!si.senderOwnerKey || si.kind==='sticker' || (si.recipientType!=='coach' && si.recipientType!=='student')) return;
+      const ok = parseOwnerKey(String(si.senderOwnerKey)); if((ok.email||'').toLowerCase()!==email) return;
+      const key = 's:'+si.id, st = inboxSt(key); let box = st.box || 'inbox';
+      if(box==='gone') return;
+      if(box==='trash' && now - (st.at||0) > INBOX_TRASH_MS) return;
+      const pending = si.status==='pending_review', refused = si.status==='rejected' || si.status==='refused';
+      out.push({key, type:'sent', id:si.id, at:si.createdAt||0, who:'À : '+smcRecipientLabel(si),
+        tag: pending ? 'Envoyée · en attente d’approbation' : refused ? 'Envoyée · non livrée' : 'Envoyée',
+        preview: si.text||'(photo)', read:true, box, stAt:st.at||0, si, sent:true});
+    });
+    return out.sort((x,y)=>(y.at||0)-(x.at||0));
+  }
+  function smcInBox(it, box){
+    if(box==='unread') return it.box==='inbox' && !it.sent && !it.read;
+    if(box==='sent'){
+      if(it.box==='trash') return false;
+      if(it.sent) return it.box==='inbox';
+      if(it.type==='thread'){ const t = findMessageThread(inboxAcct().email); const ms = ((t&&t.messages)||[]).slice().sort((p,q)=>(p.at||0)-(q.at||0)); return it.box==='inbox' && ms.length && ms[ms.length-1].from==='student'; }
+      return false;
+    }
+    if(box==='inbox') return it.box==='inbox' && !it.sent;
+    return it.box===box;
+  }
+  function smcVisible(){
+    const S = smcState(), q = normalizeStr(S.q||'');
+    return smcItems().filter(it=>smcInBox(it, S.box) && (!q || normalizeStr(it.who+' '+it.tag+' '+it.preview).includes(q)));
+  }
+  function smcComposeHtml(){
+    const S = smcState(), c = S.compose;
+    const typeBtn = (k,l)=>`<button type="button" class="mc-tab ${c.type===k?'on':''}" data-action="smc-compose-type" data-value="${k}">${l}</button>`;
+    let to;
+    if(c.type==='coach'){
+      to = `<select id="smc-coach">${(state.data.managers||[]).map(mg=>`<option value="${mg.id}" ${c.coachId===mg.id?'selected':''}>${escapeHtml(mg.name)}</option>`).join('')}</select>`;
+    } else if(c.pick){
+      to = `<p style="margin:6px 0;">À : <strong>${escapeHtml(c.pick.label)}</strong> <button type="button" class="small-btn" data-action="smc-compose-clear">Changer</button></p>`;
+    } else {
+      const res = c.q ? searchStudentAccounts(c.q) : [];
+      to = `<div style="display:flex;gap:6px;"><input id="smc-student-q" placeholder="Nom de l’élève…" value="${escapeHtml(c.q||'')}" style="flex:1;"><button type="button" class="small-btn" data-action="smc-compose-search">Chercher</button></div>
+        ${c.q ? (res.length ? `<ul class="link-list" style="margin-top:8px;">${res.slice(0,12).map(r=>{
+          const ok = r.type==='child' ? notebookOwnerKey(r.parentEmail, r.memberId) : notebookOwnerKey(r.email, null);
+          return `<li><span>${escapeHtml(r.name)}${r.type==='child'?` <span style="color:var(--chalk-dim);font-size:11px;">(enfant de ${escapeHtml(r.parentName)})</span>`:''}</span><span><button type="button" class="small-btn" data-action="smc-compose-pick" data-owner="${escapeHtml(ok)}" data-label="${escapeHtml(r.name)}">Choisir</button></span></li>`;
+        }).join('')}</ul>` : '<p class="muted" style="margin-top:8px;">Aucun résultat.</p>') : ''}`;
+    }
+    const acct = inboxAcct();
+    const fam = (acct && acct.familyMembers) || [];
+    return `
+      <div class="mc-vh"><button type="button" class="mc-back" data-action="smc-back" aria-label="Retour">‹</button><div><h3 style="font-size:20px;margin:0;">Nouveau message</h3>
+        <div style="font-size:12px;color:var(--chalk-dim);">À un coach ou à un·e élève</div></div></div>
+      <div class="mc-msgs" style="gap:12px;">
+        <div><label style="margin:0 0 6px;">Destinataire</label><div class="mc-tabrow" style="display:flex;">${typeBtn('coach','Un coach')}${typeBtn('student','Un·e élève')}</div></div>
+        <div>${to}</div>
+        ${fam.length ? `<div><label style="margin:0 0 6px;">Envoyé de la part de</label><select id="smc-from"><option value="">Moi (${escapeHtml(acct.name)})</option>${fam.map(f=>`<option value="${f.id}" ${c.from===f.id?'selected':''}>${escapeHtml(f.name)}</option>`).join('')}</select></div>` : ''}
+        <label style="display:flex;align-items:center;gap:8px;margin:0;"><input type="checkbox" id="smc-anon" style="width:auto;" ${c.anon?'checked':''}><span>Envoyer de façon anonyme</span></label>
+        <p class="muted" style="font-size:11px;margin:0;">Un message anonyme est d’abord vérifié par un·e gestionnaire avant d’être livré (pour éviter les abus). Un message signé est livré tout de suite.</p>
+        <p class="muted" style="color:var(--coral);font-size:11px;margin:0;">⚠️ Ton anonymat est respecté, mais un message inacceptable pourra être retracé : politique de tolérance zéro envers l’intimidation ou les abus.</p>
+      </div>
+      <div class="mc-cmp"><textarea id="smc-text" rows="3" placeholder="Écris ton message...">${escapeHtml(c.text||'')}</textarea>
+        <button class="btn btn-primary" data-action="smc-send-new">Envoyer</button></div>`;
+  }
+  function smcViewHtml(it){
+    const b = it.box;
+    const acts = it.sent ? '' : `<button class="small-btn" data-action="smc-one" data-do="unread">Marquer non lu</button>`;
+    const moves = b==='inbox' ? `<button class="small-btn" data-action="smc-one" data-do="archive">📦 Archiver</button>` : `<button class="small-btn" data-action="smc-one" data-do="restore">↩ Remettre dans la boîte</button>`;
+    const del = b==='trash' ? `<button class="small-btn" style="color:var(--coral);" data-action="smc-one" data-do="purge">Supprimer définitivement</button>` : `<button class="small-btn" style="color:var(--coral);" data-action="smc-one" data-do="trash">🗑 Supprimer</button>`;
+    const status = b==='inbox' ? (it.sent ? '' : 'Dans tes reçus') : b==='archive' ? 'Archivé' : 'Dans la corbeille';
+    const head = `<div class="mc-vh"><button type="button" class="mc-back" data-action="smc-back" aria-label="Retour">‹</button><div><h3 style="font-size:20px;margin:0;">${escapeHtml(it.who)}</h3>
+        <div style="font-size:12px;color:var(--chalk-dim);">${escapeHtml(it.tag)}${status ? ' · '+status : ''}</div></div>
+        <button type="button" class="mc-more" data-action="smc-more" aria-label="Actions">•••</button>
+        <div class="mc-sheet-bg" data-action="smc-more"></div>
+        <div class="mc-acts"><div class="mc-grip"></div>${acts}${moves}${del}</div></div>`;
+    const bubble = (mine, who, at, text, extra)=>`<div class="mc-m ${mine?'me':'st'}"><small>${escapeHtml(who)}${at?' — '+escapeHtml(smcFmt(at)):''}</small>${escapeHtml(text||'')}${extra||''}</div>`;
+    let msgs = '', cmp = '';
+    if(it.type==='thread'){
+      const t = findMessageThread(inboxAcct().email);
+      const ms = ((t&&t.messages)||[]).slice().sort((p,q)=>(p.at||0)-(q.at||0));
+      let lastDay = '';
+      msgs = ms.map(x=>{ const d = smcDay(x.at); const sep = d!==lastDay ? `<div style="align-self:center;font-size:11px;color:var(--chalk-dim);">${escapeHtml(d)}</div>` : ''; lastDay = d;
+        return sep + bubble(x.from==='student', x.from==='admin' ? 'K-OSS' : (x.senderName || 'Toi'), x.at, x.text); }).join('');
+      cmp = `<div class="mc-cmp"><textarea id="msgthread-text" rows="3" placeholder="Écris ta réponse..."></textarea><button class="btn btn-primary" data-action="send-student-message">Envoyer</button></div>`;
+    } else if(it.type==='note'){
+      const si = it.si;
+      msgs = bubble(false, it.who + (it.profileId ? ' · pour '+getProfileName(inboxAcct(), it.profileId) : ''), it.at, si.text, si.photo ? `<img src="${si.photo}" style="max-width:100%;border-radius:8px;margin-top:8px;display:block;">` : '');
+      cmp = si.anonymous
+        ? `<div class="mc-cmp"><p class="muted" style="margin:0;">Cette note est anonyme : on ne peut pas y répondre.</p></div>`
+        : `<div class="mc-cmp"><textarea id="smc-reply" rows="3" placeholder="Répondre à ${escapeHtml(it.who)}..."></textarea><button class="btn btn-primary" data-action="smc-reply-note">Envoyer</button></div>`;
+    } else if(it.type==='bug'){
+      const bug = myVisibleBugReports().find(x=>x.id===it.id);
+      msgs = (bug ? [{from:'student', text:bug.text, at:bug.createdAt}].concat(bugThreadMessages(bug)) : []).map(x=>bubble(x.from!=='admin', x.from==='admin'?'K-OSS':'Toi', x.at, x.text)).join('');
+      cmp = `<div class="mc-cmp"><button class="btn btn-secondary" style="width:100%;" data-action="smc-open-bug">Répondre dans « Bug et suggestions »</button></div>`;
+    } else if(it.type==='sent'){
+      const si = it.si;
+      msgs = bubble(true, 'Toi' + (si.anonymous ? ' (anonyme)' : ''), it.at, si.text, si.photo ? `<img src="${si.photo}" style="max-width:100%;border-radius:8px;margin-top:8px;display:block;">` : '')
+        + (si.status==='pending_review' ? `<p class="muted" style="align-self:flex-end;margin:0;font-size:12px;">En attente d’approbation par un·e gestionnaire.</p>` : '');
+    }
+    return head + `<div class="mc-msgs">${msgs || '<p class="muted">Rien à afficher.</p>'}</div>` + cmp;
+  }
+  function studentMcHtml(){
+    const S = smcState();
+    const all = smcItems();
+    const nUnread = all.filter(i=>smcInBox(i,'unread')).length;
+    const titles = {inbox:'Reçus', unread:'Non lus', sent:'Envoyés', archive:'Archivés', trash:'Corbeille'};
+    const boxes = [['inbox','Reçus',nUnread],['unread','Non lus',nUnread],['sent','Envoyés',0],['archive','Archivés',0],['trash','Corbeille',0]];
+    const list = smcVisible();
+    const sel = S.sel ? all.find(i=>i.key===S.sel) : null;
+    const items = list.length ? list.map(it=>{
+      const unread = !it.sent && !it.read && it.box==='inbox';
+      return `<div class="mc-item ${unread?'unread':''} ${sel&&sel.key===it.key?'sel':''}" data-action="smc-select" data-key="${escapeHtml(it.key)}">
+        <div class="mc-bar" style="background:${unread?'var(--coral)':'transparent'}"></div>
+        <input type="checkbox" data-action="smc-check" data-key="${escapeHtml(it.key)}" ${S.checked[it.key]?'checked':''}>
+        <div style="min-width:0"><div class="mc-nm">${escapeHtml(it.who)}</div>
+          <div class="mc-pv">${escapeHtml(String(it.preview||'').slice(0,140))}</div>
+          <span class="mc-tag">${escapeHtml(it.tag)}</span></div>
+        <div class="mc-tm">${escapeHtml(smcDay(it.at))}</div>
+      </div>`;
+    }).join('') : '<p class="muted" style="padding:30px 14px;text-align:center;">Aucun message ici.</p>';
+    const view = S.compose ? smcComposeHtml() : sel ? smcViewHtml(sel) : '<p class="muted" style="margin:auto;text-align:center;">Choisis un message à gauche.</p>';
+    const hasSel = !!(S.compose || sel);
+    return `
+      <div class="modal mc-modal ${hasSel?'has-sel':''} ${S.selecting?'selecting':''} ${(sel&&S.menu)?'menu-open':''}">
+        <button class="close-x mc-close" data-action="close-modal">✕</button>
+        <div class="mc-tabs">
+          <h3>✉️ Messages</h3>
+          <div class="mc-tabrow">${boxes.map(([k,l,n])=>`<button class="mc-tab ${S.box===k?'on':''}" data-action="smc-nav" data-box="${k}">${l}${n?`<span class="mc-badge">${n}</span>`:''}</button>`).join('')}</div>
+        </div>
+        <div class="mc-side">
+          <h3 style="font-size:18px;padding:0 6px 10px;">✉️ Messages</h3>
+          <button class="btn btn-primary" style="width:100%;margin-bottom:8px;" data-action="smc-new">＋ Nouveau message</button>
+          ${nUnread ? '<button class="small-btn" style="width:100%;margin-bottom:8px;" data-action="smc-mark-all-read">✓ Tout marquer comme lu</button>' : ''}
+          ${boxes.map(([k,l,n])=>`<button class="mc-nav ${S.box===k?'on':''}" data-action="smc-nav" data-box="${k}"><span>${l}</span>${n?`<span class="mc-badge">${n}</span>`:''}</button>`).join('')}
+          <p style="font-size:11px;color:var(--chalk-dim);padding:10px 6px;">La corbeille se vide automatiquement après 30 jours.</p>
+        </div>
+        <div class="mc-list">
+          <div class="mc-lh"><h3 style="font-size:16px;margin:0;">${titles[S.box]}</h3>
+            <div style="display:flex;gap:6px;margin-top:8px;"><input id="smc-search" placeholder="🔍 Nom ou mot…" value="${escapeHtml(S.q||'')}" style="flex:1;"><button class="small-btn" data-action="smc-search">Chercher</button><button class="small-btn mc-sel-btn" data-action="smc-selecting">${S.selecting?'✕ Terminer':'☑ Choisir'}</button><button class="small-btn mc-sel-btn" data-action="smc-new">＋ Écrire</button></div>
+            <div class="mc-bulk"><label><input type="checkbox" data-action="smc-check-all" style="display:inline-block;"> Tout</label>
+              <button class="small-btn" data-action="smc-bulk" data-do="read">Marquer lu</button>
+              <button class="small-btn" data-action="smc-bulk" data-do="archive">📦 Archiver</button>
+              <button class="small-btn" style="color:var(--coral);" data-action="smc-bulk" data-do="trash">🗑 Supprimer</button></div></div>
+          <div class="mc-items">${items}</div>
+        </div>
+        <div class="mc-view">${view}</div>
+      </div>`;
+  }
+  function smcMarkRead(it, read){
+    if(it.type==='thread'){ const t = findMessageThread(inboxAcct().email); if(t) setLocalMsgSeenStudent(t.id, read ? Date.now() : 0); }
+    else if(it.type==='bug'){ setLocalBugSeen(it.id, read ? Date.now() : 0); }
+    else if(it.type==='note'){ inboxSet(it.key, {read:!!read}); }
+  }
+  function smcMove(it, to){
+    if(to==='gone' && it.key.indexOf('n:')===0){ const a = inboxAcct(); state.data.sharedItems = state.data.sharedItems.filter(x=>x.id!==it.id); if(a && a.inbox) delete a.inbox[it.key]; return; }
+    inboxSet(it.key, {box:to, at:Date.now(), read:true});
+  }
+  function smcSendNote(fromProfileId, recipientType, target, text, anonymous){
+    const a = inboxAcct(); if(!a) return null;
+    const item = {id: uid(), kind:'text', category:'', text, fontFamily:null, color:null, hAlign:'left', anonymous:!!anonymous,
+      recipientType, recipientManagerId: recipientType==='coach' ? target : null, recipientOwnerKey: recipientType==='student' ? target : null,
+      senderOwnerKey: notebookOwnerKey(a.email, fromProfileId||null), status: anonymous ? 'pending_review' : 'delivered', createdAt: Date.now(), decidedAt: null};
+    state.data.sharedItems.push(item);
+    return item;
+  }
+  function smcKeepCompose(){
+    const c = smcState().compose; if(!c) return;
+    const g = id=>document.getElementById(id);
+    if(g('smc-coach')) c.coachId = g('smc-coach').value;
+    if(g('smc-anon')) c.anon = g('smc-anon').checked;
+    if(g('smc-text')) c.text = g('smc-text').value;
+    if(g('smc-from')) c.from = g('smc-from').value;
+  }
+
   function inboxModalHtml(m){
     const box = (m.payload && m.payload.box) || 'inbox', selKey = m.payload && m.payload.sel;
     const all = inboxItems(), unread = all.filter(i=>i.box==='inbox' && !i.read).length;
@@ -3312,11 +3497,15 @@
       ${past ? '' : '<div style="margin-top:8px;background:#E2725B;color:#141416;border-radius:9px;padding:11px;text-align:center;font-family:var(--font-d);font-weight:700;letter-spacing:.06em;">RÉSERVER</div>'}
     </div>`;
   }
+  // 21 déc. 2026 : jusqu'au 3 janvier, le mercredi 19 h est encore le NOGI (pas gratuit) : bannière et pop-up
+  // du cours gratuit cachés jusqu'au lundi 4 janvier 2027, puis réaffichés tout seuls.
+  const FREE_CLASS_FROM = '2027-01-04';
+  function freeClassPromoActive(){ try{ return todayIso() >= FREE_CLASS_FROM; }catch(e){ return false; } }
   function freeThuBannerHtml(){
-    if(isManagerContext() || !freeThuClass()) return '';
+    if(isManagerContext() || !freeThuClass() || !freeClassPromoActive()) return '';
     return `<div style="max-width:480px;margin:0 auto 14px;background:var(--sage);color:#25262A;border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
       <div><div style="font-family:var(--font-d);font-size:13px;letter-spacing:.08em;font-weight:700;">${escapeHtml(((DAYS[freeThuClass().dayOfWeek]||'')).toUpperCase())} ${escapeHtml(freeClassHourLabel(freeThuClass()))} · GRATUIT POUR TOUJOURS</div>
-      <div style="font-size:12.5px;margin-top:2px;">${escapeHtml(freeThuClass().name||'')} : sans abonnement, sans frais.</div></div>
+      <div style="font-size:12.5px;margin-top:2px;">${escapeHtml(freeThuClass().name||'')} : sans abonnement, sans frais, tant que le cours de GI du mercredi 19 h existe.</div></div>
       <button type="button" data-action="free-thu-go" style="background:#25262A;color:var(--chalk);border:0;border-radius:8px;padding:9px 14px;font-family:var(--font-d);font-size:13px;letter-spacing:.05em;cursor:pointer;">Voir le cours</button>
     </div>`;
   }
@@ -3332,7 +3521,7 @@
     if(document.getElementById('free-thu-popup') || document.getElementById('ag-popup') || agPopupShown) return;
     if(!state.data || !state.studentSession || ADMIN_URL_FLAG || state.adminUnlocked || isManagerContext()) return;
     if(document.getElementById('health-gate') || !healthNoticeAccepted()) return;
-    if(!freeThuClass()) return;
+    if(!freeThuClass() || !freeClassPromoActive()) return;
     const wk = freeThuWeekKey();
     try{ if(localStorage.getItem(FREE_THU_LS_KEY) === wk) return; }catch(e){}
     try{ localStorage.setItem(FREE_THU_LS_KEY, wk); }catch(e){}
@@ -3343,7 +3532,7 @@
     g.innerHTML = `<div style="background:var(--sage);color:#25262A;border-radius:14px;max-width:380px;width:100%;padding:26px 22px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5);">
       <div style="font-family:var(--font-d);font-size:12px;letter-spacing:.14em;font-weight:700;">${escapeHtml(((DAYS[freeThuClass().dayOfWeek]||'')).toUpperCase())} ${escapeHtml(freeClassHourLabel(freeThuClass()))}</div>
       <div style="font-family:var(--font-d);font-size:34px;line-height:1.05;font-weight:700;text-transform:uppercase;margin:8px 0 10px;">Gratuit.<br>Pour toujours.</div>
-      <div style="font-size:14px;line-height:1.4;margin-bottom:18px;">Le cours ${escapeHtml(freeThuClass().name||'')} du ${escapeHtml(freeClassWhen(freeThuClass()))} est offert gratuitement, sans abonnement. Viens t'entraîner !</div>
+      <div style="font-size:14px;line-height:1.4;margin-bottom:18px;">Le cours ${escapeHtml(freeThuClass().name||'')} du ${escapeHtml(freeClassWhen(freeThuClass()))} est offert gratuitement, sans abonnement, tant que le cours de GI du mercredi 19 h existe. Viens t'entraîner !</div>
       <button type="button" id="ftp-go" style="display:block;width:100%;background:#25262A;color:var(--chalk);border:0;border-radius:10px;padding:13px;font-family:var(--font-d);font-size:15px;letter-spacing:.05em;cursor:pointer;">Voir le cours</button>
       <button type="button" id="ftp-close" style="display:block;width:100%;background:transparent;color:#25262A;border:0;padding:12px;font-size:13px;text-decoration:underline;cursor:pointer;">Plus tard</button>
     </div>`;
@@ -7626,7 +7815,7 @@ function tkDrawStar(cv, ang, label){
     const ffl = isFreeForLifeClass(c);
     const flStyle = ffl ? 'position:relative;border:1px solid var(--sage);border-left:5px solid var(--sage);box-shadow:0 0 0 2px rgba(147,180,143,0.25);background:#2A342C;' : '';
     const flBadge = ffl ? '<div style="position:absolute;top:-1px;right:-1px;background:var(--sage);color:#25262A;font-family:var(--font-d);font-size:11px;letter-spacing:.08em;padding:4px 9px;border-radius:0 6px 0 8px;font-weight:700;">GRATUIT À VIE</div>' : '';
-    const flNote = ffl ? '<div style="color:var(--sage);font-size:11.5px;margin-top:3px;">♥ Gratuit pour toujours, sans abonnement</div>' : '';
+    const flNote = ffl ? '<div style="color:var(--sage);font-size:11.5px;margin-top:3px;">♥ Gratuit pour toujours, sans abonnement, tant que le cours de GI du mercredi 19 h existe</div>' : '';
     const tileStyle = isRainbow ? '' : ` style="border-left-color:${accent};${tint ? `background:${tint};` : ''}${flStyle}"`;
     const _past = !isManagerContext() && !isProgram && isClassPast(c, dateIso);
     if(_past){
@@ -9772,7 +9961,7 @@ function tkDrawStar(cv, ang, label){
         </div>
       `;
     } else if(m.type === 'student-inbox'){
-      html = inboxModalHtml(m);
+      html = studentMcHtml();
     } else if(m.type === 'message-thread'){
       // S48 (25 sept, pt. 24) : fenêtre de type "chat" — utilisée à la fois côté gestionnaire
       // (envoyer/répondre à un·e élève, depuis la modale ci-dessus) et côté élève (bouton
@@ -10274,7 +10463,7 @@ function tkDrawStar(cv, ang, label){
       const occ = isProgram ? getProgramOccurrences(c) : [];
       const isFirstOcc = isProgram && isFirstProgramOccurrence(c, dateIso);
       const confirmedList = state.data.bookings.filter(b=>b.classId===classId && b.dateIso===dateIso && b.status==='confirmee');
-      const payLabel = c.isAg ? 'Événement gratuit' : c.isParty ? 'Contribution obligatoire, montant volontaire' : isFreeForLifeClass(c) ? 'Cours gratuit, pour toujours' : (c.free ? 'Cours à contribution volontaire' : 'Cours payant');
+      const payLabel = c.isAg ? 'Événement gratuit' : c.isParty ? 'Contribution obligatoire, montant volontaire' : isFreeForLifeClass(c) ? 'Cours gratuit, pour toujours, tant que le cours de GI du mercredi 19 h existe' : (c.free ? 'Cours à contribution volontaire' : 'Cours payant');
       // Demandé par Amélie (S41) : pouvoir annuler sa présence directement en cliquant sur
       // le cours (pas seulement via le ✕ dans "Mes réservations cette semaine"). On liste ici
       // TOUTES les réservations actives de ce compte (élève + famille) pour cette occurrence.
@@ -16269,6 +16458,7 @@ function tkDrawStar(cv, ang, label){
     }
     else if(action==='open-inbox'){
       if(!state.studentSession){ showToast('Connecte-toi pour voir tes messages.'); return; }
+      state.smc = null; smcState();
       state.modal = {type:'student-inbox', payload:{box:'inbox', sel:null}};
       // purge : plus de 30 jours dans la corbeille
       const a = inboxAcct(); let purged = false;
@@ -16284,6 +16474,105 @@ function tkDrawStar(cv, ang, label){
         });
       }
       if(purged){ try{ await persist(); }catch(err){ console.error('purge boîte:', err); } }
+      render();
+    }
+    else if(action==='smc-nav'){ const S = smcState(); S.box = e.currentTarget.dataset.box || 'inbox'; S.sel = null; S.compose = null; S.menu = false; S.checked = {}; render(); }
+    else if(action==='smc-select'){
+      if(e.target && e.target.tagName==='INPUT') return;
+      const S = smcState(), key = e.currentTarget.dataset.key;
+      if(S.selecting){ if(S.checked[key]) delete S.checked[key]; else S.checked[key] = true; render(); return; }
+      const it = smcItems().find(i=>i.key===key); if(!it) return;
+      S.sel = key; S.compose = null; S.menu = false;
+      if(!it.read){ smcMarkRead(it, true); if(it.type==='note'){ try{ await persist(); }catch(err){ console.error('lu:', err); } } }
+      render();
+    }
+    else if(action==='smc-check'){ e.stopPropagation(); const S = smcState(), k = e.currentTarget.dataset.key; if(S.checked[k]) delete S.checked[k]; else S.checked[k] = true; }
+    else if(action==='smc-check-all'){ const S = smcState(); S.checked = {}; if(e.currentTarget.checked) smcVisible().forEach(i=>{ S.checked[i.key] = true; }); render(); }
+    else if(action==='smc-bulk'){
+      const S = smcState(), what = e.currentTarget.dataset.do;
+      const its = smcItems().filter(i=>S.checked[i.key]);
+      if(!its.length){ showToast('Coche d’abord des messages.'); return; }
+      its.forEach(it=>{ if(what==='read') smcMarkRead(it, true); else smcMove(it, what); });
+      S.checked = {}; S.sel = null; S.selecting = false;
+      try{ await persist(); }catch(err){ console.error('boîte:', err); showToast('Échec de la sauvegarde.'); return; }
+      render();
+      showToast(what==='read' ? 'Marqué comme lu.' : what==='archive' ? 'Archivé.' : 'Déplacé dans la corbeille (30 jours).');
+    }
+    else if(action==='smc-one'){
+      const S = smcState(), it = smcItems().find(i=>i.key===S.sel); if(!it) return;
+      const what = e.currentTarget.dataset.do;
+      if(what==='unread'){ smcMarkRead(it, false); if(it.type==='note'){ try{ await persist(); }catch(err){} } S.sel = null; S.menu = false; render(); return; }
+      smcMove(it, what==='restore' ? 'inbox' : what==='purge' ? 'gone' : what);
+      S.sel = null; S.menu = false;
+      try{ await persist(); }catch(err){ console.error('boîte:', err); showToast('Échec de la sauvegarde.'); return; }
+      render();
+      showToast(what==='restore' ? 'Remis dans la boîte.' : what==='archive' ? 'Archivé.' : what==='purge' ? 'Supprimé définitivement.' : 'Déplacé dans la corbeille (30 jours).');
+    }
+    else if(action==='smc-back'){ const S = smcState(); S.sel = null; S.compose = null; S.menu = false; render(); }
+    else if(action==='smc-more'){ const S = smcState(); S.menu = !S.menu; render(); }
+    else if(action==='smc-selecting'){ const S = smcState(); S.selecting = !S.selecting; S.checked = {}; render(); }
+    else if(action==='smc-search'){ const el = document.getElementById('smc-search'); smcState().q = el ? el.value.trim() : ''; render(); }
+    else if(action==='smc-mark-all-read'){
+      smcItems().filter(i=>smcInBox(i,'unread')).forEach(i=>smcMarkRead(i, true));
+      try{ await persist(); }catch(err){ console.error('lu:', err); }
+      render();
+    }
+    else if(action==='smc-new'){ const S = smcState(); S.compose = {type:'coach', q:'', pick:null, anon:false, text:'', from:'', coachId:null}; S.sel = null; S.menu = false; render(); }
+    else if(action==='smc-compose-type'){ smcKeepCompose(); const c = smcState().compose; if(c) c.type = e.currentTarget.dataset.value; render(); }
+    else if(action==='smc-compose-search'){ smcKeepCompose(); const c = smcState().compose; const el = document.getElementById('smc-student-q'); if(c) c.q = el ? el.value.trim() : ''; render(); }
+    else if(action==='smc-compose-pick'){ smcKeepCompose(); const c = smcState().compose; if(c) c.pick = {ownerKey:e.currentTarget.dataset.owner, label:e.currentTarget.dataset.label}; render(); }
+    else if(action==='smc-compose-clear'){ smcKeepCompose(); const c = smcState().compose; if(c) c.pick = null; render(); }
+    else if(action==='smc-send-new'){
+      const btn = e.currentTarget; if(btn && btn.disabled) return;
+      smcKeepCompose();
+      const S = smcState(), c = S.compose; if(!c) return;
+      const text = (c.text||'').trim();
+      if(!text){ showToast('Écris un message avant d’envoyer.'); return; }
+      let target = null;
+      if(c.type==='coach'){ target = c.coachId || (((state.data.managers||[])[0])||{}).id; if(!target){ showToast('Choisis un coach.'); return; } }
+      else {
+        if(!c.pick){ showToast('Choisis d’abord un·e élève dans les résultats.'); return; }
+        target = c.pick.ownerKey;
+        const a = inboxAcct();
+        if(a && target===notebookOwnerKey(a.email, c.from||null)){ showToast('Tu ne peux pas t’envoyer un message à toi-même.'); return; }
+      }
+      if(btn) btn.disabled = true;
+      try{
+        const item = smcSendNote(c.from||null, c.type, target, text, c.anon);
+        await persist();
+        const anon = c.anon;
+        S.compose = null; S.box = 'sent'; S.sel = item ? 's:'+item.id : null;
+        render();
+        showToast(anon ? 'Message envoyé — il sera livré dès qu’un·e gestionnaire l’aura approuvé.' : 'Message envoyé !');
+      }catch(err){ if(btn) btn.disabled = false; console.error('envoi:', err); showToast('Échec de l’envoi.'); }
+    }
+    else if(action==='smc-reply-note'){
+      const btn = e.currentTarget; if(btn && btn.disabled) return;
+      const S = smcState(), it = smcItems().find(i=>i.key===S.sel);
+      if(!it || it.type!=='note') return;
+      const el = document.getElementById('smc-reply');
+      const text = (el ? el.value : '').trim();
+      if(!text){ showToast('Écris ta réponse.'); return; }
+      const so = String(it.si.senderOwnerKey||'');
+      let type, target;
+      if(so.indexOf('::')>=0){ type = 'student'; target = so; }
+      else {
+        const mg = (state.data.managers||[]).find(x=>x.id===so || (x.name||'')===so);
+        if(!mg){ showToast('Choisis le coach dans « Nouveau message ».'); return; }
+        type = 'coach'; target = mg.id;
+      }
+      if(btn) btn.disabled = true;
+      try{
+        smcSendNote(it.profileId||null, type, target, text, false);
+        await persist();
+        if(el) el.value = '';
+        render();
+        showToast('Réponse envoyée ! Tu la retrouves dans « Envoyés ».');
+      }catch(err){ if(btn) btn.disabled = false; console.error('envoi:', err); showToast('Échec de l’envoi.'); }
+    }
+    else if(action==='smc-open-bug'){
+      pendingBugScreenshot = null; showHiddenBugReports = false;
+      state.modal = {type:'report-bug'};
       render();
     }
     else if(action==='inbox-nav'){

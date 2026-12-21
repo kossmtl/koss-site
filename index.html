@@ -203,9 +203,9 @@
 .fetes .f-brand{text-align:right;font-weight:800;font-size:20px;letter-spacing:.02em;padding:16px 44px 22px;}
 @media(max-width:600px){.fetes .f-photo{padding:28px 22px;min-height:190px;}.fetes h3{font-size:40px;}.fetes ul{padding:8px 22px 0;}.fetes li{flex-direction:column;gap:2px;padding:12px 0;}.fetes li b{font-size:18px;}.fetes li span{text-align:left;font-size:16px;}.fetes .f-note{margin:12px 22px 0;padding:14px 16px;font-size:14.5px;}.fetes .f-brand{padding:12px 22px 18px;}}
 </style>
-<script>(function(){try{var d=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto"}).format(new Date());if(d>="2027-01-01")document.documentElement.classList.add("p27");}catch(e){}})();</script>
+<script>(function(){try{var d=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto"}).format(new Date());if(d>="2027-01-01")document.documentElement.classList.add("p27");if(d>="2027-01-04")document.documentElement.classList.add("ng27");}catch(e){}})();</script>
 <style>/* Nouveaux prix du 1er janvier 2027 : data-prix="avant" visible jusqu'au 31 déc., data-prix="apres" dès le 1er janv. (heure de Montréal) */
-html:not(.p27) [data-prix="apres"]{display:none!important}html.p27 [data-prix="avant"]{display:none!important}</style>
+html:not(.p27) [data-prix="apres"]{display:none!important}html.p27 [data-prix="avant"]{display:none!important}html:not(.ng27) [data-des="2027-01-04"]{display:none!important}</style>
 </head>
 <body>
 <div class="fab-scroll-track">
@@ -232,8 +232,6 @@ html:not(.p27) [data-prix="apres"]{display:none!important}html.p27 [data-prix="a
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"></circle></svg>
 </a>
 </div>
-<style>.prix-banner{background:#16171a;border-top:2px solid #DBC3A7;color:#FFFBF8;font-family:'Aestetico',sans-serif;}.prix-banner a{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:center;padding:18px 20px;color:inherit;text-decoration:none;text-align:center;}.prix-banner b{font-weight:800;text-transform:uppercase;letter-spacing:.03em;font-size:19px;}.prix-banner b sup{text-transform:none;font-size:.6em;}.prix-banner span{font-weight:500;font-size:15px;color:#DBC3A7;}.prix-banner u{font-weight:700;font-size:15px;text-underline-offset:3px;}@media(max-width:600px){.prix-banner a{padding:14px 16px;}.prix-banner b{font-size:16px;}.prix-banner span,.prix-banner u{font-size:14px;}}</style>
-<div class="prix-banner" data-prix="avant"><a href="https://kossmtl.ca/app/" target="_blank" rel="noopener"><b>Nos prix changent le 1<sup>er</sup> janvier</b><span>Abonnements et cartes de cours au prix actuel jusqu'au 31 décembre.</span><u>Acheter maintenant →</u></a></div>
 <div class="fetes-banner" data-until="2027-01-04"><a href="#fetes"><b>Horaire des fêtes</b><span>Cours réguliers en pause du 19 décembre au 3 janvier. Quelques cours spéciaux.</span><u>Voir les détails →</u></a></div>
 <nav class="nav">
   <div class="brand">K-OSS</div>
@@ -339,11 +337,11 @@ html:not(.p27) [data-prix="apres"]{display:none!important}html.p27 [data-prix="a
         <p class="intro-card-text">Une classe à vivre ensemble, pour découvrir le tatami en famille.</p>
         <a class="intro-card-link" href="https://clients.mindbodyonline.com/classic/ws?studioid=5736529&stype=-7&sVT=8&sView=day&sLoc=0" data-field-href="lien_parents_enfants" target="_blank" rel="noopener">Réserver ma place →</a>
       </div>
-      <div class="free-thu-card" id="cours-gratuit"><span id="jeudi-gratuit"></span>
+      <div class="free-thu-card" id="cours-gratuit" data-des="2027-01-04"><span id="jeudi-gratuit"></span>
         <div class="free-thu-text">
           <div class="free-thu-label">Mercredi 19 h · GI Essentials</div>
           <h3 class="free-thu-title">Gratuit. Pour toujours.</h3>
-          <p class="free-thu-sub">Le cours du mercredi soir est offert gratuitement, sans abonnement. Viens t'entraîner avec nous.</p>
+          <p class="free-thu-sub">Le cours du mercredi soir est offert gratuitement, sans abonnement, tant que le cours de GI du mercredi 19 h existe. Viens t'entraîner avec nous.</p>
         </div>
         <a class="free-thu-btn" href="https://kossmtl.ca/app/" target="_blank" rel="noopener">Réserver ma place →</a>
       </div>
@@ -912,65 +910,18 @@ html:not(.p27) [data-prix="apres"]{display:none!important}html.p27 [data-prix="a
         <a class="pill-back" href="#ib-album-modal">← reprendre une pilule</a>
       </div>
     </div>
-    <div class="album" id="ib-album">
-      <div class="album-row">
-        <div class="album-arrows-left">
-          <a href="#ib-t1" class="album-arrow ib-arrow-l-2" aria-label="Photo précédente">‹</a>
-          <a href="#ib-t2" class="album-arrow ib-arrow-l-3" aria-label="Photo précédente">‹</a>
-          <a href="#ib-t3" class="album-arrow ib-arrow-l-4" aria-label="Photo précédente">‹</a>
-          <a href="#ib-t4" class="album-arrow ib-arrow-l-5" aria-label="Photo précédente">‹</a>
-        </div>
-        <div class="album-track">
-          <a href="#ib-p1" id="ib-t1" class="album-thumb" aria-label="Agrandir la photo 1"><img src="photos/ib-photo-1.jpg" alt="Un instructeur discute avec une élève qui tient son bébé, entourée de plantes, avant un cours d'introduction au BJJ" loading="lazy"></a>
-          <a href="#ib-p2" id="ib-t2" class="album-thumb" aria-label="Agrandir la photo 2"><img src="photos/ib-photo-2.jpg" alt="Élèves assis en cercle sur le tatami pendant l'échauffement d'un cours d'introduction au BJJ" loading="lazy"></a>
-          <a href="#ib-p3" id="ib-t3" class="album-thumb" aria-label="Agrandir la photo 3"><img src="photos/ib-photo-3.jpg" alt="Groupe d'élèves du cours d'introduction au BJJ, bras levés et souriants, après leur dernier cours" loading="lazy"></a>
-          <a href="#ib-p4" id="ib-t4" class="album-thumb" aria-label="Agrandir la photo 4"><img src="photos/ib-photo-4.jpg" alt="Élèves du cours d'introduction lançant leur ceinture blanche dans les airs pour célébrer la fin du programme" loading="lazy"></a>
-          <a href="#ib-p5" id="ib-t5" class="album-thumb" aria-label="Agrandir la photo 5"><img src="photos/ib-photo-5.jpg" alt="Une élève soulève son bébé au-dessus du tatami pendant un cours d'introduction, sous les rires du groupe" loading="lazy"></a>
-        </div>
-        <div class="album-arrows-right">
-          <a href="#ib-t2" class="album-arrow ib-arrow-r-1" aria-label="Photo suivante">›</a>
-          <a href="#ib-t3" class="album-arrow ib-arrow-r-2" aria-label="Photo suivante">›</a>
-          <a href="#ib-t4" class="album-arrow ib-arrow-r-3" aria-label="Photo suivante">›</a>
-          <a href="#ib-t5" class="album-arrow ib-arrow-r-4" aria-label="Photo suivante">›</a>
-        </div>
+    <div class="kalb" id="ib-album" data-title="">
+      <div class="kalb-track">
+          <button type="button" class="kalb-slide" data-i="0" aria-label="Agrandir la photo 1 sur 5"><img src="photos/ib-photo-1.jpg" alt="Un instructeur discute avec une élève qui tient son bébé, entourée de plantes, avant un cours d'introduction au BJJ" loading="lazy"></button>
+          <button type="button" class="kalb-slide" data-i="1" aria-label="Agrandir la photo 2 sur 5"><img src="photos/ib-photo-2.jpg" alt="Élèves assis en cercle sur le tatami pendant l'échauffement d'un cours d'introduction au BJJ" loading="lazy"></button>
+          <button type="button" class="kalb-slide" data-i="2" aria-label="Agrandir la photo 3 sur 5"><img src="photos/ib-photo-3.jpg" alt="Groupe d'élèves du cours d'introduction au BJJ, bras levés et souriants, après leur dernier cours" loading="lazy"></button>
+          <button type="button" class="kalb-slide" data-i="3" aria-label="Agrandir la photo 4 sur 5"><img src="photos/ib-photo-4.jpg" alt="Élèves du cours d'introduction lançant leur ceinture blanche dans les airs pour célébrer la fin du programme" loading="lazy"></button>
+          <button type="button" class="kalb-slide" data-i="4" aria-label="Agrandir la photo 5 sur 5"><img src="photos/ib-photo-5.jpg" alt="Une élève soulève son bébé au-dessus du tatami pendant un cours d'introduction, sous les rires du groupe" loading="lazy"></button>
       </div>
+      <div class="kalb-nav"><button type="button" class="kalb-btn kalb-prev" aria-label="Photo précédente">‹</button><span class="kalb-count">1 / 5</span><button type="button" class="kalb-btn kalb-next" aria-label="Photo suivante">›</button></div>
+      <div class="kalb-bar"><i style="width:20%"></i></div>
     </div>
     <a class="album-modal-cta" href="https://kossmtl.ca/app/" target="_blank" rel="noopener">Réserver ma place →</a>
-  </div>
-</div>
-<div id="ib-p1" class="lightbox">
-  <a href="#ib-t1" class="lightbox-backdrop" aria-label="Fermer"></a>
-  <div class="lightbox-box">
-    <a href="#ib-t1" class="modal-close" aria-label="Fermer">✕</a>
-    <div class="lightbox-photo"><img src="photos/ib-photo-1.jpg" alt="Un instructeur discute avec une élève qui tient son bébé, entourée de plantes, avant un cours d'introduction au BJJ"></div>
-  </div>
-</div>
-<div id="ib-p2" class="lightbox">
-  <a href="#ib-t2" class="lightbox-backdrop" aria-label="Fermer"></a>
-  <div class="lightbox-box">
-    <a href="#ib-t2" class="modal-close" aria-label="Fermer">✕</a>
-    <div class="lightbox-photo"><img src="photos/ib-photo-2.jpg" alt="Élèves assis en cercle sur le tatami pendant l'échauffement d'un cours d'introduction au BJJ"></div>
-  </div>
-</div>
-<div id="ib-p3" class="lightbox">
-  <a href="#ib-t3" class="lightbox-backdrop" aria-label="Fermer"></a>
-  <div class="lightbox-box">
-    <a href="#ib-t3" class="modal-close" aria-label="Fermer">✕</a>
-    <div class="lightbox-photo"><img src="photos/ib-photo-3.jpg" alt="Groupe d'élèves du cours d'introduction au BJJ, bras levés et souriants, après leur dernier cours"></div>
-  </div>
-</div>
-<div id="ib-p4" class="lightbox">
-  <a href="#ib-t4" class="lightbox-backdrop" aria-label="Fermer"></a>
-  <div class="lightbox-box">
-    <a href="#ib-t4" class="modal-close" aria-label="Fermer">✕</a>
-    <div class="lightbox-photo"><img src="photos/ib-photo-4.jpg" alt="Élèves du cours d'introduction lançant leur ceinture blanche dans les airs pour célébrer la fin du programme"></div>
-  </div>
-</div>
-<div id="ib-p5" class="lightbox">
-  <a href="#ib-t5" class="lightbox-backdrop" aria-label="Fermer"></a>
-  <div class="lightbox-box">
-    <a href="#ib-t5" class="modal-close" aria-label="Fermer">✕</a>
-    <div class="lightbox-photo"><img src="photos/ib-photo-5.jpg" alt="Une élève soulève son bébé au-dessus du tatami pendant un cours d'introduction, sous les rires du groupe"></div>
   </div>
 </div>
 <div id="pe-album-modal" class="modal">
@@ -989,65 +940,18 @@ html:not(.p27) [data-prix="apres"]{display:none!important}html.p27 [data-prix="a
     </ul>
     <h4>Inscription et contact</h4>
     <p>Pour t'inscrire, c'est <a href="https://clients.mindbodyonline.com/classic/ws?studioid=5736529&amp;stype=-7&amp;sVT=8&amp;sView=day&amp;sLoc=0" data-field-href="lien_parents_enfants" target="_blank" rel="noopener">par ici</a>. Pour obtenir plus d'informations, appelle-nous au <a href="tel:4388699187" data-field-href="telephone" data-field-href-type="tel" data-field="telephone">438-869-9187</a> ou visite notre site web, <a href="https://www.kossmtl.ca">www.kossmtl.ca</a>.</p>
-    <div class="album" id="pe-album">
-      <div class="album-row">
-        <div class="album-arrows-left">
-          <a href="#pe-t1" class="album-arrow pe-arrow-l-2" aria-label="Photo précédente">‹</a>
-          <a href="#pe-t2" class="album-arrow pe-arrow-l-3" aria-label="Photo précédente">‹</a>
-          <a href="#pe-t3" class="album-arrow pe-arrow-l-4" aria-label="Photo précédente">‹</a>
-          <a href="#pe-t4" class="album-arrow pe-arrow-l-5" aria-label="Photo précédente">‹</a>
-        </div>
-        <div class="album-track">
-          <a href="#pe-p1" id="pe-t1" class="album-thumb" aria-label="Agrandir la photo 1"><img src="photos/pe-photo-1.jpg" alt="Parents et enfants alignés sur le tatami pendant un cours Parents-enfants" loading="lazy"></a>
-          <a href="#pe-p2" id="pe-t2" class="album-thumb" aria-label="Agrandir la photo 2"><img src="photos/pe-photo-2.jpg" alt="Parents et enfants qui s'entraînent ensemble au sol pendant un cours Parents-enfants, dans la bonne humeur" loading="lazy"></a>
-          <a href="#pe-p3" id="pe-t3" class="album-thumb" aria-label="Agrandir la photo 3"><img src="photos/pe-photo-3.jpg" alt="Enfants et parents actifs sur le tatami pendant un cours Parents-enfants" loading="lazy"></a>
-          <a href="#pe-p4" id="pe-t4" class="album-thumb" aria-label="Agrandir la photo 4"><img src="photos/pe-photo-4.jpg" alt="Parents et enfants pratiquant des mouvements de jiu-jitsu ensemble pendant un cours Parents-enfants" loading="lazy"></a>
-          <a href="#pe-p5" id="pe-t5" class="album-thumb" aria-label="Agrandir la photo 5"><img src="photos/pe-photo-5.jpg" alt="Une instructrice s'adresse à un groupe de parents et d'enfants assis sur le tatami pendant un cours Parents-enfants" loading="lazy"></a>
-        </div>
-        <div class="album-arrows-right">
-          <a href="#pe-t2" class="album-arrow pe-arrow-r-1" aria-label="Photo suivante">›</a>
-          <a href="#pe-t3" class="album-arrow pe-arrow-r-2" aria-label="Photo suivante">›</a>
-          <a href="#pe-t4" class="album-arrow pe-arrow-r-3" aria-label="Photo suivante">›</a>
-          <a href="#pe-t5" class="album-arrow pe-arrow-r-4" aria-label="Photo suivante">›</a>
-        </div>
+    <div class="kalb" id="pe-album" data-title="">
+      <div class="kalb-track">
+          <button type="button" class="kalb-slide" data-i="0" aria-label="Agrandir la photo 1 sur 5"><img src="photos/pe-photo-1.jpg" alt="Parents et enfants alignés sur le tatami pendant un cours Parents-enfants" loading="lazy"></button>
+          <button type="button" class="kalb-slide" data-i="1" aria-label="Agrandir la photo 2 sur 5"><img src="photos/pe-photo-2.jpg" alt="Parents et enfants qui s'entraînent ensemble au sol pendant un cours Parents-enfants, dans la bonne humeur" loading="lazy"></button>
+          <button type="button" class="kalb-slide" data-i="2" aria-label="Agrandir la photo 3 sur 5"><img src="photos/pe-photo-3.jpg" alt="Enfants et parents actifs sur le tatami pendant un cours Parents-enfants" loading="lazy"></button>
+          <button type="button" class="kalb-slide" data-i="3" aria-label="Agrandir la photo 4 sur 5"><img src="photos/pe-photo-4.jpg" alt="Parents et enfants pratiquant des mouvements de jiu-jitsu ensemble pendant un cours Parents-enfants" loading="lazy"></button>
+          <button type="button" class="kalb-slide" data-i="4" aria-label="Agrandir la photo 5 sur 5"><img src="photos/pe-photo-5.jpg" alt="Une instructrice s'adresse à un groupe de parents et d'enfants assis sur le tatami pendant un cours Parents-enfants" loading="lazy"></button>
       </div>
+      <div class="kalb-nav"><button type="button" class="kalb-btn kalb-prev" aria-label="Photo précédente">‹</button><span class="kalb-count">1 / 5</span><button type="button" class="kalb-btn kalb-next" aria-label="Photo suivante">›</button></div>
+      <div class="kalb-bar"><i style="width:20%"></i></div>
     </div>
     <a class="album-modal-cta" href="https://clients.mindbodyonline.com/classic/ws?studioid=5736529&stype=-7&sVT=8&sView=day&sLoc=0" data-field-href="lien_parents_enfants" target="_blank" rel="noopener">Réserver ma place →</a>
-  </div>
-</div>
-<div id="pe-p1" class="lightbox">
-  <a href="#pe-t1" class="lightbox-backdrop" aria-label="Fermer"></a>
-  <div class="lightbox-box">
-    <a href="#pe-t1" class="modal-close" aria-label="Fermer">✕</a>
-    <div class="lightbox-photo"><img src="photos/pe-photo-1.jpg" alt="Parents et enfants alignés sur le tatami pendant un cours Parents-enfants"></div>
-  </div>
-</div>
-<div id="pe-p2" class="lightbox">
-  <a href="#pe-t2" class="lightbox-backdrop" aria-label="Fermer"></a>
-  <div class="lightbox-box">
-    <a href="#pe-t2" class="modal-close" aria-label="Fermer">✕</a>
-    <div class="lightbox-photo"><img src="photos/pe-photo-2.jpg" alt="Parents et enfants qui s'entraînent ensemble au sol pendant un cours Parents-enfants, dans la bonne humeur"></div>
-  </div>
-</div>
-<div id="pe-p3" class="lightbox">
-  <a href="#pe-t3" class="lightbox-backdrop" aria-label="Fermer"></a>
-  <div class="lightbox-box">
-    <a href="#pe-t3" class="modal-close" aria-label="Fermer">✕</a>
-    <div class="lightbox-photo"><img src="photos/pe-photo-3.jpg" alt="Enfants et parents actifs sur le tatami pendant un cours Parents-enfants"></div>
-  </div>
-</div>
-<div id="pe-p4" class="lightbox">
-  <a href="#pe-t4" class="lightbox-backdrop" aria-label="Fermer"></a>
-  <div class="lightbox-box">
-    <a href="#pe-t4" class="modal-close" aria-label="Fermer">✕</a>
-    <div class="lightbox-photo"><img src="photos/pe-photo-4.jpg" alt="Parents et enfants pratiquant des mouvements de jiu-jitsu ensemble pendant un cours Parents-enfants"></div>
-  </div>
-</div>
-<div id="pe-p5" class="lightbox">
-  <a href="#pe-t5" class="lightbox-backdrop" aria-label="Fermer"></a>
-  <div class="lightbox-box">
-    <a href="#pe-t5" class="modal-close" aria-label="Fermer">✕</a>
-    <div class="lightbox-photo"><img src="photos/pe-photo-5.jpg" alt="Une instructrice s'adresse à un groupe de parents et d'enfants assis sur le tatami pendant un cours Parents-enfants"></div>
   </div>
 </div>
 <div id="essai-modal" class="modal">
@@ -1486,6 +1390,101 @@ html:not(.p27) [data-prix="apres"]{display:none!important}html.p27 [data-prix="a
   var t=new Date().toLocaleDateString('en-CA',{timeZone:'America/Toronto'});
   document.querySelectorAll('[data-until]').forEach(function(el){ if(el.closest('.fetes-banner')||el.classList.contains('fetes')||el.classList.contains('nouvel-horaire')){ if(t>el.getAttribute('data-until')) el.style.display='none'; } });
 }catch(e){}})();
+</script>
+<!-- Albums photo (21 déc. 2026, option A) : une grande photo qui défile dans la fenêtre, et un clic ouvre une
+     visionneuse plein écran (flèches, glisser au doigt, flèches du clavier, Échap). Ne touche pas à l'historique. -->
+<style>
+.kalb{margin-top:26px}
+.kalb-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border:2px solid var(--ink);background:var(--ink)}
+.kalb-track::-webkit-scrollbar{display:none}
+.kalb-slide{flex:0 0 100%;scroll-snap-align:start;border:0;padding:0;margin:0;background:none;aspect-ratio:4/3;cursor:zoom-in}
+.kalb-slide img{width:100%;height:100%;object-fit:cover;display:block}
+.kalb-nav{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.kalb-count{font-family:'Aestetico',sans-serif;font-weight:800;font-size:14px;color:var(--ink)}
+.kalb-btn{width:44px;height:44px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.kalb-btn:hover{background:var(--ink);color:var(--paper-2)}
+.kalb-bar{height:3px;background:rgba(40,41,46,.2);margin-top:10px}.kalb-bar i{display:block;height:100%;background:var(--ink);transition:width .25s}
+.kalb-lb{position:fixed;inset:0;z-index:10000;background:#0e0f12;display:none;flex-direction:column;font-family:'Aestetico',sans-serif}
+.kalb-lb.on{display:flex}
+.kalb-lb-top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;color:#FFFBF8}
+.kalb-lb-top b{font-weight:800;text-transform:uppercase;font-size:14px}
+.kalb-lb-top span{font-size:14px;margin-left:12px;color:#bdb9ad}
+.kalb-x,.kalb-a{border:2px solid #FFFBF8;background:rgba(14,15,18,.5);color:#FFFBF8;cursor:pointer;padding:0;line-height:1}
+.kalb-x{width:44px;height:44px;font-size:18px}
+.kalb-mid{flex:1;position:relative;display:flex;min-height:0}
+.kalb-lbtrack{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.kalb-lbtrack::-webkit-scrollbar{display:none}
+.kalb-lbtrack figure{flex:0 0 100%;scroll-snap-align:center;margin:0;display:flex;align-items:center;justify-content:center;padding:0 72px}
+.kalb-lbtrack img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.kalb-a{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;font-size:24px}
+.kalb-a:hover{background:#FFFBF8;color:#28292E}
+.kalb-a.p{left:14px}.kalb-a.n{right:14px}
+.kalb-cap{text-align:center;color:#bdb9ad;font-size:13px;padding:10px 18px 0;margin:0;min-height:28px}
+.kalb-th{display:flex;gap:6px;justify-content:center;padding:12px 18px 18px;overflow-x:auto}
+.kalb-th button{flex:0 0 64px;height:64px;padding:0;border:2px solid transparent;background:none;opacity:.5;cursor:pointer}
+.kalb-th button.cur{border-color:#FFFBF8;opacity:1}
+.kalb-th img{width:100%;height:100%;object-fit:cover;display:block}
+.kalb-btn:focus-visible,.kalb-x:focus-visible,.kalb-a:focus-visible,.kalb-th button:focus-visible,.kalb-slide:focus-visible{outline:2px solid #DBC3A7;outline-offset:2px}
+@media(max-width:600px){.kalb-lbtrack figure{padding:0}.kalb-a{display:none}.kalb-th button{flex-basis:48px;height:48px}}
+@media (prefers-reduced-motion:reduce){.kalb-bar i{transition:none}}
+</style>
+<div class="kalb-lb" id="kalb-lb" role="dialog" aria-modal="true" aria-label="Photos">
+  <div class="kalb-lb-top"><div><b id="kalb-title"></b><span id="kalb-lbcount"></span></div><button type="button" class="kalb-x" id="kalb-close" aria-label="Fermer">✕</button></div>
+  <div class="kalb-mid">
+    <div class="kalb-lbtrack" id="kalb-lbtrack"></div>
+    <button type="button" class="kalb-a p" id="kalb-lbprev" aria-label="Photo précédente">‹</button>
+    <button type="button" class="kalb-a n" id="kalb-lbnext" aria-label="Photo suivante">›</button>
+  </div>
+  <p class="kalb-cap" id="kalb-cap"></p>
+  <div class="kalb-th" id="kalb-th"></div>
+</div>
+<script>
+(function(){
+  var lb=document.getElementById('kalb-lb'), tr=document.getElementById('kalb-lbtrack'), th=document.getElementById('kalb-th');
+  var photos=[], last=null;
+  function smooth(){ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; }catch(e){ return 'auto'; } }
+  function idx(el){ return el.clientWidth ? Math.round(el.scrollLeft/el.clientWidth) : 0; }
+  function go(el,i,n,beh){ i=(i+n)%n; el.scrollTo({left:i*el.clientWidth,behavior:beh||smooth()}); }
+  // Petite fenêtre : grande photo qui défile
+  document.querySelectorAll('.kalb').forEach(function(al){
+    var t=al.querySelector('.kalb-track'), n=al.querySelectorAll('.kalb-slide').length;
+    var cnt=al.querySelector('.kalb-count'), bar=al.querySelector('.kalb-bar i');
+    t.addEventListener('scroll',function(){ var i=idx(t); cnt.textContent=(i+1)+' / '+n; bar.style.width=((i+1)/n*100)+'%'; });
+    al.querySelector('.kalb-prev').addEventListener('click',function(){ go(t,idx(t)-1,n); });
+    al.querySelector('.kalb-next').addEventListener('click',function(){ go(t,idx(t)+1,n); });
+    al.querySelectorAll('.kalb-slide').forEach(function(b){ b.addEventListener('click',function(){
+      var box=al.closest('.modal-box'), h=box && box.querySelector('h3');
+      open(al, +b.getAttribute('data-i'), h ? h.textContent : '');
+    }); });
+  });
+  // Visionneuse plein écran
+  function sync(){ var i=idx(tr), n=photos.length; if(!n) return;
+    document.getElementById('kalb-lbcount').textContent=(i+1)+' / '+n;
+    document.getElementById('kalb-cap').textContent=photos[i].alt||'';
+    Array.prototype.forEach.call(th.children,function(b,k){ b.classList.toggle('cur',k===i); }); }
+  function open(al,i,title){
+    photos=Array.prototype.map.call(al.querySelectorAll('.kalb-slide img'),function(im){ return {src:im.getAttribute('src'),alt:im.getAttribute('alt')}; });
+    tr.innerHTML=''; th.innerHTML='';
+    photos.forEach(function(p,k){
+      var f=document.createElement('figure'), im=document.createElement('img'); im.src=p.src; im.alt=p.alt; f.appendChild(im); tr.appendChild(f);
+      var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Photo '+(k+1)); var ti=document.createElement('img'); ti.src=p.src; ti.alt=''; b.appendChild(ti);
+      b.addEventListener('click',function(){ go(tr,k,photos.length); }); th.appendChild(b);
+    });
+    document.getElementById('kalb-title').textContent=title||'';
+    last=document.activeElement; lb.classList.add('on'); document.documentElement.style.overflow='hidden';
+    requestAnimationFrame(function(){ go(tr,i,photos.length,'auto'); sync(); document.getElementById('kalb-close').focus(); });
+  }
+  function close(){ lb.classList.remove('on'); document.documentElement.style.overflow=''; if(last && last.focus) last.focus(); }
+  tr.addEventListener('scroll',sync);
+  document.getElementById('kalb-lbprev').addEventListener('click',function(){ go(tr,idx(tr)-1,photos.length); });
+  document.getElementById('kalb-lbnext').addEventListener('click',function(){ go(tr,idx(tr)+1,photos.length); });
+  document.getElementById('kalb-close').addEventListener('click',close);
+  tr.addEventListener('click',function(e){ if(e.target.tagName==='FIGURE') close(); });
+  document.addEventListener('keydown',function(e){ if(!lb.classList.contains('on')) return;
+    if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); }
+    else if(e.key==='ArrowRight') go(tr,idx(tr)+1,photos.length);
+    else if(e.key==='ArrowLeft') go(tr,idx(tr)-1,photos.length); }, true);
+})();
 </script>
 </body>
 </html>
