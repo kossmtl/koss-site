@@ -24,6 +24,13 @@
 @media (max-width:700px){ .hero-media{ margin-top:8px; height:560px; } .hero-photo{ object-position:center top; } .hero-media::before{ background:linear-gradient(to bottom, var(--deep) 0%, rgba(71,40,51,0) 14%); } }
 /* Même respiration sous le bandeau que sur la page Muay Thaï (48 px de fond foncé avant la section 01) */
 .hero{ margin-bottom:48px; }
+/* Choix ado / parent : le bouton choisi est plein; en mode ado, chaque section est encadrée (titre compris) d'un fond très pâle avec un fin contour */
+.hero-ctas a[data-choix]{ background:transparent; color:var(--paper); border:1px solid var(--paper); }
+.hero-ctas a[data-choix][aria-current="true"]{ background:var(--tan); color:var(--ink); border-color:var(--tan); }
+body[data-v="ado"] .a-sec .in{ border-radius:18px; padding:32px 36px 34px; }
+body[data-v="ado"] .a-light .in{ background:rgba(71,40,51,.07); border:1px solid rgba(71,40,51,.22); }
+body[data-v="ado"] .a-dark .in{ background:rgba(255,255,255,.06); border:1px solid rgba(234,223,200,.25); }
+@media (max-width:700px){ body[data-v="ado"] .a-sec .in{ padding:22px 18px 24px; border-radius:14px; } }
 .a-sec{ padding:64px 28px; font-family:'Aestetico',sans-serif; }
 .a-sec .in{ max-width:1100px; margin:0 auto; }
 .a-light{ background:var(--tan); color:var(--ink); }
@@ -75,7 +82,7 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
 <div class="fetes-banner" data-until="2027-01-04"><p><b>Horaire des fêtes</b><span>Muay Thaï en pause du 19 décembre au 3 janvier. Reprise le mardi 5 janvier.</span></p></div>
 <nav class="nav">
   <a class="brand" href="/" style="text-decoration:none">K-OSS</a>
-  <a class="nav-cta" href="/muaythai/">Muay Thaï</a>
+  <a class="nav-cta" href="/app/">Réserver</a>
 </nav>
 <header class="hero">
   <div class="hero-panel">
@@ -85,7 +92,7 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
     <p class="hero-sub">Pour les 12 à 17 ans, avec Sophie</p>
     <p class="hero-intro">Mardi et jeudi à 16 h, dès le 1er février.<br>Tous les niveaux, matériel prêté.</p>
     <div class="hero-ctas" data-nosnippet>
-      <a class="btn-primary" href="#ado" data-choix="ado">Je suis un ado</a>
+      <a class="btn-ghost" href="#ado" data-choix="ado">Je suis un ado</a>
       <a class="btn-ghost" href="#parent" data-choix="parent">Je suis un parent</a>
     </div>
     <div class="hero-media">
