@@ -69,6 +69,14 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
 .acces p + p{ margin-top:10px; }
 .acces p{ margin:0; font-size:15px; }
 @media (max-width:700px){ .a-sec{ padding:48px 22px; } .stats,.prix{ grid-template-columns:1fr; } .stat, .stat:nth-child(n+4){ grid-column:auto; padding:20px 0 4px; } .prix > div, .prix > div + div{ padding:20px 0; border-left:none; } }
+/* Les 5 statistiques sur une seule ligne (écrans larges), plus petites */
+@media (min-width:1000px){
+  .stats{ grid-template-columns:repeat(5,minmax(0,1fr)); gap:0 20px; }
+  .stat, .stat:nth-child(n+4){ grid-column:auto; border-top:0; padding:20px 0 6px; }
+  .stat b{ font-size:clamp(30px,3vw,40px); }
+  .stat p{ font-size:13px; line-height:1.4; margin:8px 0 6px; }
+  .stat small{ font-size:11px; }
+}
 </style>
 <style id="fetes-css">
 .fetes-banner{position:relative;background:#16171a url('../../photos/noel-bandeau.jpg') center/cover no-repeat;color:#FFFBF8;font-family:'Aestetico',sans-serif;overflow:hidden;}
@@ -110,9 +118,9 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
   <p>Mais un modèle ne suffit pas : pour être soi-même et apprendre à respecter l’autre, il faut d’abord se sentir en sécurité. C’est pourquoi aucun comportement déplacé n’est toléré ici : c’est non négociable. Parents, soyez rassurés et lisez nos politiques de <a href="../../tolerance-zero/">tolérance zéro</a> et <a href="../../politique-inclusion/">d’inclusion</a>.</p>
   </div>
   <div class="v-ado">
-  <h2 class="long">Changer le monde, ça passe par les jeunes. C’est avec toi qu’on voulait commencer.</h2>
-  <p>L’adolescence, c’est plein de défis. Avec la montée du masculinisme et les chiffres troublants sur la violence dans les couples, ça nous apparaît essentiel d’agir. Face à ces constats, on t’ouvre nos portes : un endroit où tu peux être toi-même, et où gars et filles apprennent à vivre ensemble et à se respecter.</p>
-  <p>Tu n’as pas à jouer le rôle que les images veulent t’imposer. Voir une femme qui se bat et qui est en position d’autorité, ça fait du bien à tout le monde. Si tu es un gars, c’est un autre modèle inspirant. Si tu es une fille, c’est essentiel.</p>
+  <h2 class="long">Changer le monde, ça passe par les jeunes et c’est avec toi qu’on voulait commencer.</h2>
+  <p>L’adolescence, c’est plein de défis. Avec la montée du masculinisme et les chiffres troublants sur la violence dans les couples, on trouvait essentiel d’agir. Les sports de combat sont souvent associés à une idée de la force basée sur la domination. Nous, on veut montrer autre chose : une force qui vient avec le contrôle, la confiance et le respect de son partenaire. Nos cours sont mixtes, et c’est voulu. Ici, tu peux être toi-même, et on apprend à s’entraîner, et à vivre, ensemble.</p>
+  <p>Sur les réseaux sociaux, on te montre souvent comment tu devrais être. Ici, t’as pas à jouer ce rôle-là. Le cours est donné par Sophie, une femme qui se bat et qui mène le groupe. Pour plusieurs, c’est un modèle qu’on voit rarement. Pour d’autres, c’est la preuve qu’il y a de la place pour eux et elles sur le tatami.</p>
   <p>Mais un modèle, ce n’est pas assez. Pour être toi-même et apprendre à respecter les autres, tu dois te sentir en sécurité. Ici, aucun comportement déplacé n’est accepté. C’est non négociable. Va lire nos politiques de <a href="../../tolerance-zero/">tolérance zéro</a> et <a href="../../politique-inclusion/">d’inclusion</a>.</p>
   </div>
   <div class="stats"><div class="stat"><b>30 %</b><p>des élèves du secondaire au Québec bougent autant que recommandé.</p><small><a href="https://www.inspq.qc.ca/node/666896" target="_blank" rel="noopener">INSPQ, données 2022-2023</a></small></div><div class="stat"><b>48 %*</b><p>des jeunes au Canada qui ne font pas de sport disent que ça coûte trop cher.</p><small><a href="https://www.aspeninstitute.org/wp-content/uploads/2026/01/12.19_Jumpstart-2025-Final-Draft.pdf" target="_blank" rel="noopener">Bon départ (Jumpstart), 2025</a></small></div><div class="stat"><b>1 sur 2</b><p>À 16 ans, plus d’une fille sur deux ne fait aucun sport au Canada.</p><small><a href="https://www.cp24.com/news/sports/2026/11/12/were-losing-girls-at-16-new-report-finds-growing-gender-gaps-in-sport/" target="_blank" rel="noopener">Femmes et sport au Canada, 2026</a></small></div><div class="stat"><b>37 %</b><p>des élèves du secondaire au Québec qui ont été en couple dans l’année ont subi de la violence de leur partenaire.</p><small><a href="https://inspq.qc.ca/violence-conjugale/statistiques/consequences" target="_blank" rel="noopener">INSPQ, données 2022-2023</a></small></div><div class="stat"><b>4 sur 5</b><p>intervenants en éducation au Canada disent avoir été témoins de comportements sexistes ou misogynes en classe.</p><small><a href="https://www.cbc.ca/news/canada/misogynistic-comments-survey-9.6947292" target="_blank" rel="noopener">Ruban blanc et Angus Reid, 2025</a></small></div></div>
@@ -126,12 +134,12 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
       <div class="intro-card-label-row"><span class="intro-card-label">Pour qui</span></div>
       <div class="intro-card-date">12 à 17 ans</div>
       <p class="intro-card-text v-parent">Que votre jeune n’en ait jamais fait ou soit déjà avancé, il a sa place ici. Gars et filles ensemble.</p>
-      <p class="intro-card-text v-ado">Tu commences ou tu as déjà de l’expérience ? Tu as ta place. Gars et filles ensemble.</p>
+      <p class="intro-card-text v-ado">Tu commences ou tu as déjà de l’expérience ? Tu as ta place ici. Cours mixtes. Pour les gens de tous les horizons.</p>
     </div>
     <div class="intro-card">
       <div class="intro-card-label-row"><span class="intro-card-label">Ce qu’on fait</span></div>
       <div class="intro-card-date v-parent">L’apprentissage par le jeu</div>
-      <div class="intro-card-date v-ado">Apprendre en jouant</div>
+      <div class="intro-card-date v-ado">L’apprentissage par le jeu</div>
       <ul class="v-parent">
         <li>Des jeux pour apprendre en bougeant : une contrainte ou un accessoire aide à saisir le concept. Par exemple, des ballons pour garder sa garde haute et ses coudes collés</li>
         <li>Du travail aux pads</li>
@@ -139,7 +147,7 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
         <li>Le matériel est prêté</li>
       </ul>
       <ul class="v-ado">
-        <li>Des jeux où tu apprends en bougeant. Une règle ou un accessoire t’aide à comprendre. Par exemple, des ballons pour garder ta garde haute et tes coudes collés</li>
+        <li>Des jeux où tu apprends en bougeant. Une contrainte ou un accessoire t’aide à comprendre. Par exemple, des ballons pour garder ta garde haute et tes coudes collés</li>
         <li>Du travail aux pads</li>
         <li>Des mises en situation sécuritaires, sans coups au visage</li>
         <li>Le matériel est prêté</li>
@@ -197,9 +205,9 @@ body[data-v="parent"] .v-ado, body[data-v="ado"] .v-parent{ display:none !import
   </div>
   <div class="acces v-ado" id="acces-ado">
     <h3>Programme d’accessibilité au sport</h3>
-    <p>On veut que tout le monde puisse s’entraîner, peu importe l’argent. Le prix est un problème ? Écris-nous, on va s’arranger. Ce n’est pas automatique, mais on a des abonnements pas chers. Souvent, c’est un organisme communautaire qui nous envoie la personne, ou on en discute ensemble.</p>
-    <p>Le but : quand les parents qui le peuvent paient le plein prix, ça nous aide à offrir le même sport, moins cher, à des jeunes qui ne pourraient pas en faire autrement.</p>
-    <p>Et on fait notre part : chez nous, la communauté se serre les coudes. Grâce à la générosité de certains instructeurs et participants, qui assument eux-mêmes les frais d’inscription, des gens qui n’en ont pas les moyens peuvent s’entraîner. D’ailleurs, la plupart de nos entraîneurs sont bénévoles.</p>
+    <p>On veut que tout le monde puisse s’entraîner, peu importe l’argent. Le prix te bloque ? Écris-nous, on va trouver une solution ensemble. On a des abonnements à prix réduit, et on regarde chaque situation au cas par cas. Si t’es suivi par un organisme ou un intervenant, il peut aussi nous contacter pour toi.</p>
+    <p><strong>Comment ça marche ?</strong> Quand les familles qui en ont les moyens paient le plein prix, ça nous permet d’offrir le même sport, moins cher, aux jeunes qui ne pourraient pas en faire autrement.</p>
+    <p>Mais ça ne repose pas juste sur les familles. Chez nous, la communauté se serre les coudes. Certains instructeurs et membres paient eux-mêmes l’inscription de quelqu’un qui n’en a pas les moyens. Et la plupart de nos entraîneurs sont bénévoles.</p>
   </div>
   <a class="btn-primary" href="mailto:kossmtl@gmail.com?subject=Muay%20Tha%C3%AF%20ados">Nous écrire</a>
 </div></section>
