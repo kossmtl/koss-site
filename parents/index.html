@@ -231,6 +231,8 @@ html:not(.p27) [data-prix="apres"]{display:none!important}html.p27 [data-prix="a
   (function(){
     try{
       var today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+      /* Dès le 1er janvier, la section des prix ne s'affiche que par le lien direct (#pourquoi-prix : app et courriel) : les nouveaux parents n'ont pas à la lire. */
+      var px=document.getElementById('pourquoi-prix'); if(px && today>'2026-12-31' && location.hash!=='#pourquoi-prix') px.parentNode.removeChild(px);
       document.querySelectorAll('[data-jusqua]').forEach(function(el){ if(today>el.getAttribute('data-jusqua')) el.parentNode.removeChild(el); });
       document.querySelectorAll('.alerts [data-until]').forEach(function(el){
         if(today>el.getAttribute('data-until')) el.parentNode.removeChild(el);
