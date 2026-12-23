@@ -2104,7 +2104,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-12-22-debut-premier-cours';
+  const APP_BUILD = '2026-12-22-premier-cours-60-jours';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -4698,7 +4698,7 @@
     if(m.loanFee) return 'Emprunt de matériel : '+(m.planPrice||'');
     if(m.contributionCredit) return '1 cours à contribution volontaire' + (m.planPrice ? ' · valeur '+m.planPrice : '');
     if(m.isContribution) return 'Contribution volontaire' + (m.planPrice ? ' : '+m.planPrice : '');
-    if(fcPending(m) && !m.fcStart) return 'commence au premier cours ('+m.fcDays+' jours)';
+    if(fcPending(m) && !m.fcStart) return 'commence au premier cours' + (m.fcLimit ? ', au plus tard le ' + m.fcLimit : '') + ' ('+m.fcDays+' jours)';
     if(fcPending(m) && m.fcStart > todayIso()) return 'du ' + m.fcStart + ' au ' + m.endDate;
     if(m.type === 'illimite') return 'jusqu\u2019au ' + m.endDate;
     if(m.type === 'credits') return m.creditsRemaining + ' cours restant(s)' + (m.endDate ? ' \u00b7 expire le ' + m.endDate : '');
@@ -5488,10 +5488,28 @@
       fcSamePerson(o, e, m.profileId) && (o.createdAt||0) < (m.createdAt||0) && (o.categories||[]).includes(category) &&
       !(o.scheduledStart && o.scheduledStart > dateIso) && ((o.fcWait && !o.fcStart) || (o.endDate && o.endDate >= dateIso)));
   }
+  // Jour de l'achat, à l'heure de Montréal (isoDate() est en UTC : le soir, ce serait déjà le lendemain).
+  function fcPurchaseIso(m){
+    const pd = studioParts(m.createdAt);
+    return pd.year+'-'+String(pd.month).padStart(2,'0')+'-'+String(pd.day).padStart(2,'0');
+  }
+  // Limite : sans premier cours, l'abonnement commence tout seul 60 jours après l'achat, ou 60 jours après la fin
+  // de l'abonnement en cours pour un renouvellement d'avance. '' = pas encore calculable (le précédent attend aussi).
+  const FC_MAX_WAIT_DAYS = 60;
+  function fcLimitDate(m){
+    const e = String(m.studentEmail||'').toLowerCase();
+    let base = fcPurchaseIso(m), unknown = false;
+    (state.data.memberships||[]).forEach(o=>{
+      if(o===m || o.id===m.id || o.type!=='illimite' || o.status!=='active' || o.isContribution || !fcSamePerson(o, e, m.profileId)) return;
+      if((o.createdAt||0) >= (m.createdAt||0) || !(o.categories||[]).some(c=>(m.categories||[]).includes(c))) return;
+      if(o.fcWait && !o.fcStart) unknown = true;
+      else if(o.endDate && o.endDate > base) base = o.endDate;
+    });
+    return unknown ? '' : addDaysIsoFrom(base, FC_MAX_WAIT_DAYS);
+  }
   function fcFirstClassDate(m){
     const e = String(m.studentEmail||'').toLowerCase();
-    const pd = studioParts(m.createdAt);
-    const from = pd.year+'-'+String(pd.month).padStart(2,'0')+'-'+String(pd.day).padStart(2,'0');
+    const from = fcPurchaseIso(m);
     let best = '';
     (state.data.bookings||[]).forEach(b=>{
       if(b.status!=='confirmee' || !b.dateIso || b.dateIso < from || (best && b.dateIso >= best)) return;
@@ -5523,7 +5541,10 @@
         const diff = (m.startDate && m.endDate) ? Math.round((new Date(m.endDate+'T12:00:00') - new Date(m.startDate+'T12:00:00'))/86400000) : 0;
         put(m, 'fcDays', (plan && plan.durationDays) || diff || 30);
       }
-      const first = fcFirstClassDate(m);
+      let first = fcFirstClassDate(m);
+      const limit = fcLimitDate(m);
+      put(m, 'fcLimit', limit || null);
+      if(limit && (first ? first > limit : today >= limit)) first = limit; // 60 jours écoulés : commence sans attendre
       put(m, 'fcStart', first || null);
       if(first) put(m, 'startDate', first);
       put(m, 'endDate', addDaysIsoFrom(first || today, m.fcDays));         // sans premier cours : reste valide, repoussé chaque jour
@@ -5541,7 +5562,7 @@
     const good = keep.filter(m=>!(m.type==='illimite' && !fcPending(m) && m.endDate && m.endDate < dateIso)); // fini avant ce cours
     return good.length ? good : keep;
   }
-  const FC_NOTE = 'Ton abonnement commence à ton premier cours, pas aujourd’hui.';
+  const FC_NOTE = 'Ton abonnement commence à ton premier cours, au plus tard '+FC_MAX_WAIT_DAYS+' jours après l’achat.';
   function passTotal(m){
     if(m.creditsTotal) return Math.max(m.creditsTotal, m.creditsRemaining||0);
     const plan = state.data.membershipPlans.find(p=>p.id===m.planId);
