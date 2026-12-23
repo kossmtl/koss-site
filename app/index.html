@@ -2104,7 +2104,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-12-22-premier-cours-60-jours';
+  const APP_BUILD = '2026-12-22-questionnaire-parents';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -3966,6 +3966,10 @@
       render();
       return;
     }
+    if(isKidsRulesClass(c) && !isManagerContext() && !kidsRulesRecord(email)){
+      openKidsRules(pendingBooking);
+      return;
+    }
     const renewKey = consentOwnerKey+'|'+classId+'|'+dateIso;
     if(!c.isAg && state.consentRenewedFor !== renewKey){
       state.modal = {type:'confirm-consent-renewal', payload:{pendingBooking, consent, renewKey}};
@@ -5171,6 +5175,82 @@
     if(!email) return true;
     return !getConsentForOwner(notebookOwnerKey(email, profileId));
   }
+  // ---------- Conditions des cours d'enfants + questionnaire (22 déc. 2026) ----------
+  // Une acceptation par PARENT (compte), pour tous ses enfants. Rangée dans la collection « consents » avec
+  // l'ownerKey « courriel::regles-enfants » : le serveur accepte déjà les entrées « courriel::… » du compte connecté.
+  // Le texte (KIDS_RULES_HTML) doit rester identique à la section 01 de kossmtl.ca/parents/.
+  // Pour redemander l'acceptation à tout le monde après un gros changement : changer KIDS_RULES_VERSION.
+  const KIDS_RULES_VERSION = '2026-12-22';
+  const KIDS_RULES_HTML = "<p>Chers parents, je tiens tout d'abord à vous remercier pour votre confiance.</p>\n<p>Je sais que votre temps est précieux et que vous avez déjà beaucoup de choses à lire. Mais vous allez me confier votre enfant dans un sport de combat, quand même. Alors il faut lire ce texte à tête reposée, <b>une seule fois</b>, puis répondre au questionnaire dans l'application.</p>\n<p>Je sais, c'est long et c'est plate à lire. Si ça peut vous consoler, ç'a été aussi plate à écrire. Vous allez peut-être m'haïr un peu à la fin, mais c'est pour le bien de tout le monde.</p>\n<p>Sachez d'abord que vos enfants seront traités comme les miens lors de chacune de leurs visites. En revanche, afin de pouvoir leur accorder toute l'attention que chacun d'entre eux mérite en fonction de leurs besoins respectifs, j'aurai besoin de votre aide et de votre entière collaboration.</p>\n<p>Voici donc un petit aide-mémoire pour nous aider à bien collaborer.</p>\n<h3>Inscription et présence</h3>\n<ul>\n<li>Vous devez impérativement inscrire vos enfants sur l'<a href=\"https://kossmtl.ca/app/\" target=\"_blank\" rel=\"noopener\">application de réservation K-OSS</a> avant chaque cours. Les enfants non-inscrits ne pourront pas participer au cours.</li>\n<li>Si, 30 minutes avant le cours, il n'y a qu'un seul enfant d'inscrit, le cours sera annulé et vous en serez avisés. Si tel est le cas, soyez rassurés : votre abonnement sera prolongé d'une semaine.</li>\n</ul>\n<h3>Arrivée et vestiaire</h3>\n<ul>\n<li>Vous devez toujours utiliser la porte du café, à l'avant, pour entrer comme pour sortir. Elle sera débarrée 15 minutes avant le cours.</li>\n<li>Dès votre arrivée, tout le monde doit enlever ses chaussures/bottes avant de quitter les tapis d'entrée. Rangez les chaussures/bottes sous les bancs.</li>\n<li>Merci de passer au vestiaire à l'arrière pour déshabiller vos enfants et ranger leurs vêtements dans un casier.</li>\n<li>Seuls les parents qui restent dans la portion café pendant le cours peuvent accrocher leur manteau dans le vestiaire du café.</li>\n<li>Lors de votre départ, habillez vos enfants hors des tapis d'entrée svp, et quittez par la porte du café, même si la porte de côté est débarrée.</li>\n</ul>\n<h3>Nourriture</h3>\n<p>Aucune nourriture n'est autorisée à l'intérieur de l'espace Jiu-Jitsu. Il est d'ailleurs préférable que vos enfants aient mangé avant le cours.</p>\n<p>Exceptionnellement, si vous n'avez pas eu le temps de leur donner leur collation, vous pourrez le faire dans l'espace café. Exceptionnellement !</p>\n<h3>Toilettes et hygiène</h3>\n<p>Vos enfants doivent aussi aller aux toilettes avant de commencer le cours. J'insiste sur ce point et sur celui qui vient : je vous invite à aller aux toilettes avec eux afin de leur apprendre les règles d'hygiène de base (ou à vérifier après leur passage pour les plus grands).</p>\n<p>Comme c'est ma fille et moi qui nettoyons les toilettes, nous vous demandons votre entière collaboration afin de les garder propres. Pas de pipi sur la toilette ni à côté. Si votre enfant fait un dégât, c'est à vous de l'encourager à ramasser derrière lui. Votre enfant doit aussi se laver les mains avant de quitter la salle de bain. Le papier à main doit être jeté dans la poubelle, pas à côté et surtout jamais dans les toilettes.</p>\n<p>Comme je disais au début, vos enfants seront traités comme les miens, et je n'ai jamais nettoyé la salle de bain derrière ceux-ci. Ils ont appris très tôt à ramasser leurs dégâts et ils ont réussi. Comme mes enfants ne sont ni plus ni moins intelligents que les vôtres, je suis confiante que vous pourrez leur apprendre à laisser nos toilettes propres.</p>\n<p>Petite parenthèse, puisque vous lisez encore : le questionnaire prend environ 2 minutes. On devait s'assurer que tout le monde lise! On vous demandera donc quelle est ma technique préférée. C'est le passage du paresseux. Non, je ne peux pas vous le montrer ici. Si vous voulez l'apprendre, c'est dans les cours pour adultes que ça se passe!</p>\n<h3>Présence des parents pendant le cours</h3>\n<ul>\n<li>Je comprends que vous aimeriez rester pendant le cours de vos enfants. Par contre, jusqu'à ce que j'aie réussi à établir une relation de confiance avec eux, vous devrez quitter. Il est plus facile pour moi d'interagir avec eux sans la présence des parents — je peux ainsi voir les réels défis auxquels nous serons confrontés dans l'avenir. Sachez que vos enfants sont toujours plus autonomes et plus matures lorsque vous êtes absents. Lorsque nous aurons établi une routine qui fonctionne, je vous en informerai et vous pourrez alors rester dans la section café. Merci de garder l'espace café propre et de ramasser avant de quitter.</li>\n<li>Vous ne pouvez par contre pas rester avec d'autres enfants en bas âge, ceci pourrait perturber le cours.</li>\n<li>Je vous demande d'ailleurs de ne pas déranger le cours et de ne pas intervenir pendant celui-ci. Si mes méthodes d'enseignement ou d'intervention ne vous conviennent pas, nous en parlerons en privé à la fin du cours, lorsque tout le monde aura quitté.</li>\n<li>J'aimerais aussi que, lorsque je m'adresse à votre enfant, vous ne lui parliez pas en même temps. Essayons, ensemble, de ne pas le submerger d'informations.</li>\n</ul>\n<h3>Pendant que votre enfant est au cours</h3>\n<ul>\n<li>Gardez votre téléphone ouvert et restez joignable pendant toute la durée du cours. Assurez-vous que le téléphone du contact d'urgence, dans le profil de votre enfant sur l'application, est toujours à jour.</li>\n<li>Soyez de retour à l'heure à laquelle le cours se termine. Si le cours n'est pas encore fini à votre arrivée, attendez dans la section café jusqu'à la fin.</li>\n<li>Si quelqu'un d'autre que vous vient chercher votre enfant, dites-moi son nom avant le cours. Je ne laisserai pas partir votre enfant avec une personne dont vous ne m'avez pas parlé.</li>\n</ul>\n<h3>Enfant malade ou blessé</h3>\n<ul>\n<li>Si votre enfant est malade (fièvre, vomissements, toux importante), s'il est en voie de tomber malade ou s'il a été en contact avec un virus (gastro, rhume, grippe ou autre), gardez-le à la maison. C'est la même chose s'il a une infection de la peau. Il pourra revenir quand il ne sera plus contagieux.</li>\n<li>Au Jiu-Jitsu, les enfants sont en contact étroit et partagent les mêmes tapis : ça se transmet vite. Mon bébé est lui aussi sur les tatamis. Je compte sur vous.</li>\n<li>Si votre enfant est blessé, il doit être guéri avant de revenir au cours.</li>\n</ul>\n<h3>Communication</h3>\n<p>Je vous tiendrai au courant de la progression de vos enfants, de leur comportement en classe et des méthodes que j'utilise avec eux pour qu'ils vivent une expérience de Jiu-Jitsu positive. Si j'ai besoin que nous travaillions ensemble sur un sujet en particulier, je vous en ferai part. Pour le reste, j'ai pleinement confiance en ma capacité à garder le contrôle de ma classe sans votre aide : partez la conscience tranquille, je m'en occupe.</p>\n<p>N'hésitez jamais, vous aussi, à me fournir toute information que vous jugez pertinente au sujet de vos enfants. Ma porte est toujours ouverte, pour une question, un commentaire ou un besoin. Vous faites désormais partie de la grande famille K-OSS, et notre communauté se soutient mutuellement.</p>\n<h3>Informations pour les uniformes (GI)</h3>\n<p>Vous devez vous procurer un kimono (GI) pour votre enfant. Les tarifs, la consigne et la location sont sur la page <a href=\"https://kossmtl.ca/parents/#gi\" target=\"_blank\" rel=\"noopener\">Informations pour les parents</a>.</p>\n<h3>Informations sur les types de cours</h3>\n<p>Deux types de cours sont affichés sur l'horaire : Skills et Essentials.</p>\n<p>Essentials couvre les concepts de base de façon large et simple, pour bien comprendre les fondations du Jiu-Jitsu. Skills, c'est plus pointu : on prend un seul mouvement ou une seule position et on le travaille en profondeur. Les classes de Skills contiennent donc plus d'indications et de contraintes au niveau des jeux et des objectifs attendus.</p>\n<p>Skills est réservé en priorité aux enfants de plus de 8 ans qui ont plus de 6 mois d'expérience; ils peuvent participer à tous les cours. Les autres sont encouragés à venir à Essentials, les lundis et samedis. Si votre enfant a moins de 8 ans, communiquez avec moi : je peux faire des exceptions pour le Skills du mercredi, selon son niveau de jiu-jitsu et de compréhension.</p>";
+  const KIDS_QUIZ = [{"q": "Votre enfant commence le Jiu-Jitsu. Où êtes-vous pendant son cours?", "o": ["Assis au bord du tatami, pour l'encourager", "Dans la section café, dès le premier cours", "Ailleurs, jusqu'à ce qu'Amélie me dise que je peux rester"], "ok": 2, "sec": "Présence des parents pendant le cours", "txt": "Jusqu'à ce que j'aie réussi à établir une relation de confiance avec eux, vous devrez quitter.", "bravo": "Ouais, ça fait peut-être un peu bossy, mais les enfants sont vraiment meilleurs quand vous n'êtes pas là.", "relire": false}, {"q": "Vous arrivez et le cours n'est pas encore fini. Que faites-vous?", "o": ["J'attends dans la section café jusqu'à la fin", "Je vais à l'arrière chercher mon enfant", "Je fais signe à mon enfant de se dépêcher"], "ok": 0, "sec": "Pendant que votre enfant est au cours", "txt": "Si le cours n'est pas encore fini à votre arrivée, attendez dans la section café jusqu'à la fin.", "bravo": "Merci! Dès qu'un parent apparaît à l'arrière, tous les enfants oublient ce qu'ils étaient en train de faire.", "relire": false}, {"q": "Votre enfant va bien, mais son frère a la gastro. Vient-il au cours?", "o": ["Oui, puisqu'il va bien", "Non, il reste à la maison", "Oui, s'il se lave les mains"], "ok": 1, "sec": "Enfant malade ou blessé", "txt": "S'il a été en contact avec un virus (gastro, rhume, grippe ou autre), gardez-le à la maison.", "bravo": "Merci! Une gastro sur un tatami, personne ne veut voir ça.", "relire": false}, {"q": "Sa grand-mère vient le chercher après le cours. Que devez-vous faire?", "o": ["Rien, mon enfant la connaît", "Lui demander d'arriver plus tôt pour se présenter", "Donner son nom à Amélie avant le cours"], "ok": 2, "sec": "Pendant que votre enfant est au cours", "txt": "Si quelqu'un d'autre que vous vient chercher votre enfant, dites-moi son nom avant le cours.", "bravo": "Exact. Même si elle a l'air très gentille. Surtout si elle a l'air très gentille.", "relire": false}, {"q": "Votre enfant vous annonce qu'il est maintenant plus fort que vous. Que faites-vous?", "o": ["Je tape tout de suite, par prudence", "Je demande une revanche dans le salon", "Je lui rappelle qui paie son abonnement"], "ok": -1, "sec": "", "txt": "", "bravo": "Toutes les réponses sont bonnes. Bonne chance quand même.", "relire": false}, {"q": "À votre arrivée, où rangez-vous les vêtements d'extérieur de votre enfant?", "o": ["Dans un casier, au vestiaire à l'arrière", "Au vestiaire de l'entrée du café", "Sur un banc près de la porte"], "ok": 0, "sec": "Arrivée et vestiaire", "txt": "Merci de passer au vestiaire à l'arrière pour déshabiller vos enfants et ranger leurs vêtements dans un casier.", "bravo": "Bravo! Vous saurez où chercher si vous perdez une mitaine.", "relire": false}, {"q": "Votre enfant n'a pas eu le temps de manger sa collation. Où peut-il la manger?", "o": ["Au bord du tatami, s'il fait attention", "Dans l'espace café, exceptionnellement", "Dans le vestiaire à l'arrière"], "ok": 1, "sec": "Nourriture", "txt": "Aucune nourriture n'est autorisée à l'intérieur de l'espace Jiu-Jitsu. Exceptionnellement, vous pourrez le faire dans l'espace café.", "bravo": "Bravo! On se bat à l'arrière, on se bat pour le dernier biscuit à l'avant.", "relire": false}, {"q": "Qui nettoie les toilettes chez K-OSS?", "o": ["Une compagnie de ménage", "Les élèves, à tour de rôle", "Amélie et sa fille"], "ok": 2, "sec": "Toilettes et hygiène", "txt": "Comme c'est ma fille et moi qui nettoyons les toilettes, nous vous demandons votre entière collaboration afin de les garder propres.", "bravo": "Exact. Ma fille et moi vous remercions d'avance. Surtout ma fille : je ne lave plus vraiment les toilettes, je fais juste semblant!", "relire": false}, {"q": "Votre enfant est le seul inscrit, 30 minutes avant le cours. Que se passe-t-il?", "o": ["Il a droit à un cours privé", "Le cours est annulé et mon abonnement est prolongé d'une semaine", "Le cours a lieu comme d'habitude"], "ok": 1, "sec": "Inscription et présence", "txt": "Le cours sera annulé et vous en serez avisés. Votre abonnement sera prolongé d'une semaine.", "bravo": "C'est ça. Faire du Jiu-Jitsu tout seul, c'est moins le fun.", "relire": false}, {"q": "Quelle est la technique préférée d'Amélie?", "o": ["Le triangle", "La sirène", "La tortue", "Le passage du paresseux", "Le koala", "Le câlin de grenouille"], "ok": 3, "sec": "", "txt": "", "bravo": "Exactement! On l'enseigne aussi aux enfants, mais vous êtes un peu trop grands pour ce cours-là. On vous attend dans celui des adultes.", "relire": true}];
+  function kidsRulesKey(email){ return String(email||'').toLowerCase().trim() + '::regles-enfants'; }
+  function kidsRulesRecord(email){
+    const k = kidsRulesKey(email);
+    return (state.data.consents||[]).find(c=>c.kind==='regles-enfants' && c.rulesVersion===KIDS_RULES_VERSION && String(c.ownerKey||'').toLowerCase()===k) || null;
+  }
+  // Les cours concernés : catégorie Enfants, sauf le Muay Thaï ado (autre cours, autre coach).
+  function isKidsRulesClass(c){ return !!(c && c.category==='enfants' && !c.isAg && !/ados?\b/i.test(c.name||'')); }
+  function parentNeedsKidsRules(acct){ return !!(acct && (acct.familyMembers||[]).length && !kidsRulesRecord(acct.email)); }
+  // Parents qui ont un enfant avec un abonnement actif ou une réservation à venir, et qui n'ont pas accepté.
+  function kidsRulesPending(){
+    const kidIds = new Set((state.data.classes||[]).filter(isKidsRulesClass).map(c=>c.id)), today = todayIso();
+    return visibleStudentAccounts().filter(a=>parentNeedsKidsRules(a) && (a.familyMembers||[]).some(f=>
+      (state.data.memberships||[]).some(m=>fcSamePerson(m, a.email.toLowerCase(), f.id) && (m.categories||[]).includes('enfants') && isMembershipActive(m)) ||
+      (state.data.bookings||[]).some(b=>fcSamePerson(b, a.email.toLowerCase(), f.id) && b.dateIso>=today && b.status!=='annulee' && kidIds.has(b.classId))));
+  }
+  function kidsRulesAccepted(){
+    return (state.data.consents||[]).filter(c=>c.kind==='regles-enfants' && c.rulesVersion===KIDS_RULES_VERSION).sort((a,b)=>(b.signedAt||0)-(a.signedAt||0));
+  }
+  function kidsRulesNames(email){
+    const a = findStudentAccount(email); const n = a ? (a.familyMembers||[]).map(f=>f.name) : [];
+    return n.length ? n.join(', ') : '—';
+  }
+  function openKidsRules(pendingBooking, view){
+    const p = state.kidsRulesProgress || {};
+    state.modal = {type:'kids-rules', payload:{step: view ? 'view' : (p.read ? 'quiz' : 'intro'), i: p.i||0, tried:[], done:false, pendingBooking: pendingBooking||null}};
+    render();
+  }
+  function kidsRulesModalHtml(p){
+    const x = '<button class="close-x" data-action="close-modal">✕</button>';
+    const doc = h=>`<div id="kr-doc" tabindex="0" class="kr-doc" style="max-height:min(52vh,420px);overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:12px 16px;background:var(--bg-panel);font-size:14px;line-height:1.6;color:var(--chalk);">${KIDS_RULES_HTML}<p style="text-align:center;font-weight:700;margin-top:16px;">— Fin des conditions —</p></div>${h||''}`;
+    const css = `<style>.kr-doc h3{font-size:15.5px;margin:18px 0 6px;color:var(--amber);}.kr-doc p{margin:0 0 10px;}.kr-doc ul{padding-left:18px;margin:0 0 10px;}.kr-doc li{margin-bottom:8px;}.kr-doc a{color:var(--sage);}
+      .kr-opt{display:block;width:100%;text-align:left;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;color:var(--chalk);font:inherit;font-size:14.5px;line-height:1.4;padding:13px 14px;margin-top:9px;min-height:48px;cursor:pointer;}.kr-opt:disabled{cursor:default;}.kr-opt.good{border:2px solid var(--sage);background:rgba(147,180,143,.18);}.kr-opt.bad{border:2px solid var(--coral);background:rgba(226,114,91,.16);}
+      .kr-fb{margin-top:14px;padding:12px 14px;border-left:4px solid var(--coral);background:var(--bg-panel);font-size:14px;line-height:1.5;color:var(--chalk);}.kr-fb.ok{border-color:var(--sage);}.kr-fb p{margin:6px 0 0;}.kr-gated:disabled{opacity:.35;cursor:not-allowed;}</style>`;
+    const wrap = inner=>`<div class="modal kr-modal">${x}${css}${inner}</div>`;
+    const btn = (a, label, cls, extra)=>`<button class="btn ${cls||'btn-primary'}" data-action="${a}" ${extra||''} style="width:100%;">${label}</button>`;
+    const col = inner=>`<div class="btn-row" style="flex-direction:column;gap:8px;margin-top:14px;">${inner}</div>`;
+    if(p.step==='view') return wrap(`<h3>Conditions des cours d’enfants</h3>${doc()}${col(btn('close-modal','Fermer','btn-secondary'))}`);
+    if(p.step==='intro') return wrap(`<h3>${p.pendingBooking ? 'Avant de réserver pour '+escapeHtml(p.pendingBooking.name||'votre enfant') : 'Conditions des cours d’enfants'}</h3>
+      <p style="font-size:14px;line-height:1.55;">Lisez d’abord les conditions des cours d’enfants, puis répondez à quelques questions. C’est à faire <strong>une seule fois</strong>, même si vous avez plusieurs enfants.</p>
+      ${col(btn('kids-rules-read','Lire les conditions')+btn('close-modal','Plus tard','btn-secondary'))}`);
+    if(p.step==='read') return wrap(`<h3>Conditions des cours d’enfants</h3><p class="muted" style="color:var(--chalk-dim);font-size:13px;">Lisez jusqu’au bout pour continuer.</p>
+      ${doc('<p id="kr-status" style="font-size:13px;font-weight:600;color:var(--coral);text-align:center;margin:10px 0 0;">Faites défiler jusqu’à la fin</p>')}
+      ${col(btn('kids-rules-read-done', p.back ? 'Retour à la question' : 'J’ai tout lu, passer aux questions', 'btn-primary kr-gated', 'id="kr-next" disabled'))}`);
+    if(p.step==='joke') return wrap(`<h3>Quelques petites questions</h3>
+      <p style="font-size:14px;line-height:1.55;">On est bien tristes d’être obligés de vous poser des questions. Mais on n’a pas le choix : il faut que le monde lise.</p>
+      <p style="font-size:14px;line-height:1.55;">On aurait aimé vous remettre un grand prix pour vos bonnes réponses. Malheureusement, on n’a pas de grand prix.</p>
+      <p style="font-size:14px;line-height:1.55;">À la place, <strong>votre enfant recevra un autocollant de plus à mettre dans son cahier.</strong></p>
+      ${col(btn('kids-rules-start','OK, je suis prêt·e')+btn('kids-rules-read','Relire les conditions','btn-secondary'))}`);
+    if(p.step==='quiz'){
+      const q = KIDS_QUIZ[p.i], last = p.tried[p.tried.length-1], locked = p.done || (q.relire && p.tried.length>0);
+      const opts = q.o.map((o,k)=>{
+        const good = p.done && k===p.pick, bad = p.tried.includes(k);
+        return `<button type="button" class="kr-opt${good?' good':''}${bad?' bad':''}" data-action="kids-rules-answer" data-k="${k}" ${locked||bad?'disabled':''}>${escapeHtml(o)}</button>`; }).join('');
+      let fb = '';
+      if(p.done) fb = `<div class="kr-fb ok" role="status"><strong>${escapeHtml(q.bravo)}</strong></div>${col(btn('kids-rules-next', p.i<KIDS_QUIZ.length-1 ? 'Question suivante' : 'Terminer', 'btn-primary', 'id="kr-go"'))}`;
+      else if(last!==undefined && q.relire) fb = `<div class="kr-fb" role="status"><strong>Je vois que vous avez lu tout mon texte...</strong><p>Vous comprenez maintenant pourquoi il y a un questionnaire!</p></div>${col(btn('kids-rules-read','Relire le texte','btn-primary','id="kr-go" data-back="1"'))}`;
+      else if(last!==undefined) fb = `<div class="kr-fb" role="status"><strong>Pas tout à fait. À relire, « ${escapeHtml(q.sec)} » :</strong><p>« ${escapeHtml(q.txt)} »</p><p>Essayez encore.</p></div>`;
+      return wrap(`<p class="muted" style="color:var(--chalk-dim);font-size:13px;margin:0;">Question ${p.i+1} de ${KIDS_QUIZ.length}</p>
+        <div style="height:6px;background:var(--border);margin:6px 0 16px;"><div style="height:100%;width:${Math.round(p.i/KIDS_QUIZ.length*100)}%;background:var(--sage);"></div></div>
+        <h3 style="line-height:1.3;">${escapeHtml(q.q)}</h3>${opts}${fb}`);
+    }
+    if(p.step==='sign') return wrap(`<h3>Bravo, c’est réussi!</h3><p style="font-size:14px;">Il reste à accepter les conditions.</p>
+      <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;"><input type="checkbox" id="kr-check" style="width:auto;margin-top:3px;"><span style="font-size:14px;">J’ai lu les conditions des cours d’enfants et je les accepte, pour tous mes enfants inscrits chez K-OSS.</span></label>
+      <label for="kr-sign" style="margin-top:12px;">Signature (tapez votre nom)</label><input id="kr-sign" autocomplete="off" style="font-family:'Great Vibes',cursive;font-size:22px;">
+      ${col(btn('kids-rules-accept','J’accepte les conditions','btn-primary kr-gated','id="kr-accept" disabled'))}`);
+    return wrap(`<h3>C’est accepté, merci!</h3><p style="font-size:14px;line-height:1.55;">Votre enfant recevra son autocollant de plus à son prochain cours. Vous pouvez relire les conditions en tout temps dans « Mon compte ».</p>
+      ${col(btn('kids-rules-finish', p.pendingBooking ? 'Continuer ma réservation' : 'Fermer'))}`);
+  }
   // Tous les profils d'un compte (soi-même + enfants) qui n'ont pas encore signé — utilisé pour
   // le message dans "Mon compte" et pour le rappel par courriel.
   function accountProfilesMissingConsent(acct){
@@ -5717,6 +5797,10 @@
     const acct = state.studentSession ? findStudentAccount(state.studentSession.email) : null;
     return !!(acct && (acct.familyMembers||[]).length);
   }
+  // Avis fermé : une petite ligne reste pour le rouvrir (22 déc. 2026).
+  function priceReopenHtml(action, label){
+    return `<div style="max-width:480px;margin:0 auto 14px;text-align:center;"><button type="button" class="small-btn" data-action="${action}" style="min-height:40px;padding:8px 16px;">${label}</button></div>`;
+  }
   function parentTrainsToo(){
     const e = state.studentSession ? String(state.studentSession.email||'').toLowerCase() : '';
     return !!e && (state.data.memberships||[]).some(m=>String(m.studentEmail||'').toLowerCase()===e && !m.profileId && m.status==='active' &&
@@ -5728,7 +5812,7 @@
     const sub = l=>both ? `<div style="font-size:12px;font-weight:600;color:var(--amber);padding:10px 0 2px;">${l}</div>` : '';
     const phase = parentPricePhase();
     if(!phase) return '';
-    try{ if(localStorage.getItem(PARENT_PRICE_LS+phase)==='1') return ''; }catch(e){}
+    try{ if(localStorage.getItem(PARENT_PRICE_LS+phase)==='1') return priceReopenHtml('reopen-parent-price-banner', 'Voir les nouveaux prix'); }catch(e){}
     const n = priceBannerDaysLeft();
     const btn = 'border-radius:0;padding:10px 14px;font-family:var(--font-d);text-transform:uppercase;letter-spacing:.06em;font-size:13px;cursor:pointer;';
     const row = (l, a, b)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span>${l}</span><span><strong>${a}</strong> <span style="color:var(--chalk-dim);">→ ${b}</span></span></div>`;
@@ -5743,17 +5827,17 @@
       return box(n<=1 ? 'Dernier jour' : 'Plus que '+n+' jours', both ? 'Nos prix changent' : 'Les prix des cours d’enfants changent',
         `<p style="font-size:13.5px;line-height:1.5;margin:0 0 10px;">Jusqu’au 31 décembre, tu peux encore acheter ${both ? 'ton abonnement et celui de ton enfant au prix actuel. Chacun commencera au premier cours.' : 'l’abonnement de ton enfant au prix actuel. Il commencera à son premier cours.'}</p>
         <div style="border-top:1px solid var(--border);">${sub('Pour ton enfant')}${row('Enfant · 1 cours','20 $','25 $')}${row('Enfant · 1 mois','120 $','150 $')}${row('Enfant · 1 an','1 035 $','1 290 $')}${both ? sub('Pour toi')+row('BJJ adulte · 1 mois','145 $','165 $')+row('BJJ adulte · 1 an','1 245 $','1 415 $')+row('Tout illimité · 1 an','1 480 $','1 615 $') : ''}</div>
-        ${wrap(why(both ? 'Pourquoi (cours d’enfants)' : 'Pourquoi les prix changent')+`<button type="button" data-action="browse-plans" style="background:var(--amber);color:var(--ink);border:0;${btn}">Voir les formules</button>`+close)}`);
+        ${wrap(why('Pourquoi les prix changent')+`<button type="button" data-action="browse-plans" style="background:var(--amber);color:var(--ink);border:0;${btn}">Voir les formules</button>`+close)}`);
     }
     return box('Cours d’enfants', 'Les prix ont changé',
       `<p style="font-size:13.5px;line-height:1.5;margin:0 0 10px;">Un cours est à 25 $ et un mois, à 150 $. L’abonnement déjà payé de ton enfant ne change pas. Si le prix est un frein, appelle Amélie au <a href="tel:4388699187" style="color:inherit;white-space:nowrap;">438-869-9187</a>.</p>
-      ${wrap(why(both ? 'Pourquoi (cours d’enfants)' : 'Pourquoi les prix ont changé')+close)}`);
+      ${wrap(why('Pourquoi les prix ont changé')+close)}`);
   }
   function priceBannerHtml(opts){
     opts = opts || {};
     if(!opts.compact && !isManagerContext() && hasChildAccount()) return parentPriceBannerHtml();
     if(!priceBannerActive() || isManagerContext()) return '';
-    if(!opts.compact){ try{ if(localStorage.getItem(PRICE_BANNER_LS)==='1') return ''; }catch(e){} }
+    if(!opts.compact){ try{ if(localStorage.getItem(PRICE_BANNER_LS)==='1') return priceReopenHtml('reopen-price-banner', 'Voir les nouveaux prix'); }catch(e){} }
     const n = priceBannerDaysLeft();
     const kicker = n<=1 ? 'Dernier jour' : 'Plus que '+n+' jours';
     const row = (l, a, b)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span>${l}</span><span><strong>${a}</strong> <span style="color:var(--chalk-dim);">→ ${b}</span></span></div>`;
@@ -7527,8 +7611,23 @@ function tkDrawStar(cv, ang, label){
   }
 
 
+  // Lien de la page parents (kossmtl.ca/app/?regles=1) : ouvre les conditions dès que le parent est connecté.
+  let kidsRulesLink = false;
+  try{
+    const u = new URL(window.location.href);
+    if(u.searchParams.get('regles')==='1'){ kidsRulesLink = true; u.searchParams.delete('regles'); window.history.replaceState(null, '', u.pathname + u.search + u.hash); }
+  }catch(err){}
+  function followKidsRulesLink(){
+    if(!kidsRulesLink || !state.data || state.modal || !state.studentSession || isManagerContext()) return;
+    const acct = findStudentAccount(state.studentSession.email); if(!acct) return;
+    kidsRulesLink = false;
+    if(!(acct.familyMembers||[]).length){ setTimeout(()=>showToast('Ajoute d’abord ton enfant dans « Gérer mon compte ».'), 0); return; }
+    const done = !!kidsRulesRecord(acct.email), pr = state.kidsRulesProgress || {};
+    state.modal = {type:'kids-rules', payload:{step: done ? 'view' : (pr.read ? 'quiz' : 'intro'), i: pr.i||0, tried:[], done:false, pendingBooking:null}};
+  }
   function render(){
     settleClassPayments();
+    try{ followKidsRulesLink(); }catch(err){ console.error('Conditions enfants:', err); }
     try{ applyFirstClassStarts(); }catch(err){ console.error('Premier cours:', err); }
     try{ if(state.data && applyPrices2027IfDue()){ const pp = persist(); if(pp && pp.catch) pp.catch(()=>{}); } }catch(err){ console.error('Prix 2027:', err); }
     const app = document.getElementById('app');
@@ -7581,6 +7680,14 @@ function tkDrawStar(cv, ang, label){
           </div>
         `;
       }
+    }
+
+    if(!hideHeader && state.studentSession && !isManagerContext() && parentNeedsKidsRules(findStudentAccount(state.studentSession.email))){
+      inner += `
+        <div style="margin:10px 14px 0;background:rgba(147,180,143,0.14);border:1px solid var(--sage);border-radius:8px;padding:10px 12px;">
+          <p style="font-size:13px;margin:0 0 8px;color:var(--chalk);"><strong>Conditions des cours d’enfants à lire</strong>, avec un petit questionnaire. À faire une seule fois, nécessaire pour réserver un cours à ton enfant.</p>
+          <div class="btn-row" style="margin:0;"><button class="small-btn" data-action="kids-rules-open" style="background:var(--sage);border-color:var(--sage);color:var(--ink);">${state.kidsRulesProgress ? 'Continuer' : 'Lire et répondre'}</button></div>
+        </div>`;
     }
 
     inner += '<div class="content">';
@@ -8309,6 +8416,9 @@ function tkDrawStar(cv, ang, label){
           ${(acct.familyMembers||[]).map(f=>`<button class="btn btn-secondary" data-action="goto-notebook" data-profile="${f.id}">${notebookLockedFor(acct.email, f.id) ? '🔒 ' : ''}Carnet de ${escapeHtml(f.name)}</button>`).join('')}
         </div>
 
+        ${kidsRulesRecord(acct.email) ? `<label style="margin-top:14px;">Conditions des cours d’enfants</label>
+        <p class="muted" style="color:var(--chalk-dim);font-size:12px;margin-bottom:6px;">Acceptées le ${new Date(kidsRulesRecord(acct.email).signedAt).toLocaleDateString('fr-CA')}.</p>
+        <div class="btn-row"><button class="small-btn" data-action="kids-rules-open" data-view="1">Relire les conditions</button></div>` : ''}
         <div class="btn-row" style="margin-top:8px;">
           <button class="small-btn" data-action="open-message-coach" data-profile="">💬 Message à un coach</button>
           ${(acct.familyMembers||[]).map(f=>`<button class="small-btn" data-action="open-message-coach" data-profile="${f.id}">💬 Message à un coach — pour ${escapeHtml(f.name)}</button>`).join('')}
@@ -9559,6 +9669,16 @@ function tkDrawStar(cv, ang, label){
           reqs.length ? 'var(--amber)' : null, reqs.length ? 'var(--amber)' : null, reqs.length > 0);
       })()}`;
 
+    S.kidsRules = (()=>{
+      const pend = kidsRulesPending(), ok = kidsRulesAccepted(), dt = ts=>new Date(ts).toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric'});
+      if(!pend.length && !ok.length) return '';
+      return adminCard('kids-rules', `Conditions des cours d’enfants — ${ok.length} accepté${ok.length>1?'s':''}, ${pend.length} en attente`, `
+        <p class="muted" style="color:var(--chalk-dim);">Les parents lisent les conditions et répondent au questionnaire avant de réserver un cours d’enfants. L’acceptation vaut pour tous leurs enfants.</p>
+        ${pend.length ? `<h4 style="margin:14px 0 6px;">Pas encore accepté (${pend.length})</h4><table><tr><th>Parent</th><th>Enfants</th></tr>${pend.map(a=>`<tr><td>${escapeHtml(a.name||'')}<br><span class="muted" style="font-size:11px;">${escapeHtml(a.email)}</span></td><td>${escapeHtml(kidsRulesNames(a.email))}</td></tr>`).join('')}</table>` : ''}
+        ${ok.length ? `<h4 style="margin:14px 0 6px;">Accepté (${ok.length})</h4><table><tr><th>Parent</th><th>Enfants</th><th>Autocollant</th></tr>${ok.map(c=>`<tr><td>${escapeHtml(c.signerName||c.email||'')}<br><span class="muted" style="font-size:11px;">le ${dt(c.signedAt)}</span></td><td>${escapeHtml(kidsRulesNames(c.email))}</td><td><button class="small-btn" data-action="kids-rules-sticker" data-id="${escapeHtml(c.id)}">${c.stickerGivenAt ? '✓ Remis' : 'Marquer remis'}</button></td></tr>`).join('')}</table>` : ''}
+      `);
+    })();
+
     S.consent = `${(()=>{
         const needReminder = accountsNeedingConsentReminder();
         if(!needReminder.length) return '';
@@ -9958,7 +10078,7 @@ function tkDrawStar(cv, ang, label){
     const archives = [S.arc1, SH.archive].filter(Boolean).join('');
 
     const cats = [
-      {key:'eleves', label:'Élèves', cards:[S.students, S.bookings, S.intro, S.consent, S.inactivity, S.deleted]},
+      {key:'eleves', label:'Élèves', cards:[S.students, S.bookings, S.intro, S.kidsRules, S.consent, S.inactivity, S.deleted]},
       {key:'argent', label:'Argent', cards:[...openTemp(true), S.pending, S.owed, S.overdue, S.unpaid, S.plans, S.reports]},
       {key:'cours', label:'Cours', cards:[...openTemp(false), S.classes, S.categories]},
       {key:'messages', label:'Messages', cards:[SH.flagged, SH.moderation, SH.inbox, S.attNotes, S.bugs, archives ? adminCard('archives', 'Archives', archives) : '']},
@@ -9974,6 +10094,7 @@ function tkDrawStar(cv, ang, label){
       [overdueInstallments.length, 'Versements en retard', 'argent', 'overdue-installments'],
       [unpaidAttendance.length, 'Présences sans abonnement', 'argent', 'unpaid-attendance'],
       [accountsNeedingConsentReminder().length, 'Consentements non signés', 'eleves', 'consent-reminders'],
+      [kidsRulesAccepted().filter(c=>!c.stickerGivenAt).length, 'Autocollants promis aux enfants (questionnaire)', 'eleves', 'kids-rules'],
       [inactivityRows().filter(r=>r.status==='approval_requested').length, 'Demandes pour garder un compte inactif', 'eleves', 'inactivity'],
       [pendingModerationSharedItems().length, 'Notes anonymes à approuver', 'messages', 'shared-moderation'],
       [mgrNow ? receivedItemsForManager(mgrNow.id).length : 0, 'Notes reçues pour toi', 'messages', 'shared-inbox'],
@@ -10846,6 +10967,8 @@ function tkDrawStar(cv, ang, label){
         </div>
       `;
       }
+    } else if(m.type === 'kids-rules'){
+      html = kidsRulesModalHtml(m.payload);
     } else if(m.type === 'consent-required'){
       const {pendingBooking} = m.payload;
       const acctCR = findStudentAccount(pendingBooking.email);
@@ -13306,6 +13429,17 @@ function tkDrawStar(cv, ang, label){
         });
       }
     }
+    if(m.type === 'kids-rules'){
+      const box = backdrop.querySelector('#kr-doc'), next = backdrop.querySelector('#kr-next');
+      if(box && next){
+        const unlock = ()=>{ next.disabled = false; const s = backdrop.querySelector('#kr-status'); if(s){ s.textContent = 'Lecture terminée'; s.style.color = 'var(--sage)'; } };
+        if(box.scrollHeight <= box.clientHeight + 4) unlock();
+        else box.addEventListener('scroll', ()=>{ if(box.scrollTop + box.clientHeight >= box.scrollHeight - 20) unlock(); });
+      }
+      const ck = backdrop.querySelector('#kr-check'), sg = backdrop.querySelector('#kr-sign'), ac = backdrop.querySelector('#kr-accept');
+      if(ck && sg && ac){ const f = ()=>{ ac.disabled = !(ck.checked && sg.value.trim().length>1); }; ck.addEventListener('change', f); sg.addEventListener('input', f); }
+      const go = backdrop.querySelector('#kr-go'); if(go){ try{ go.scrollIntoView({block:'nearest'}); }catch(err){} }
+    }
     if(m.type === 'sign-consent'){
       // S48 (23 sept, "la lecture est obligatoire") : les cases à cocher, le champ de signature
       // et le bouton de soumission (tous marqués .cs-gated, `disabled` au départ dans le HTML)
@@ -15482,6 +15616,14 @@ function tkDrawStar(cv, ang, label){
       try{ localStorage.setItem(PRICE_BANNER_LS, '1'); }catch(err){}
       render();
     }
+    else if(action==='reopen-parent-price-banner'){
+      try{ localStorage.removeItem(PARENT_PRICE_LS+parentPricePhase()); }catch(err){}
+      render();
+    }
+    else if(action==='reopen-price-banner'){
+      try{ localStorage.removeItem(PRICE_BANNER_LS); }catch(err){}
+      render();
+    }
     else if(action==='close-parent-price-banner'){
       try{ localStorage.setItem(PARENT_PRICE_LS+parentPricePhase(), '1'); }catch(err){}
       render();
@@ -15860,6 +16002,59 @@ function tkDrawStar(cv, ang, label){
         resultsEl.innerHTML = `<p style="font-size:12.5px;color:${fail?'var(--coral)':'var(--sage)'};margin:6px 0 10px;">${ok} courriel${ok>1?'s':''} envoyé${ok>1?'s':''}${fail?`, ${fail} échec${fail>1?'s':''}`:''}.</p>`;
       }
       showToast(fail ? `${ok} envoyés, ${fail} échecs.` : `${ok} rappel(s) de consentement envoyé(s) !`);
+    }
+    else if(action==='kids-rules-open'){ openKidsRules(null, e.currentTarget.dataset.view==='1'); }
+    else if(action==='kids-rules-read'){
+      const p = state.modal.payload; p.back = e.currentTarget.dataset.back==='1'; p.step = 'read'; render();
+    }
+    else if(action==='kids-rules-read-done'){
+      const p = state.modal.payload;
+      if(p.back){ p.back = false; p.step = 'quiz'; p.tried = []; p.done = false; }
+      else p.step = 'joke';
+      render();
+    }
+    else if(action==='kids-rules-start'){
+      const p = state.modal.payload; p.step = 'quiz'; p.tried = []; p.done = false;
+      state.kidsRulesProgress = {read:true, i:p.i};   // si la fenêtre est fermée, on reprend à la même question
+      render();
+    }
+    else if(action==='kids-rules-answer'){
+      const p = state.modal.payload, q = KIDS_QUIZ[p.i], k = +e.currentTarget.dataset.k;
+      if(q.ok<0 || k===q.ok){ p.done = true; p.pick = k; } else p.tried.push(k);
+      render();
+    }
+    else if(action==='kids-rules-next'){
+      const p = state.modal.payload; p.tried = []; p.done = false;
+      if(p.i < KIDS_QUIZ.length-1){ p.i++; state.kidsRulesProgress = {read:true, i:p.i}; } else p.step = 'sign';
+      render();
+    }
+    else if(action==='kids-rules-accept'){
+      const btn = e.currentTarget, p = state.modal.payload;
+      const acct = findStudentAccount(p.pendingBooking ? p.pendingBooking.email : (state.studentSession && state.studentSession.email));
+      const sig = (document.getElementById('kr-sign').value||'').trim();
+      if(!acct){ showToast('Session expirée, reconnecte-toi.'); return; }
+      if(!document.getElementById('kr-check').checked || sig.length<2) return;
+      btn.disabled = true; btn.textContent = 'Enregistrement…';
+      const rec = {id: uid(), ownerKey: kidsRulesKey(acct.email), kind:'regles-enfants', rulesVersion: KIDS_RULES_VERSION, email: acct.email, signerName: acct.name, signatureText: sig, signedAt: Date.now()};
+      (state.data.consents = state.data.consents||[]).push(rec);
+      try{ await persist(); }
+      catch(err){
+        state.data.consents = state.data.consents.filter(c=>c.id!==rec.id);
+        btn.disabled = false; btn.textContent = 'J’accepte les conditions';
+        throw err;
+      }
+      state.kidsRulesProgress = null;
+      p.step = 'done'; render();
+    }
+    else if(action==='kids-rules-finish'){
+      const pb = state.modal.payload.pendingBooking;
+      state.modal = null; closeModalDom();
+      if(pb) await proceedBooking(pb.classId, pb.dateIso, pb.name, pb.email, pb.isDuplicateConfirmed, pb.profileId, pb.membershipId);
+      else render();
+    }
+    else if(action==='kids-rules-sticker'){
+      const rec = (state.data.consents||[]).find(c=>c.id===e.currentTarget.dataset.id);
+      if(rec){ if(rec.stickerGivenAt) delete rec.stickerGivenAt; else rec.stickerGivenAt = Date.now(); await persist(); render(); }
     }
     else if(action==='open-sign-consent'){
       const csEmail = e.currentTarget.dataset.email;

@@ -57,6 +57,8 @@ h3{font-size:15px;font-weight:600;margin:26px 0 6px;} p{margin-bottom:14px;} ul{
 .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:6px;padding-top:18px;border-top:1px solid;} dt{font-size:12px;text-transform:uppercase;letter-spacing:.08em;opacity:.65;} dd{font-weight:500;font-size:20px;line-height:1.3;} .facts div:last-child dd{font-size:14px;}
 .dark .facts{border-color:#44454c;} .dark .facts dd{color:#FFFBF8;} .pale .facts{border-color:#DAD6CC;}
 
+.duo{display:grid;gap:22px;} .part h3{margin-top:0;font-size:17px;} .part.enfant{background:#E9EEDD;border-left:4px solid #8FA06F;padding:22px 24px 10px;} .pale .part.enfant p{color:#33402a;font-size:17.5px;line-height:1.6;}
+
 .prix{background:#FBFAF7;color:#28292E;padding:18px 0 34px;} .prix h2{font-size:21px;font-weight:600;margin:0 0 10px;line-height:1.3;} .prix p,.prix li{font-size:16px;line-height:1.65;margin:0 0 12px;} .prix h3{font-size:18px;font-weight:800;margin:26px 0 8px;} .prix h4{font-size:16px;font-weight:800;margin:20px 0 4px;} .prix a{color:inherit;} .prix summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid #28292E;padding:13px 18px;font-weight:600;font-size:16px;} .prix details>div{padding:18px 0 0;}
 
 footer{background:#FBFAF7;border-top:1px solid #E4DFD5;padding:34px 0 60px;font-size:13.5px;color:#777;} footer .inner{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;} footer a{text-decoration:none;}
@@ -73,10 +75,6 @@ html:not(.p27) [data-prix="apres"]{display:none!important}html.p27 [data-prix="a
   <div class="alert" data-until="2027-01-13">
     <div class="l1"><strong>Vacances de Noël :</strong> pause des cours pour enfants</div>
     <div class="l2">Le dernier cours pour enfants est le mercredi 16 décembre. Les cours reprennent le mercredi 13 janvier 2027. Les abonnements enfants sont prolongés de 1 mois.</div>
-  </div>
-  <div class="alert" data-until="2026-10-03" data-date="2026-10-03">
-    <div class="l1"><strong>Samedi 3 octobre :</strong> Kids Essentials (10 h)</div>
-    <div class="l2">Cours annulé en raison de la compétition au centre Pierre-Charbonneau.</div>
   </div>
 </div>
 
@@ -117,9 +115,10 @@ html:not(.p27) [data-prix="apres"]{display:none!important}html.p27 [data-prix="a
 </div></details></div></section>
 
 <section class="band dark" id="obligatoire"><details open><summary><span class="n">01</span><span class="t">À lire obligatoirement</span><span class="chev"></span></summary><div class="body">
-<div class="note peach"><b>À lire une seule fois.</b> Cette page contient beaucoup d'informations, j'en conviens. Je vous prie de la lire à tête reposée, <b>une seule fois</b>. Les instructions pour confirmer que vous acceptez ces conditions se trouvent à la toute fin de cette section.</div>
 <p>Chers parents, je tiens tout d'abord à vous remercier pour votre confiance.</p>
-  <p>Je débute en vous disant que vos enfants seront traités comme les miens lors de chacune de leurs visites. En revanche, afin de pouvoir leur accorder toute l'attention que chacun d'entre eux mérite en fonction de leurs besoins respectifs, j'aurai besoin de votre aide et de votre entière collaboration.</p>
+  <p>Je sais que votre temps est précieux et que vous avez déjà beaucoup de choses à lire. Mais vous allez me confier votre enfant dans un sport de combat, quand même. Alors il faut lire ce texte à tête reposée, <b>une seule fois</b>, puis répondre au questionnaire dans l'application.</p>
+  <p>Je sais, c'est long et c'est plate à lire. Si ça peut vous consoler, ç'a été aussi plate à écrire. Vous allez peut-être m'haïr un peu à la fin, mais c'est pour le bien de tout le monde.</p>
+  <p>Sachez d'abord que vos enfants seront traités comme les miens lors de chacune de leurs visites. En revanche, afin de pouvoir leur accorder toute l'attention que chacun d'entre eux mérite en fonction de leurs besoins respectifs, j'aurai besoin de votre aide et de votre entière collaboration.</p>
   <p>Voici donc un petit aide-mémoire pour nous aider à bien collaborer.</p>
 
   <h3>Inscription et présence</h3>
@@ -130,11 +129,11 @@ html:not(.p27) [data-prix="apres"]{display:none!important}html.p27 [data-prix="a
 
   <h3>Arrivée et vestiaire</h3>
   <ul>
-    <li>Vous devez toujours utiliser la porte de devant. Elle sera débarrée 15 minutes avant le cours.</li>
+    <li>Vous devez toujours utiliser la porte du café, à l'avant, pour entrer comme pour sortir. Elle sera débarrée 15 minutes avant le cours.</li>
     <li>Dès votre arrivée, tout le monde doit enlever ses chaussures/bottes avant de quitter les tapis d'entrée. Rangez les chaussures/bottes sous les bancs.</li>
     <li>Merci de passer au vestiaire à l'arrière pour déshabiller vos enfants et ranger leurs vêtements dans un casier.</li>
-    <li>Vous, parents, pouvez accrocher vos manteaux dans le vestiaire de l'entrée du café. Je répète : seulement les manteaux des parents qui restent dans la portion café pendant le cours doivent être accrochés dans le vestiaire du café.</li>
-    <li>Lors de votre départ, habillez vos enfants hors des tapis d'entrée svp, et quittez toujours par la porte du café même si la porte de côté est débarrée.</li>
+    <li>Seuls les parents qui restent dans la portion café pendant le cours peuvent accrocher leur manteau dans le vestiaire du café.</li>
+    <li>Lors de votre départ, habillez vos enfants hors des tapis d'entrée svp, et quittez par la porte du café, même si la porte de côté est débarrée.</li>
   </ul>
 
   <h3>Nourriture</h3>
@@ -145,53 +144,82 @@ html:not(.p27) [data-prix="apres"]{display:none!important}html.p27 [data-prix="a
   <p>Vos enfants doivent aussi aller aux toilettes avant de commencer le cours. J'insiste sur ce point et sur celui qui vient : je vous invite à aller aux toilettes avec eux afin de leur apprendre les règles d'hygiène de base (ou à vérifier après leur passage pour les plus grands).</p>
   <p>Comme c'est ma fille et moi qui nettoyons les toilettes, nous vous demandons votre entière collaboration afin de les garder propres. Pas de pipi sur la toilette ni à côté. Si votre enfant fait un dégât, c'est à vous de l'encourager à ramasser derrière lui. Votre enfant doit aussi se laver les mains avant de quitter la salle de bain. Le papier à main doit être jeté dans la poubelle, pas à côté et surtout jamais dans les toilettes.</p>
   <p>Comme je disais au début, vos enfants seront traités comme les miens, et je n'ai jamais nettoyé la salle de bain derrière ceux-ci. Ils ont appris très tôt à ramasser leurs dégâts et ils ont réussi. Comme mes enfants ne sont ni plus ni moins intelligents que les vôtres, je suis confiante que vous pourrez leur apprendre à laisser nos toilettes propres.</p>
-  <p>Merci de faire un suivi avec eux de façon sporadique sur la propreté des toilettes.</p>
+  <p>Petite parenthèse, puisque vous lisez encore : le questionnaire prend environ 2 minutes. On devait s'assurer que tout le monde lise! On vous demandera donc quelle est ma technique préférée. C'est le passage du paresseux. Non, je ne peux pas vous le montrer ici. Si vous voulez l'apprendre, c'est dans les cours pour adultes que ça se passe!</p>
 
   <h3>Présence des parents pendant le cours</h3>
   <ul>
-    <li>Vous êtes fortement encouragés à quitter pendant le cours, du moins jusqu'à ce que j'aie réussi à établir une relation de confiance avec votre (vos) enfant(s). Il est plus facile pour moi d'interagir avec eux sans la présence des parents — je peux ainsi voir les réels défis auxquels nous serons confrontés dans l'avenir. Sachez que vos enfants sont toujours plus autonomes et plus matures lorsque vous êtes absents. Lorsque nous aurons établi une routine qui fonctionne, je vous en informerai et vous pourrez rester dans la section café. Merci de garder l'espace café propre et de ramasser avant de quitter.</li>
+    <li>Je comprends que vous aimeriez rester pendant le cours de vos enfants. Par contre, jusqu'à ce que j'aie réussi à établir une relation de confiance avec eux, vous devrez quitter. Il est plus facile pour moi d'interagir avec eux sans la présence des parents — je peux ainsi voir les réels défis auxquels nous serons confrontés dans l'avenir. Sachez que vos enfants sont toujours plus autonomes et plus matures lorsque vous êtes absents. Lorsque nous aurons établi une routine qui fonctionne, je vous en informerai et vous pourrez alors rester dans la section café. Merci de garder l'espace café propre et de ramasser avant de quitter.</li>
     <li>Vous ne pouvez par contre pas rester avec d'autres enfants en bas âge, ceci pourrait perturber le cours.</li>
     <li>Je vous demande d'ailleurs de ne pas déranger le cours et de ne pas intervenir pendant celui-ci. Si mes méthodes d'enseignement ou d'intervention ne vous conviennent pas, nous en parlerons en privé à la fin du cours, lorsque tout le monde aura quitté.</li>
     <li>J'aimerais aussi que, lorsque je m'adresse à votre enfant, vous ne lui parliez pas en même temps. Essayons, ensemble, de ne pas le submerger d'informations.</li>
   </ul>
 
+  <h3>Pendant que votre enfant est au cours</h3>
+  <ul>
+    <li>Gardez votre téléphone ouvert et restez joignable pendant toute la durée du cours. Assurez-vous que le téléphone du contact d'urgence, dans le profil de votre enfant sur l'application, est toujours à jour.</li>
+    <li>Soyez de retour à l'heure à laquelle le cours se termine. Si le cours n'est pas encore fini à votre arrivée, attendez dans la section café jusqu'à la fin.</li>
+    <li>Si quelqu'un d'autre que vous vient chercher votre enfant, dites-moi son nom avant le cours. Je ne laisserai pas partir votre enfant avec une personne dont vous ne m'avez pas parlé.</li>
+  </ul>
+
+  <h3>Enfant malade ou blessé</h3>
+  <ul>
+    <li>Si votre enfant est malade (fièvre, vomissements, toux importante), s'il est en voie de tomber malade ou s'il a été en contact avec un virus (gastro, rhume, grippe ou autre), gardez-le à la maison. C'est la même chose s'il a une infection de la peau. Il pourra revenir quand il ne sera plus contagieux.</li>
+    <li>Au Jiu-Jitsu, les enfants sont en contact étroit et partagent les mêmes tapis : ça se transmet vite. Mon bébé est lui aussi sur les tatamis. Je compte sur vous.</li>
+    <li>Si votre enfant est blessé, il doit être guéri avant de revenir au cours.</li>
+  </ul>
+
   <h3>Communication</h3>
-  <p>Je tiens à vous assurer que j'ai pleinement confiance en ma capacité à garder le contrôle de ma classe sans votre aide. Par contre, soyez rassurés : vous serez toujours informés sporadiquement de la progression de vos enfants. Je vous aviserai de la façon dont ils se comportent en classe et vous serez aussi informés des méthodes que j'utilise avec eux afin de les aider à vivre une expérience de Jiu-Jitsu positive. Et si jamais j'ai besoin que nous travaillions ensemble sur des sujets en particulier, je vous en ferai part. N'ayez crainte, toute situation qui mérite votre attention vous sera communiquée. Pour le reste, partez la conscience tranquille, je m'en occupe.</p>
-  <p>Ceci étant dit, n'hésitez jamais, vous aussi, à me fournir toute information que vous jugez pertinente au sujet de vos enfants.</p>
-  <p>J'en profite pour vous dire que ma porte est toujours ouverte en cas de besoin. Vous faites désormais partie de la grande famille K-OSS, et notre communauté se soutient mutuellement.</p>
-  <p>N'hésitez pas à m'écrire ou à venir me voir pour toute question ou commentaire.</p>
+  <p>Je vous tiendrai au courant de la progression de vos enfants, de leur comportement en classe et des méthodes que j'utilise avec eux pour qu'ils vivent une expérience de Jiu-Jitsu positive. Si j'ai besoin que nous travaillions ensemble sur un sujet en particulier, je vous en ferai part. Pour le reste, j'ai pleinement confiance en ma capacité à garder le contrôle de ma classe sans votre aide : partez la conscience tranquille, je m'en occupe.</p>
+  <p>N'hésitez jamais, vous aussi, à me fournir toute information que vous jugez pertinente au sujet de vos enfants. Ma porte est toujours ouverte, pour une question, un commentaire ou un besoin. Vous faites désormais partie de la grande famille K-OSS, et notre communauté se soutient mutuellement.</p>
 
   <h3>Informations pour les uniformes (GI)</h3>
-  <p>Vous devez vous procurer un kimono (GI) pour votre enfant. Les dates, les tarifs, la consigne et la location sont dans la section « <a href="#gi">Le retour des cours en kimono</a> » plus bas.</p>
+  <p>Vous devez vous procurer un kimono (GI) pour votre enfant. Les tarifs, la consigne et la location sont dans la section « <a href="#gi">Cours en kimono</a> » plus bas.</p>
 
   <h3>Informations sur les types de cours</h3>
   <p>Deux types de cours sont affichés sur l'horaire : Skills et Essentials.</p>
-  <p>Essentials couvre les concepts de base de façon large et simple, pour bien comprendre les fondations du Jiu-Jitsu. Skills, c'est plus pointu : on prend un seul mouvement ou une seule position et on le travaille en profondeur. Les classes de Skills contiennent donc plus d'indications et de contraintes au niveau des jeux et des objectifs attendus, c'est pourquoi il est réservé en priorité aux enfants de plus de 8 ans d'âge et de plus de 6 mois d'expérience de Jiu-Jitsu.</p>
-  <p>Les enfants de plus de 8 ans d'âge et de plus de 6 mois d'expérience de Jiu-Jitsu peuvent donc participer à tous les cours. Les enfants pour qui ces critères ne sont pas encore atteints sont encouragés à venir les lundis et samedis au cours d'Essentials. Ceci étant dit, si votre enfant a moins de 8 ans, vous devez communiquer avec moi. Je vous indiquerai s'il ou elle peut participer au cours de Skills du mercredi. Je peux faire des exceptions en fonction du niveau de jiu-jitsu et du niveau de compréhension de chaque enfant.</p>
+  <p>Essentials couvre les concepts de base de façon large et simple, pour bien comprendre les fondations du Jiu-Jitsu. Skills, c'est plus pointu : on prend un seul mouvement ou une seule position et on le travaille en profondeur. Les classes de Skills contiennent donc plus d'indications et de contraintes au niveau des jeux et des objectifs attendus.</p>
+  <p>Skills est réservé en priorité aux enfants de plus de 8 ans qui ont plus de 6 mois d'expérience; ils peuvent participer à tous les cours. Les autres sont encouragés à venir à Essentials, les lundis et samedis. Si votre enfant a moins de 8 ans, communiquez avec moi : je peux faire des exceptions pour le Skills du mercredi, selon son niveau de jiu-jitsu et de compréhension.</p>
 
-  <h3>Informations pour les cahiers de progression</h3>
-  <p data-prix="avant">Vous devez acheter un cahier de progression à votre enfant. Le prix du cahier est de 25 $. Ce prix inclut les ceintures lors de leur graduation et les autocollants qui seront remis à vos enfants tout au long de leur progression.</p><p data-prix="apres">Chaque enfant reçoit un cahier de progression, <b>gratuitement</b>. Il inclut les ceintures lors de leur graduation et les autocollants qui seront remis à vos enfants tout au long de leur progression.</p>
-
-<div class="action"><div class="atext"><span class="step">Dernière étape</span><p><b>Pour que votre enfant puisse participer aux cours, vous devez m'envoyer un courriel indiquant que vous acceptez ces conditions.</b> Dans ce courriel, merci d'inscrire votre <b>nom complet</b> et le <b>nom complet</b> de votre enfant (ou de chacun de vos enfants).</p></div><a class="bigbtn" href="mailto:kossmtl@gmail.com?subject=J%27accepte%20les%20conditions%20%E2%80%94%20cours%20d%27enfants&body=Bonjour%20Am%C3%A9lie%2C%0A%0AJ%27ai%20lu%20les%20informations%20pour%20les%20cours%20d%27enfants%20et%20j%27accepte%20les%20conditions.%0A%0AMon%20nom%20complet%20%3A%20%0ANom%20complet%20de%20mon%20enfant%20%28ou%20de%20mes%20enfants%29%20%3A%20%0A%0AMerci%21">J'accepte les conditions <i>→</i></a></div>
-<p style="margin:16px 0 0;font-size:14px;">Ou écrivez-moi directement à <a href="mailto:kossmtl@gmail.com" data-field-href="courriel" data-field-href-type="mailto" data-field="courriel">kossmtl@gmail.com</a>.</p>
+<div class="action"><div class="atext"><span class="step">Dernière étape</span><p><b>Pour que votre enfant puisse participer aux cours, vous devez accepter ces conditions dans l'application.</b> Connectez-vous à votre compte et répondez à quelques questions. C'est à faire une seule fois, même si vous avez plusieurs enfants.</p></div><a class="bigbtn" href="https://kossmtl.ca/app/?regles=1" target="_blank" rel="noopener">Accepter dans l'application <i>→</i></a></div>
+<p style="margin:16px 0 0;font-size:14px;">Une question? Écrivez-moi à <a href="mailto:kossmtl@gmail.com" data-field-href="courriel" data-field-href-type="mailto" data-field="courriel">kossmtl@gmail.com</a>.</p>
 </div></details></section>
-<section class="band pale" id="mindbody"><details><summary><span class="n">02</span><span class="t">Avant le 15 octobre : transfert de votre abonnement MINDBODY</span><span class="chev"></span></summary><div class="body">
-<p>Sous peu, Mindbody ne sera plus utilisé pour réserver vos cours chez K-OSS. Nous passons à une nouvelle plateforme, et il est essentiel que vous <b>transfériez votre compte avant la mi-octobre</b> pour ne pas perdre votre abonnement.</p>
-<p>Voici comment faire, c'est simple :</p>
-<ol class="steps"><li>Créez-vous un nouveau compte sur notre nouvelle application : <a href="https://kossmtl.ca/app/" target="_blank" rel="noopener">https://kossmtl.ca/app/</a></li>
-<li>Une fois votre compte créé, dans l'application, cliquez sur l'onglet « Bug et suggestions » en haut à droite et envoyez-moi un message disant : <b>« Je me suis créé un compte, merci de transférer mon abonnement. »</b></li>
-<li>Prévoyez 24 h pour que le transfert de votre abonnement soit complété.</li></ol>
-<a class="bigbtn" href="https://kossmtl.ca/app/" target="_blank" rel="noopener">Créer mon compte sur la nouvelle application <i>→</i></a>
-<p style="margin-top:26px;">Après le transfert, vous devrez réserver vos cours et gérer vos abonnements directement sur la nouvelle plateforme. Votre compte K-OSS sur Mindbody sera ensuite désactivé.</p>
-<div class="note peach"><b>Un point important.</b> Si, à la date de fermeture de K-OSS sur Mindbody (mi-octobre), vous n'avez pas transféré votre abonnement, il me sera malheureusement impossible de le récupérer par la suite. C'est une limitation de Mindbody sur laquelle je n'ai aucun contrôle.</div>
-<p>Je compte donc sur votre collaboration pour effectuer ce transfert le plus tôt possible. N'hésitez pas à me contacter si vous avez des questions.</p>
-<p>Merci beaucoup !</p>
+<section class="band pale" id="cahier"><details open><summary><span class="n">02</span><span class="t">Le cahier de progression</span><span class="chev"></span></summary><div class="body">
+<div class="duo">
+<div class="part"><h3>Pour vous, les parents</h3>
+<p>Je remets un cahier de progression à votre enfant après son 5e cours. Il est inclus : vous n'avez rien à payer.</p>
+<p>Il y a deux sortes d'autocollants : ceux pour le plaisir, et ceux de progression, qui le rapprochent peu à peu de sa prochaine couleur de ceinture. Les autocollants et les ceintures, lors de ses graduations, sont inclus aussi.</p>
+<p>Le cahier est la responsabilité de votre enfant, pas la vôtre. Il doit l'apporter à chaque cours. S'il le perd, il faudra en acheter un autre, au coût de <b>25 $</b>, et les autocollants déjà gagnés ne sont pas redonnés. Mon but n'est pas de vendre des cahiers, c'est de lui apprendre à prendre soin de ses choses.</p>
+<p>Je vous invite à lire la partie suivante avec lui, avant ou après avoir reçu son cahier.</p>
+</div>
+<div class="part enfant"><h3>À lire avec votre enfant</h3>
+<p>Après ton 5e cours, tu reçois ton cahier de progression. Il est à toi.</p>
+<p>Dedans, tu vas coller les autocollants que tu reçois en participant à tes cours de Jiu-Jitsu. Il y en a deux sortes.</p>
+<p><b>Les autocollants pour le plaisir.</b> Tu peux les coller presque n'importe où, comme sur la couverture.</p>
+<p><b>Les autocollants de progression.</b> Eux, ils vont dans les pages. Quand tu en as un certain nombre, tu te rapproches de ta prochaine couleur de ceinture.</p>
+<p>Amélie ne donne pas d'autocollants à tous les cours. Des fois, elle en donne à tout le monde, et des fois, à une seule personne. Ça se peut que tu aies super bien travaillé et que tu n'en reçoives pas. Ça ne veut pas dire que tu as mal fait. Peut-être qu'elle n'a juste pas eu le temps d'en donner.</p>
+<p>Des fois, un ami va en recevoir un et pas toi, parce qu'il a travaillé sur un défi bien à lui. Une autre fois, ce sera peut-être toi.</p>
+<p>Les autocollants, c'est le fun, mais on ne vient pas au Jiu-Jitsu pour ça. On vient pour apprendre et pour s'amuser.</p>
+<p>Ton cahier, c'est ta responsabilité. Ce n'est pas à tes parents ni à Amélie de s'en occuper. C'est à toi.</p>
+<p>Trouve-lui une place à la maison, toujours la même. Comme ça, tu sauras où le prendre pour l'apporter à chaque cours.</p>
+<p>Si tu le perds, il faudra en acheter un autre, et tu recommenceras ta collection d'autocollants à zéro. Alors prends-en bien soin!</p>
+</div>
+</div>
 </div></details></section>
-<section class="band dark" id="gi"><details><summary><span class="n">03</span><span class="t">Le retour des cours en kimono</span><span class="chev"></span></summary><div class="body">
-<p>Nous serons de retour lundi le 5 octobre. Les cours avec kimono (GI) reprendront à partir de cette date. Vous devez vous procurer un kimono pour votre enfant.</p>
-<div class="note sage"><b>Vous avez jusqu'au 31 octobre</b> pour vous procurer un kimono. D'ici là, les cours seront GI et NOGI (avec et sans kimono).</div>
-<p>J'ai des kimonos neufs et usagés à vendre, et je peux aussi vous en procurer un si vous préférez.</p>
-<dl class="facts"><div><dt>Neuf</dt><dd>≈ 100 $</dd></div><div><dt>Usagé</dt><dd>≈ 60 $</dd></div><div><dt>Location</dt><dd>5 $ / cours</dd></div><div><dt>Consigne</dt><dd>Crédit sur l'achat d'un autre kimono si vous rapportez un usagé en bon état</dd></div></dl>
+<section class="band dark" id="app"><details><summary><span class="n">03</span><span class="t">Réserver dans l'application</span><span class="chev"></span></summary><div class="body">
+<p>Tous les cours se réservent dans l'application K-OSS. La première fois, il faut préparer votre compte. Ensuite, réserver prend quelques secondes.</p>
+<div class="note sage"><b>Votre enfant n'est jamais venu?</b> Appelez-moi d'abord au <a href="tel:4388699187">438-869-9187</a>. Tous les enfants doivent faire un cours d'essai avant de se joindre aux classes régulières.</div>
+<ol class="steps">
+  <li><b>Créez votre compte, à votre nom.</b> Ouvrez <a href="https://kossmtl.ca/app/" target="_blank" rel="noopener">kossmtl.ca/app</a>, appuyez sur « Connexion/Inscription », puis sur « Créer un compte ».</li>
+  <li><b>Ajoutez votre enfant.</b> Dans « Gérer mon compte », sous « Membres de la famille », appuyez sur « + Ajouter un enfant ». Inscrivez aussi le téléphone à joindre en cas d'urgence.</li>
+  <li><b>Signez le consentement et acceptez les conditions.</b> Le consentement se signe pour chaque enfant. Les conditions des cours d'enfants s'acceptent une seule fois. Sans les deux, vous ne pourrez pas réserver.</li>
+  <li><b>Réservez le cours au nom de votre enfant.</b> Choisissez le cours, puis le nom de votre enfant sous « Réserver pour ». Vérifiez bien : l'application affiche votre nom en premier.</li>
+</ol>
+<a class="bigbtn" href="https://kossmtl.ca/app/" target="_blank" rel="noopener">Ouvrir l'application <i>→</i></a>
+</div></details></section>
+<section class="band pale" id="gi"><details><summary><span class="n">04</span><span class="t">Cours en kimono</span><span class="chev"></span></summary><div class="body">
+<p>Les cours d'enfants se donnent en kimono (GI). Vous devez en procurer un à votre enfant. J'ai des kimonos neufs et usagés à vendre, et je peux aussi vous en commander un.</p>
+<div class="note sage"><b>Votre enfant doit avoir son kimono après son 5e cours.</b> Au cours d'essai, des vêtements de sport suffisent.</div>
+<dl class="facts"><div><dt>Neuf</dt><dd>≈ 100 $</dd></div><div><dt>Usagé</dt><dd>≈ 60 $</dd></div><div><dt>Location</dt><dd>5 $ / cours</dd></div><div><dt>Consigne</dt><dd>Votre enfant a grandi? Rapportez son kimono usagé en bon état et obtenez un crédit sur le prochain</dd></div></dl>
 </div></details></section>
 
 <footer><div class="inner"><span>K-OSS Jiu-Jitsu · Villeray, Montréal</span><span><a href="mailto:kossmtl@gmail.com" data-field-href="courriel" data-field-href-type="mailto" data-field="courriel">kossmtl@gmail.com</a> · <a href="tel:4388699187" data-field-href="telephone" data-field-href-type="tel" data-field="telephone">438-869-9187</a></span></div></footer>
