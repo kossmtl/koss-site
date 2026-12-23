@@ -1885,6 +1885,7 @@
     // 21 déc. 2026 : nouveaux prix (dès le 1er janv. 2027) + cartes expirées -> crédit au compte.
     try{ if(applyPrices2027IfDue()) changed = true; }catch(err){ console.error('Prix 2027:', err); }
     try{ if(sweepAccountCredits()) changed = true; }catch(err){ console.error('Crédit au compte:', err); }
+    try{ if(applyFirstClassStarts() && isManagerContext()) changed = true; }catch(err){ console.error('Premier cours:', err); }
     if(changed) persist();
   }
 
@@ -2103,7 +2104,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-12-22-prix-parents';
+  const APP_BUILD = '2026-12-22-debut-premier-cours';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -2935,7 +2936,7 @@
   function xmasMemberships(){
     const today = todayIso();
     return (state.data.memberships||[]).filter(m=>
-      m.type==='illimite' && m.status==='active' && !m.isContribution && !m.xmasExt2026 && !isScheduledFuture(m) &&
+      m.type==='illimite' && m.status==='active' && !m.isContribution && !m.xmasExt2026 && !fcPending(m) && !isScheduledFuture(m) &&
       (m.categories||[]).includes('enfants') && m.endDate && m.endDate >= today);
   }
   function xmasBookingsInRange(){
@@ -2998,7 +2999,7 @@
   function xmas2Memberships(){
     const today = todayIso();
     return (state.data.memberships||[]).filter(m=>{
-      if(m.type!=='illimite' || m.status!=='active' || m.isContribution || m.xmasExt2026 || isScheduledFuture(m)) return false;
+      if(m.type!=='illimite' || m.status!=='active' || m.isContribution || m.xmasExt2026 || fcPending(m) || isScheduledFuture(m)) return false;
       if((m.categories||[]).includes('enfants')) return false;     // les abonnements enfants sont traités par l'autre carte
       if(!m.endDate || m.endDate < today) return false;
       const plan = (state.data.membershipPlans||[]).find(p=>p.id===m.planId);
@@ -3914,6 +3915,7 @@
     }).join(' \u00b7 ');
   }
   function applyRepeatBookings(c, firstBooking, membership, rep){
+    try{ applyFirstClassStarts(); }catch(err){ console.error('Premier cours:', err); } // la fin dépend du premier cours
     const results = [{dateIso:firstBooking.dateIso, status: firstBooking.status==='liste_attente'?'wait':'ok'}];
     let creditsStopped = false;
     for(const d of repeatDates(firstBooking.dateIso, rep.n)){
@@ -4027,7 +4029,7 @@
         membership = membershipId ? candidates.find(m=>m.id===membershipId) : candidates[0];
         if(!membership){ showToast('Abonnement introuvable.'); return; }
       } else {
-        const candidates = activeMembershipsForEmail(email, c.category, profileId);
+        const candidates = preferStartedMembership(activeMembershipsForEmail(email, c.category, profileId), c.category, dateIso);
         if(!candidates.length){
           state.modal = {type:'need-membership', payload:{
             name, email, profileId, classId, dateIso,
@@ -4684,6 +4686,7 @@
     return '';
   }
   function membershipActivationNote(m){
+    if(fcPending(m) && !m.fcStart) return '<span class="mem-activation" style="display:inline-block;color:var(--amber);font-size:11px;font-weight:600;">Commence au premier cours</span>';
     const iso = membershipActivationIso(m);
     if(!iso || m.loanBundle || m.loanFee || m.contributionCredit || m.isContribution) return '';
     const label = iso > todayIso() ? 'Début le ' : 'Activé le ';
@@ -4695,6 +4698,8 @@
     if(m.loanFee) return 'Emprunt de matériel : '+(m.planPrice||'');
     if(m.contributionCredit) return '1 cours à contribution volontaire' + (m.planPrice ? ' · valeur '+m.planPrice : '');
     if(m.isContribution) return 'Contribution volontaire' + (m.planPrice ? ' : '+m.planPrice : '');
+    if(fcPending(m) && !m.fcStart) return 'commence au premier cours ('+m.fcDays+' jours)';
+    if(fcPending(m) && m.fcStart > todayIso()) return 'du ' + m.fcStart + ' au ' + m.endDate;
     if(m.type === 'illimite') return 'jusqu\u2019au ' + m.endDate;
     if(m.type === 'credits') return m.creditsRemaining + ' cours restant(s)' + (m.endDate ? ' \u00b7 expire le ' + m.endDate : '');
     return '';
@@ -5461,6 +5466,82 @@
       m.creditsTotal = plan.creditsCount;
     }
   }
+  // ---------- Début au PREMIER COURS (22 déc. 2026, décision d'Amélie) ----------
+  // Un abonnement illimité acheté à partir du 22 déc. 2026 commence à la date du premier cours réservé, pas le
+  // jour de l'achat. Le serveur continue d'inscrire la date de paiement; ces fonctions recalculent les dates ici
+  // (même résultat sur tous les appareils), et une page gestionnaire les enregistre au chargement.
+  //  - m.fcWait : en attente du premier cours (aucun, ou encore à venir) ; m.fcStart : date du premier cours.
+  //  - m.fcDone : premier cours passé, dates figées ; m.fcLock : date modifiée à la main, on n'y touche plus.
+  // Pas touchés : achats d'avant, cartes de cours, abonnements offerts ou avec une date choisie, importés.
+  const FC_FROM = Date.parse('2026-12-22T00:00:00-05:00');
+  function isFirstClassMembership(m){
+    return !!(m && m.type==='illimite' && m.status==='active' && typeof m.createdAt==='number' && m.createdAt >= FC_FROM &&
+      !m.grantedFree && !m.scheduledStart && !m.pastStart && !m.imported && !m.isContribution && !m.xmasExt2026 && !m.fcLock);
+  }
+  function fcSamePerson(a, email, profileId){
+    return String(a.studentEmail||'').toLowerCase()===email && (a.profileId||null)===(profileId||null);
+  }
+  // Un autre abonnement illimité, acheté avant, couvre-t-il déjà cette catégorie à cette date ? (renouvellement d'avance)
+  function fcCoveredByEarlier(m, category, dateIso){
+    const e = String(m.studentEmail||'').toLowerCase();
+    return (state.data.memberships||[]).some(o=> o!==m && o.id!==m.id && o.type==='illimite' && o.status==='active' && !o.isContribution &&
+      fcSamePerson(o, e, m.profileId) && (o.createdAt||0) < (m.createdAt||0) && (o.categories||[]).includes(category) &&
+      !(o.scheduledStart && o.scheduledStart > dateIso) && ((o.fcWait && !o.fcStart) || (o.endDate && o.endDate >= dateIso)));
+  }
+  function fcFirstClassDate(m){
+    const e = String(m.studentEmail||'').toLowerCase();
+    const pd = studioParts(m.createdAt);
+    const from = pd.year+'-'+String(pd.month).padStart(2,'0')+'-'+String(pd.day).padStart(2,'0');
+    let best = '';
+    (state.data.bookings||[]).forEach(b=>{
+      if(b.status!=='confirmee' || !b.dateIso || b.dateIso < from || (best && b.dateIso >= best)) return;
+      if(!fcSamePerson(b, e, m.profileId)) return;
+      const c = (state.data.classes||[]).find(x=>x.id===b.classId);
+      if(c){
+        const eff = getEffectiveClass(c, b.dateIso);
+        if(c.free || (eff && eff.cancelled)) return;                       // cours gratuit ou annulé : ne démarre rien
+        if(!(m.categories||[]).includes(c.category)) return;
+      } else if(b.membershipId!==m.id) return;
+      if(b.membershipId!==m.id){
+        if(b.noMembership || b.contribution || b.paidWithPass || b.paidWithContribCredit) return;
+        const linked = b.membershipId ? state.data.memberships.find(x=>x.id===b.membershipId) : null;
+        if(linked && linked.type!=='illimite') return;                     // payé avec une carte de cours
+        if(fcCoveredByEarlier(m, c.category, b.dateIso)) return;           // encore couvert par l'abonnement précédent
+      }
+      best = b.dateIso;
+    });
+    return best;
+  }
+  function applyFirstClassStarts(){
+    if(!state.data) return false;
+    const today = todayIso();
+    let changed = false;
+    const put = (m,k,v)=>{ if(m[k]!==v){ m[k] = v; changed = true; } };
+    (state.data.memberships||[]).filter(m=>isFirstClassMembership(m) && !m.fcDone).sort((a,b)=>a.createdAt-b.createdAt).forEach(m=>{
+      if(!m.fcDays){
+        const plan = (state.data.membershipPlans||[]).find(p=>p.id===m.planId);
+        const diff = (m.startDate && m.endDate) ? Math.round((new Date(m.endDate+'T12:00:00') - new Date(m.startDate+'T12:00:00'))/86400000) : 0;
+        put(m, 'fcDays', (plan && plan.durationDays) || diff || 30);
+      }
+      const first = fcFirstClassDate(m);
+      put(m, 'fcStart', first || null);
+      if(first) put(m, 'startDate', first);
+      put(m, 'endDate', addDaysIsoFrom(first || today, m.fcDays));         // sans premier cours : reste valide, repoussé chaque jour
+      put(m, 'fcWait', !first || first >= today);
+      if(first && first < today) put(m, 'fcDone', true);
+    });
+    return changed;
+  }
+  function fcPending(m){ return !!(m && m.fcWait && !m.fcDone && isFirstClassMembership(m)); }
+  // À la réservation : utilise l'abonnement en cours avant d'entamer celui qui attend son premier cours.
+  function preferStartedMembership(cands, category, dateIso){
+    const keep = cands.filter(m=>!(fcPending(m) && fcCoveredByEarlier(m, category, dateIso)));
+    if(!keep.length) return cands;
+    if(!keep.some(fcPending)) return keep;
+    const good = keep.filter(m=>!(m.type==='illimite' && !fcPending(m) && m.endDate && m.endDate < dateIso)); // fini avant ce cours
+    return good.length ? good : keep;
+  }
+  const FC_NOTE = 'Ton abonnement commence à ton premier cours, pas aujourd’hui.';
   function passTotal(m){
     if(m.creditsTotal) return Math.max(m.creditsTotal, m.creditsRemaining||0);
     const plan = state.data.membershipPlans.find(p=>p.id===m.planId);
@@ -5615,7 +5696,15 @@
     const acct = state.studentSession ? findStudentAccount(state.studentSession.email) : null;
     return !!(acct && (acct.familyMembers||[]).length);
   }
+  function parentTrainsToo(){
+    const e = state.studentSession ? String(state.studentSession.email||'').toLowerCase() : '';
+    return !!e && (state.data.memberships||[]).some(m=>String(m.studentEmail||'').toLowerCase()===e && !m.profileId && m.status==='active' &&
+      !m.isContribution && !m.loanBundle && !m.loanFee && (m.type==='illimite' || m.type==='credits') &&
+      (m.categories||[]).some(c=>c!=='enfants'));
+  }
   function parentPriceBannerHtml(){
+    const both = parentTrainsToo();
+    const sub = l=>both ? `<div style="font-size:12px;font-weight:600;color:var(--amber);padding:10px 0 2px;">${l}</div>` : '';
     const phase = parentPricePhase();
     if(!phase) return '';
     try{ if(localStorage.getItem(PARENT_PRICE_LS+phase)==='1') return ''; }catch(e){}
@@ -5630,14 +5719,14 @@
       ${body}</div>`;
     const wrap = inner=>`<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">${inner}</div>`;
     if(phase==='avant'){
-      return box(n<=1 ? 'Dernier jour' : 'Plus que '+n+' jours', 'Les prix des cours d’enfants changent',
-        `<p style="font-size:13.5px;line-height:1.5;margin:0 0 10px;">Jusqu’au 31 décembre, tu peux encore acheter l’abonnement de ton enfant au prix actuel.</p>
-        <div style="border-top:1px solid var(--border);">${row('Enfant · 1 cours','20 $','25 $')}${row('Enfant · 1 mois','120 $','150 $')}${row('Enfant · 1 an','1 035 $','1 290 $')}</div>
-        ${wrap(why('Pourquoi les prix changent')+`<button type="button" data-action="browse-plans" style="background:var(--amber);color:var(--ink);border:0;${btn}">Voir les formules</button>`+close)}`);
+      return box(n<=1 ? 'Dernier jour' : 'Plus que '+n+' jours', both ? 'Nos prix changent' : 'Les prix des cours d’enfants changent',
+        `<p style="font-size:13.5px;line-height:1.5;margin:0 0 10px;">Jusqu’au 31 décembre, tu peux encore acheter ${both ? 'ton abonnement et celui de ton enfant au prix actuel. Chacun commencera au premier cours.' : 'l’abonnement de ton enfant au prix actuel. Il commencera à son premier cours.'}</p>
+        <div style="border-top:1px solid var(--border);">${sub('Pour ton enfant')}${row('Enfant · 1 cours','20 $','25 $')}${row('Enfant · 1 mois','120 $','150 $')}${row('Enfant · 1 an','1 035 $','1 290 $')}${both ? sub('Pour toi')+row('BJJ adulte · 1 mois','145 $','165 $')+row('BJJ adulte · 1 an','1 245 $','1 415 $')+row('Tout illimité · 1 an','1 480 $','1 615 $') : ''}</div>
+        ${wrap(why(both ? 'Pourquoi (cours d’enfants)' : 'Pourquoi les prix changent')+`<button type="button" data-action="browse-plans" style="background:var(--amber);color:var(--ink);border:0;${btn}">Voir les formules</button>`+close)}`);
     }
     return box('Cours d’enfants', 'Les prix ont changé',
       `<p style="font-size:13.5px;line-height:1.5;margin:0 0 10px;">Un cours est à 25 $ et un mois, à 150 $. L’abonnement déjà payé de ton enfant ne change pas. Si le prix est un frein, appelle Amélie au <a href="tel:4388699187" style="color:inherit;white-space:nowrap;">438-869-9187</a>.</p>
-      ${wrap(why('Pourquoi les prix ont changé')+close)}`);
+      ${wrap(why(both ? 'Pourquoi (cours d’enfants)' : 'Pourquoi les prix ont changé')+close)}`);
   }
   function priceBannerHtml(opts){
     opts = opts || {};
@@ -7419,6 +7508,7 @@ function tkDrawStar(cv, ang, label){
 
   function render(){
     settleClassPayments();
+    try{ applyFirstClassStarts(); }catch(err){ console.error('Premier cours:', err); }
     try{ if(state.data && applyPrices2027IfDue()){ const pp = persist(); if(pp && pp.catch) pp.catch(()=>{}); } }catch(err){ console.error('Prix 2027:', err); }
     const app = document.getElementById('app');
     if(!state.data){
@@ -10894,6 +10984,7 @@ function tkDrawStar(cv, ang, label){
             : ` <span style="color:var(--chalk-dim);">(${escapeHtml(p.memberPrice)} pour les membres)</span>`;
         }
         if(planIsPass(p)) priceLine += ' · <span style="color:var(--amber);">valide 1 an</span>';
+        if(p.type==='illimite') priceLine += ' · <span style="color:var(--amber);">commence à ton premier cours</span>';
         if(p.isIntroProgram){
           const progs = upcomingIntroPrograms();
           if(progs.length){
@@ -11089,7 +11180,7 @@ function tkDrawStar(cv, ang, label){
       const needsContactGate = !!profileId && !contactConfirmed && !childHasPriorActivity(email, profileId);
       const creditUse = (introPrice==null && !introStart && planUsesAccountCredit(plan)) ? Math.min(acctCreditAvailable(email), parsePriceAmount(displayPrice)) : 0;
       const creditNote = creditUse > 0 ? `<p style="font-size:12.5px;color:var(--sage);margin-top:4px;">💚 Crédit au compte appliqué : −${p27Money(creditUse)}. À payer : <strong>${p27Money(parsePriceAmount(displayPrice)-creditUse)}</strong>.</p>` : '';
-      const passNoteBlock = (planIsPass(plan) && !introStart) ? `<p style="font-size:12px;color:var(--amber);border:1px solid var(--amber);border-radius:8px;padding:8px 10px;margin:8px 0 0;line-height:1.4;">⏳ ${PASS_NOTE}</p>` : '';
+      const passNoteBlock = (planIsPass(plan) && !introStart) ? `<p style="font-size:12px;color:var(--amber);border:1px solid var(--amber);border-radius:8px;padding:8px 10px;margin:8px 0 0;line-height:1.4;">⏳ ${PASS_NOTE}</p>` : (plan.type==='illimite' ? `<p style="font-size:12px;color:var(--amber);border:1px solid var(--amber);border-radius:8px;padding:8px 10px;margin:8px 0 0;line-height:1.4;">${FC_NOTE}</p>` : '');
       html = `
         <div class="modal">
           <button class="close-x" data-action="close-modal">✕</button>
@@ -11348,7 +11439,7 @@ function tkDrawStar(cv, ang, label){
             <button class="close-x" data-action="close-modal">✕</button>
             <h3>${escapeHtml(membership.studentName)}</h3>
             <p class="muted" style="margin:2px 0 6px;">${escapeHtml(membership.planName)} — ${membershipBadge(membership)}</p>
-            <p style="margin:0 0 16px;font-size:13px;">${membershipActivationNote(membership)}${membership.endDate ? ' <span style="color:var(--chalk-dim);font-size:12px;">· fin : '+escapeHtml(membership.endDate)+'</span>' : ''}</p>
+            <p style="margin:0 0 16px;font-size:13px;">${membershipActivationNote(membership)}${membership.endDate && !(fcPending(membership) && !membership.fcStart) ? ' <span style="color:var(--chalk-dim);font-size:12px;">· fin : '+escapeHtml(membership.endDate)+'</span>' : ''}</p>
             ${membershipInstallmentScheduleHtml(membership)}
             <div style="display:flex;flex-direction:column;gap:8px;">${extra || '<p class="muted" style="color:var(--chalk-dim);">Aucune action disponible.</p>'}</div>
             <div class="btn-row" style="margin-top:16px;"><button class="btn btn-secondary" data-action="close-modal">Fermer</button></div>
@@ -12895,7 +12986,7 @@ function tkDrawStar(cv, ang, label){
           <button class="close-x" data-action="close-modal">✕</button>
           <h3>Modifier l\u2019abonnement</h3>
           <p class="muted">${escapeHtml(mem.studentName)} — ${escapeHtml(mem.planName)}</p>
-          <p style="margin:2px 0 12px;font-size:13px;">${membershipActivationNote(mem)}${mem.endDate ? ' <span style="color:var(--chalk-dim);font-size:12px;">· fin actuelle : '+escapeHtml(mem.endDate)+'</span>' : ''}</p>
+          <p style="margin:2px 0 12px;font-size:13px;">${membershipActivationNote(mem)}${mem.endDate && !(fcPending(mem) && !mem.fcStart) ? ' <span style="color:var(--chalk-dim);font-size:12px;">· fin actuelle : '+escapeHtml(mem.endDate)+'</span>' : ''}</p>
           ${mem.type==='credits' ? `
             <label>Nombre de cours restants</label>
             <input id="em-credits" type="number" min="0" value="${mem.creditsRemaining}">
@@ -17188,9 +17279,12 @@ function tkDrawStar(cv, ang, label){
     else if(action==='add-days'){
       const m = state.data.memberships.find(mm=>mm.id===id);
       if(m){
+        if(fcPending(m) && m.fcDays){ m.fcDays += 7; } // pas encore commencé : 7 jours de plus, le début reste au premier cours
+        else {
         const base = m.endDate && m.endDate >= todayIso() ? new Date(m.endDate) : new Date();
         base.setDate(base.getDate()+7);
         m.endDate = isoDate(base);
+        }
       }
       await persist();
       render();
@@ -17210,7 +17304,9 @@ function tkDrawStar(cv, ang, label){
           const pe = document.getElementById('em-passend');
           if(pe){ if(pe.value){ mem.endDate = pe.value; if(!mem.startDate) mem.startDate = addDaysIsoFrom(pe.value, -PASS_VALID_DAYS); } else { delete mem.endDate; } }
         } else {
-          mem.endDate = document.getElementById('em-enddate').value || mem.endDate;
+          const newEnd = document.getElementById('em-enddate').value || mem.endDate;
+          if(newEnd !== mem.endDate && isFirstClassMembership(mem)){ mem.fcLock = true; mem.fcWait = false; } // date choisie à la main : on la garde
+          mem.endDate = newEnd;
         }
         mem.categories = Array.from(document.querySelectorAll('.em-cat:checked')).map(el=>el.value);
       }
