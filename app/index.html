@@ -2104,7 +2104,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-12-23-taches-sans-reserver';
+  const APP_BUILD = '2026-12-23-taches-alternance';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -7287,18 +7287,27 @@ function tkDrawStar(cv, ang, label){
       + (st==='removed' ? '' : '');
   }
 
+  // Tâches en alternance : l'étape à faire vient après la dernière étape faite.
+  function tkCurrent(t){
+    const st = Array.isArray(t.steps) && t.steps.length>1 ? t.steps : null;
+    if(!st) return t;
+    const i = (t.last_step===null || t.last_step===undefined) ? 0 : (t.last_step+1) % st.length;
+    const c = st[i];
+    return Object.assign({}, t, { name: t.name+' : '+c.name, every_days: c.days, description: c.description||'', video_url: c.video_url||'', step: i, next_name: st[(i+1)%st.length].name });
+  }
+
   function tkUrgency(t){
     const day = 86400000, now = Date.now();
     if(!t.last_at) return { rank:0, kind:'late', label:'Jamais fait' };
     const diff = new Date(t.last_at).getTime() + t.every_days*day - now;
     if(diff < 0){ const d = Math.max(1, Math.ceil(-diff/day)); return { rank:0, kind:'late', label:'En retard de '+d+' j' }; }
     if(diff <= Math.max(day, t.every_days*day*0.25)){ const d = Math.ceil(diff/day); return { rank:1, kind:'soon', label: d<=1 ? 'À faire bientôt' : 'Dans '+d+' j' }; }
-    return { rank:2, kind:'ok', label:'OK' };
+    return { rank:2, kind:'ok', label: t.next_name ? 'Dans '+Math.ceil(diff/day)+' j' : 'OK' };
   }
 
   function tkListView(){
     const d = TK.data, n = d.my_total || 0, t = tkTier(n);
-    const tasks = (d.tasks||[]).map(x=>({ x, u: tkUrgency(x) })).sort((a,b)=>a.u.rank-b.u.rank || (a.x.sort_order-b.x.sort_order));
+    const tasks = (d.tasks||[]).map(tkCurrent).map(x=>({ x, u: tkUrgency(x) })).sort((a,b)=>a.u.rank-b.u.rank || (a.x.sort_order-b.x.sort_order));
     const cnt = { late:0, soon:0, ok:0 }; tasks.forEach(o=>{ cnt[o.u.kind]++; });
     const fx = n>=40;
     const bandStyle = t.kind==='solid' ? 'background:rgba('+t.rgb+',0.18);border:1px solid '+t.fg+';' : tkOutline(t.border);
@@ -7306,14 +7315,14 @@ function tkDrawStar(cv, ang, label){
     const colors = { late:['#E2725B','#28292E'], soon:['#E9E6D5','#28292E'], ok:['rgba(147,180,143,0.2)','#93B48F'] };
     const rows = tasks.map(o=>{
       const x=o.x, c=colors[o.u.kind];
-      const last = x.last_by ? 'Dernière fois : '+escapeHtml(x.last_by)+', '+tkDate(x.last_at) : 'Pas encore fait';
+      const last = x.last_by ? 'Dernière fois : '+escapeHtml(x.last_by)+', '+tkDate(x.last_at)+(x.last_step_name ? ' ('+escapeHtml(x.last_step_name)+')' : '') : 'Pas encore fait';
       let prog = '';
       if(x.reward_every){ const left = x.reward_every - (x.my_count % x.reward_every); prog = x.my_count+' fois de ton côté'+(left===1 ? ' : plus qu’une pour la récompense' : ''); }
       else prog = x.my_count+' fois de ton côté';
       const hasInfo = !!(x.description || x.video_url);
       return '<div class="tk-row"><span class="tk-bar" style="background:'+(o.u.kind==='ok'?'#93B48F':c[0])+'"></span>'
         + '<div class="tk-rowmain"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="tk-name">'+escapeHtml(x.name)+'</span><span class="tk-badge" style="background:'+c[0]+';color:'+c[1]+';">'+escapeHtml(o.u.label)+'</span></div>'
-        + '<span class="tk-meta">'+last+'</span><span class="tk-meta" style="color:#E9E6D5;">'+prog+'</span>'
+        + '<span class="tk-meta">'+last+'</span>'+(x.next_name ? '<span class="tk-meta">Ensuite : '+escapeHtml(x.next_name)+'</span>' : '')+'<span class="tk-meta" style="color:#E9E6D5;">'+prog+'</span>'
         + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;">'
         + (hasInfo ? '<button class="tk-btn" data-action="tk-desc" data-id="'+escapeHtml(x.id)+'">Description</button>' : '')
         + (tkYoutubeOk(x.video_url) ? '<a class="tk-btn" href="'+escapeHtml(x.video_url.trim())+'" target="_blank" rel="noopener noreferrer"><svg width="14" height="14" viewBox="0 0 24 24" fill="#E2725B" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Vidéo</a>' : '')
@@ -7363,7 +7372,8 @@ function tkDrawStar(cv, ang, label){
   function tkOverlays(){
     const d = TK.data; let h = '';
     if(TK.ui.desc && d){
-      const x = (d.tasks||[]).find(t=>t.id===TK.ui.desc);
+      const raw = (d.tasks||[]).find(t=>t.id===TK.ui.desc);
+      const x = raw && tkCurrent(raw);
       if(x){
         h += '<div class="tk-ov" data-action="tk-close-desc"><div class="tk-card" style="max-width:380px;width:100%;" onclick="event.stopPropagation()">'
           + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><h3 style="font-size:22px;">'+escapeHtml(x.name)+'</h3><button class="tk-btn" data-action="tk-close-desc" aria-label="Fermer" style="min-height:40px;">Fermer</button></div>'
@@ -7421,15 +7431,48 @@ function tkDrawStar(cv, ang, label){
   }
 
   // ----- vue gestionnaire -----
+  // Brouillon du formulaire : garde ce qui est tapé quand on ajoute ou retire une étape.
+  function tkFormDraft(t){
+    const key = t ? t.id : 'new';
+    if(!TK.ui.form || TK.ui.form.key!==key){
+      const v = t || { id:'', name:'', description:'', video_url:'', every_days:7, reward_every:'', reward_amount:'' };
+      TK.ui.form = { key, id:v.id||'', name:v.name||'', description:v.description||'', video_url:v.video_url||'', every_days:v.every_days||7,
+        reward_every:v.reward_every||'', reward_amount:v.reward_amount||'',
+        steps: Array.isArray(v.steps) && v.steps.length>1 ? v.steps.map(x=>Object.assign({}, x)) : null };
+    }
+    return TK.ui.form;
+  }
+  function tkFormRead(){
+    const f = TK.ui.form; if(!f) return null;
+    const g = (i, old)=>{ const el = document.getElementById(i); return el ? el.value : old; };
+    f.name = g('tk-f-name', f.name); f.reward_every = g('tk-f-rev', f.reward_every); f.reward_amount = g('tk-f-ramt', f.reward_amount);
+    f.description = g('tk-f-desc', f.description); f.video_url = g('tk-f-video', f.video_url); f.every_days = g('tk-f-days', f.every_days);
+    (f.steps||[]).forEach((x,i)=>{ x.name = g('tk-s-name-'+i, x.name); x.days = g('tk-s-days-'+i, x.days); x.description = g('tk-s-desc-'+i, x.description); x.video_url = g('tk-s-video-'+i, x.video_url); });
+    return f;
+  }
   function tkAdminTaskForm(t){
-    const v = t || { id:'', name:'', description:'', video_url:'', every_days:7, reward_every:'', reward_amount:'' };
+    const v = tkFormDraft(t);
+    const inp = (label, id, val, extra)=>'<label class="tk-lbl">'+label+'<input id="'+id+'" class="tk-in" '+extra+' value="'+escapeHtml(String(val==null?'':val))+'"></label>';
+    const area = (label, id, val)=>'<label class="tk-lbl">'+label+'<textarea id="'+id+'" class="tk-in" rows="4" maxlength="4000">'+escapeHtml(val||'')+'</textarea></label>';
+    const video = (id, val)=>inp('Lien YouTube (facultatif)', id, val, 'maxlength="500" placeholder="https://youtu.be/…"');
+    let mid;
+    if(!v.steps){
+      mid = area('Description (étapes, consignes)', 'tk-f-desc', v.description) + video('tk-f-video', v.video_url)
+        + inp('À refaire tous les combien de jours', 'tk-f-days', v.every_days, 'type="number" min="1" max="365"')
+        + '<button class="tk-sec" data-action="tk-step-add">Alterner avec une 2e étape</button>';
+    } else {
+      mid = v.steps.map((x,i)=>'<div style="border:1px solid #4A4B52;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span class="tk-name">Étape '+(i+1)+'</span><button class="tk-btn" data-action="tk-step-remove" data-i="'+i+'">Retirer</button></div>'
+        + inp('Nom', 'tk-s-name-'+i, x.name, 'maxlength="120"')
+        + inp('À faire combien de jours après l’étape précédente', 'tk-s-days-'+i, x.days, 'type="number" min="1" max="365"')
+        + area('Description', 'tk-s-desc-'+i, x.description) + video('tk-s-video-'+i, x.video_url) + '</div>').join('')
+        + (v.steps.length<6 ? '<button class="tk-sec" data-action="tk-step-add">Ajouter une étape</button>' : '')
+        + '<p class="tk-meta" style="margin:0;">L’étape 1 est la première à faire. Le total des jours = à quelle fréquence chaque étape revient (ex. 4 + 3 = aux 7 jours).</p>';
+    }
     return '<div class="tk-card" style="border-color:#93B48F;">'
-      + '<label class="tk-lbl">Nom de la tâche<input id="tk-f-name" class="tk-in" maxlength="120" value="'+escapeHtml(v.name)+'"></label>'
-      + '<label class="tk-lbl">Description (étapes, consignes)<textarea id="tk-f-desc" class="tk-in" rows="5" maxlength="4000">'+escapeHtml(v.description||'')+'</textarea></label>'
-      + '<label class="tk-lbl">Lien YouTube (facultatif)<input id="tk-f-video" class="tk-in" maxlength="500" placeholder="https://youtu.be/…" value="'+escapeHtml(v.video_url||'')+'"></label>'
-      + '<label class="tk-lbl">À refaire tous les combien de jours<input id="tk-f-days" class="tk-in" type="number" min="1" max="365" value="'+(v.every_days||7)+'"></label>'
-      + '<div style="display:flex;gap:8px;"><label class="tk-lbl" style="flex:1;">Prix aux … fois<input id="tk-f-rev" class="tk-in" type="number" min="1" max="1000" placeholder="10" value="'+(v.reward_every||'')+'"></label>'
-      + '<label class="tk-lbl" style="flex:1;">Montant ($)<input id="tk-f-ramt" class="tk-in" type="number" min="0" step="0.01" placeholder="50" value="'+(v.reward_amount||'')+'"></label></div>'
+      + inp('Nom de la tâche', 'tk-f-name', v.name, 'maxlength="120"') + mid
+      + '<div style="display:flex;gap:8px;"><label class="tk-lbl" style="flex:1;">Prix aux … fois<input id="tk-f-rev" class="tk-in" type="number" min="1" max="1000" placeholder="10" value="'+escapeHtml(String(v.reward_every||''))+'"></label>'
+      + '<label class="tk-lbl" style="flex:1;">Montant ($)<input id="tk-f-ramt" class="tk-in" type="number" min="0" step="0.01" placeholder="50" value="'+escapeHtml(String(v.reward_amount||''))+'"></label></div>'
       + '<div style="display:flex;gap:8px;"><button class="tk-pri" data-action="tk-task-save" data-id="'+escapeHtml(v.id||'')+'" style="flex:1;">Enregistrer</button><button class="tk-sec" data-action="tk-task-cancel">Annuler</button></div></div>';
   }
   function renderTasksAdmin(){
@@ -7459,7 +7502,7 @@ function tkDrawStar(cv, ang, label){
     if(TK.ui.edit === 'new') h += tkAdminTaskForm(null);
     (d.all_tasks||[]).forEach(t=>{
       if(TK.ui.edit === t.id){ h += tkAdminTaskForm(t); return; }
-      h += '<div class="tk-row" style="align-items:center;padding:8px 12px;gap:10px;'+(t.active?'':'opacity:.5;')+'"><div style="flex:1;min-width:0;"><div class="tk-name">'+escapeHtml(t.name)+'</div><div class="tk-meta">Tous les '+t.every_days+' j'+(t.reward_every ? ' · prix '+tkMoney(t.reward_amount)+' aux '+t.reward_every+' fois' : '')+(t.video_url ? ' · vidéo' : '')+(t.active?'':' · désactivée')+'</div></div>'
+      h += '<div class="tk-row" style="align-items:center;padding:8px 12px;gap:10px;'+(t.active?'':'opacity:.5;')+'"><div style="flex:1;min-width:0;"><div class="tk-name">'+escapeHtml(t.name)+'</div><div class="tk-meta">'+(t.steps ? 'Alterne : '+t.steps.map(x=>escapeHtml(x.name)).join(', ') : 'Tous les '+t.every_days+' j')+(t.reward_every ? ' · prix '+tkMoney(t.reward_amount)+' aux '+t.reward_every+' fois' : '')+(t.video_url ? ' · vidéo' : '')+(t.active?'':' · désactivée')+'</div></div>'
         + '<button class="tk-btn" data-action="tk-task-edit" data-id="'+escapeHtml(t.id)+'">Modifier</button>'
         + '<button class="tk-btn" data-action="tk-task-toggle" data-id="'+escapeHtml(t.id)+'">'+(t.active?'Désactiver':'Réactiver')+'</button></div>';
     });
@@ -7530,7 +7573,7 @@ function tkDrawStar(cv, ang, label){
       try{ await rpc('koss_tasks_log_remove', { p_log_id: TK.ui.party.logId }); TK.ui.party = null; TK.ui.milestone = null; TK.ui.reward = null; await tkLoad(); showToast('Annulé.'); render(); }
       catch(err){ console.error(err); showToast('Impossible d’annuler. Réessaie.'); }
     })();
-    else if(action==='tk-new-from-list'){ state.view = 'tasks-admin'; TK.ui.edit = 'new'; render(); }
+    else if(action==='tk-new-from-list'){ state.view = 'tasks-admin'; TK.ui.edit = 'new'; TK.ui.form = null; render(); }
     else if(action==='tk-request') await busy(async()=>{
       const note = (document.getElementById('tk-note')||{}).value || '';
       try{ await rpc('koss_tasks_request', { p_name: tkWho().name, p_note: note }); showToast('Demande envoyée à Amélie.'); await reload(); }
@@ -7540,7 +7583,10 @@ function tkDrawStar(cv, ang, label){
     else if(action==='tk-close-desc'){ TK.ui.desc = null; render(); }
     else if(action==='tk-done') await busy(async()=>{
       try{
-        const r = await rpc('koss_tasks_complete', { p_task_id: id, p_name: tkWho().name });
+        const cur = tkCurrent(((TK.data&&TK.data.tasks)||[]).find(t=>t.id===id) || {});
+        const args = { p_task_id: id, p_name: tkWho().name };
+        if(cur.step!==undefined) args.p_step = cur.step;
+        const r = await rpc('koss_tasks_complete', args);
         const msg = TK_PARTY_MSGS[Math.floor(Math.random()*TK_PARTY_MSGS.length)].replace('{n}', tkFirst(tkWho().name) || 'toi');
         await tkLoad();
         TK.ui.party = { msg, logId: r && r.log_id };
@@ -7552,6 +7598,7 @@ function tkDrawStar(cv, ang, label){
         render();
       }catch(err){
         console.error(err);
+        if(/Étape déjà faite/.test((err&&err.message)||'')){ await reload(); showToast('Quelqu’un vient de la faire. La liste est à jour.'); return; }
         showToast(/Déjà enregistrée/.test((err&&err.message)||'') ? 'Déjà enregistrée à l’instant.' : 'Impossible d’enregistrer. Réessaie.');
       }
     })();
@@ -7594,9 +7641,23 @@ function tkDrawStar(cv, ang, label){
       try{ await rpc('koss_tasks_reward_deliver', { p_reward_id: id }); await reload(); }
       catch(err){ console.error(err); showToast('Action impossible. Réessaie.'); }
     })();
-    else if(action==='tk-task-new'){ TK.ui.edit = 'new'; render(); }
-    else if(action==='tk-task-edit'){ TK.ui.edit = id; render(); }
-    else if(action==='tk-task-cancel'){ TK.ui.edit = null; render(); }
+    else if(action==='tk-task-new'){ TK.ui.edit = 'new'; TK.ui.form = null; render(); }
+    else if(action==='tk-task-edit'){ TK.ui.edit = id; TK.ui.form = null; render(); }
+    else if(action==='tk-task-cancel'){ TK.ui.edit = null; TK.ui.form = null; render(); }
+    else if(action==='tk-step-add'){
+      const f = tkFormRead(); if(!f) return;
+      if(!f.steps){
+        const n = parseInt(f.every_days,10)||7;
+        f.steps = [{ name:'', days: Math.ceil(n/2), description:f.description, video_url:f.video_url }, { name:'', days: Math.max(1, Math.floor(n/2)), description:'', video_url:'' }];
+      } else if(f.steps.length<6) f.steps.push({ name:'', days:7, description:'', video_url:'' });
+      render();
+    }
+    else if(action==='tk-step-remove'){
+      const f = tkFormRead(); if(!f || !f.steps) return;
+      f.steps.splice(parseInt(node.dataset.i,10), 1);
+      if(f.steps.length<2){ const one = f.steps[0]; f.description = one.description; f.video_url = one.video_url; f.steps = null; }
+      render();
+    }
     else if(action==='tk-task-toggle') await busy(async()=>{
       const t = ((TK.data&&TK.data.all_tasks)||[]).find(x=>x.id===id); if(!t) return;
       try{ await rpc('koss_tasks_save_def', { p: Object.assign({}, t, { active: !t.active }) }); await reload(); }
@@ -7604,16 +7665,19 @@ function tkDrawStar(cv, ang, label){
     })();
     else if(action==='tk-task-save') await busy(async()=>{
       const g = (i)=>((document.getElementById(i)||{}).value||'').trim();
-      const name = g('tk-f-name'), video = g('tk-f-video');
+      const f = tkFormRead(); const steps = f && f.steps;
+      const name = g('tk-f-name'), video = steps ? '' : g('tk-f-video');
       if(!name){ showToast('Donne un nom à la tâche.'); return; }
-      if(video && !tkYoutubeOk(video)){ showToast('Le lien doit être un lien YouTube (https://youtu.be/… ou https://www.youtube.com/…).'); return; }
+      if(steps && steps.some(x=>!String(x.name||'').trim())){ showToast('Donne un nom à chaque étape.'); return; }
+      if((steps && steps.some(x=>x.video_url && !tkYoutubeOk(x.video_url.trim()))) || (video && !tkYoutubeOk(video))){ showToast('Le lien doit être un lien YouTube (https://youtu.be/… ou https://www.youtube.com/…).'); return; }
       const rev = g('tk-f-rev'), ramt = g('tk-f-ramt');
       if((rev && !ramt) || (!rev && ramt)){ showToast('Pour un prix, remplis les deux champs : nombre de fois et montant.'); return; }
       const old = id ? ((TK.data&&TK.data.all_tasks)||[]).find(x=>x.id===id) : null;
-      const payload = { id: id||'', name, description: (document.getElementById('tk-f-desc')||{}).value||'', video_url: video,
-        every_days: parseInt(g('tk-f-days'),10)||7, reward_every: rev?parseInt(rev,10):null, reward_amount: ramt?parseFloat(ramt):null,
+      const clean = steps ? steps.map(x=>({ name:x.name.trim(), days: parseInt(x.days,10)||7, description:x.description||'', video_url:String(x.video_url||'').trim() })) : null;
+      const payload = { id: id||'', name, description: steps ? '' : ((document.getElementById('tk-f-desc')||{}).value||''), video_url: video,
+        every_days: clean ? Math.min(365, clean.reduce((a,x)=>a+x.days,0)) : (parseInt(g('tk-f-days'),10)||7), steps: clean, reward_every: rev?parseInt(rev,10):null, reward_amount: ramt?parseFloat(ramt):null,
         active: old ? old.active : true, sort_order: old ? old.sort_order : (((TK.data&&TK.data.all_tasks)||[]).length+1) };
-      try{ await rpc('koss_tasks_save_def', { p: payload }); TK.ui.edit = null; showToast('Tâche enregistrée.'); await reload(); }
+      try{ await rpc('koss_tasks_save_def', { p: payload }); TK.ui.edit = null; TK.ui.form = null; showToast('Tâche enregistrée.'); await reload(); }
       catch(err){ console.error(err); showToast('Impossible d’enregistrer la tâche. Réessaie.'); }
     })();
     else if(action==='tk-msg-save') await busy(async()=>{
