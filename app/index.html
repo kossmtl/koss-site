@@ -2103,7 +2103,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-12-21-tutoiement';
+  const APP_BUILD = '2026-12-22-prix-parents';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -5602,8 +5602,46 @@
     const a = new Date(todayIso()+'T12:00:00'), b = new Date(PRICES2027_FROM+'T12:00:00');
     return Math.max(1, Math.round((b-a)/86400000));
   }
+  // Comptes avec un enfant (22 déc. 2026) : avis avec les prix des cours d'enfants et un bouton vers
+  // l'explication sur la page parents. Avant le 1er janvier : remplace l'avis général. Du 1er au 31 janvier :
+  // version « Les prix ont changé ». Chaque version se ferme séparément, pour de bon.
+  const PARENT_PRICE_LS = 'koss_parent_price_closed_';
+  const PARENT_PRICE_UNTIL = '2027-01-31';
+  const PARENT_PRICE_URL = 'https://kossmtl.ca/parents/#pourquoi-prix';
+  function parentPricePhase(){
+    try{ const t = todayIso(); return t < PRICES2027_FROM ? 'avant' : (t <= PARENT_PRICE_UNTIL ? 'apres' : ''); }catch(e){ return ''; }
+  }
+  function hasChildAccount(){
+    const acct = state.studentSession ? findStudentAccount(state.studentSession.email) : null;
+    return !!(acct && (acct.familyMembers||[]).length);
+  }
+  function parentPriceBannerHtml(){
+    const phase = parentPricePhase();
+    if(!phase) return '';
+    try{ if(localStorage.getItem(PARENT_PRICE_LS+phase)==='1') return ''; }catch(e){}
+    const n = priceBannerDaysLeft();
+    const btn = 'border-radius:0;padding:10px 14px;font-family:var(--font-d);text-transform:uppercase;letter-spacing:.06em;font-size:13px;cursor:pointer;';
+    const row = (l, a, b)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span>${l}</span><span><strong>${a}</strong> <span style="color:var(--chalk-dim);">→ ${b}</span></span></div>`;
+    const why = label=>`<a href="${PARENT_PRICE_URL}" target="_blank" rel="noopener" style="flex:1 1 100%;text-align:center;text-decoration:none;background:var(--sage);color:var(--ink);border:0;${btn}">${label}</a>`;
+    const close = `<button type="button" data-action="close-parent-price-banner" style="background:transparent;color:var(--chalk);border:1px solid var(--chalk-dim);${btn}">Fermer</button>`;
+    const box = (kicker, title, body)=>`<div style="max-width:480px;margin:0 auto 14px;background:var(--bg-panel);border-left:3px solid var(--amber);padding:16px 16px 14px;color:var(--chalk);">
+      <div style="font-family:var(--font-d);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);">${kicker}</div>
+      <div style="font-family:var(--font-d);font-weight:700;text-transform:uppercase;font-size:22px;line-height:1.15;margin:6px 0 8px;">${title}<br>le 1<span style="text-transform:none;">er</span> janvier</div>
+      ${body}</div>`;
+    const wrap = inner=>`<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">${inner}</div>`;
+    if(phase==='avant'){
+      return box(n<=1 ? 'Dernier jour' : 'Plus que '+n+' jours', 'Les prix des cours d’enfants changent',
+        `<p style="font-size:13.5px;line-height:1.5;margin:0 0 10px;">Jusqu’au 31 décembre, tu peux encore acheter l’abonnement de ton enfant au prix actuel.</p>
+        <div style="border-top:1px solid var(--border);">${row('Enfant · 1 cours','20 $','25 $')}${row('Enfant · 1 mois','120 $','150 $')}${row('Enfant · 1 an','1 035 $','1 290 $')}</div>
+        ${wrap(why('Pourquoi les prix changent')+`<button type="button" data-action="browse-plans" style="background:var(--amber);color:var(--ink);border:0;${btn}">Voir les formules</button>`+close)}`);
+    }
+    return box('Cours d’enfants', 'Les prix ont changé',
+      `<p style="font-size:13.5px;line-height:1.5;margin:0 0 10px;">Un cours est à 25 $ et un mois, à 150 $. L’abonnement déjà payé de ton enfant ne change pas. Si le prix est un frein, appelle Amélie au <a href="tel:4388699187" style="color:inherit;white-space:nowrap;">438-869-9187</a>.</p>
+      ${wrap(why('Pourquoi les prix ont changé')+close)}`);
+  }
   function priceBannerHtml(opts){
     opts = opts || {};
+    if(!opts.compact && !isManagerContext() && hasChildAccount()) return parentPriceBannerHtml();
     if(!priceBannerActive() || isManagerContext()) return '';
     if(!opts.compact){ try{ if(localStorage.getItem(PRICE_BANNER_LS)==='1') return ''; }catch(e){} }
     const n = priceBannerDaysLeft();
@@ -15330,6 +15368,10 @@ function tkDrawStar(cv, ang, label){
 
     else if(action==='close-price-banner'){
       try{ localStorage.setItem(PRICE_BANNER_LS, '1'); }catch(err){}
+      render();
+    }
+    else if(action==='close-parent-price-banner'){
+      try{ localStorage.setItem(PARENT_PRICE_LS+parentPricePhase(), '1'); }catch(err){}
       render();
     }
     else if(action==='browse-plans'){
