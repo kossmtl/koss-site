@@ -2104,7 +2104,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-12-24-photos-videos';
+  const APP_BUILD = '2026-12-24-mot-sur-la-carte';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -7337,8 +7337,9 @@ function tkDrawStar(cv, ang, label){
       return '<div class="tk-row"><span class="tk-bar" style="background:'+(o.u.kind==='ok'?'#93B48F':c[0])+'"></span>'
         + '<div class="tk-rowmain"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="tk-name">'+escapeHtml(x.name)+'</span><span class="tk-badge" style="background:'+c[0]+';color:'+c[1]+';">'+escapeHtml(o.u.label)+'</span></div>'
         + '<span class="tk-meta">'+last+'</span>'+(x.next_name ? '<span class="tk-meta">Ensuite : '+escapeHtml(x.next_name)+'</span>' : '')+(x.freq ? '<span class="tk-meta">'+x.freq+'</span>' : '')+'<span class="tk-meta" style="color:#E9E6D5;">'+prog+'</span>'
+        + tkPins(x.pins)
         + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;">'
-        + '<button class="tk-btn" data-action="tk-post-open" data-id="'+escapeHtml(x.id)+'">M’envoyer un mot</button>'
+        + '<button class="tk-btn" data-action="tk-post-open" data-id="'+escapeHtml(x.id)+'">Envoyer un mot</button>'
         + (hasInfo ? '<button class="tk-btn" data-action="tk-desc" data-id="'+escapeHtml(x.id)+'">Description</button>' : '')
         + (tkYoutubeOk(x.video_url) ? '<a class="tk-btn" href="'+escapeHtml(x.video_url.trim())+'" target="_blank" rel="noopener noreferrer"><svg width="14" height="14" viewBox="0 0 24 24" fill="#E2725B" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Vidéo</a>' : '')
         + '</div></div>'
@@ -7530,9 +7531,9 @@ function tkDrawStar(cv, ang, label){
         const path = 'envois/'+uid+'/'+tkUuid()+'.'+ext;
         await tkUpload(path, f.blob, f.mime); done.push({ path, type:f.type });
       }
-      const r = await sb.rpc('koss_tasks_post', { p_task_id: p.taskId, p_name: tkWho().name, p_message: p.message, p_files: done });
+      const r = await sb.rpc('koss_tasks_post', { p_task_id: p.taskId, p_name: tkWho().name, p_message: p.message, p_files: done, p_team: p.team });
       if(r.error) throw r.error;
-      TK.ui.post = null; showToast('Envoyé à Amélie. Merci!'); await tkLoad(); render();
+      TK.ui.post = null; showToast(p.team ? 'Envoyé. Ton mot est sur la carte de la tâche.' : 'Envoyé à Amélie. Merci!'); await tkLoad(); render();
     }catch(err){
       console.error(err);
       if(done.length) sb.storage.from(TK_BUCKET).remove(done.map(x=>x.path));
@@ -7545,12 +7546,24 @@ function tkDrawStar(cv, ang, label){
       + (f.type==='image' ? '<img src="'+f.preview+'" alt="Photo choisie" style="'+TK_THUMB+'">' : '<video src="'+f.preview+'" muted playsinline preload="metadata" style="'+TK_THUMB+'"></video>')
       + '<button class="tk-btn" data-action="tk-post-unfile" data-i="'+i+'">Retirer</button></div>').join('');
     return '<div class="tk-ov"><div class="tk-card" style="max-width:380px;width:100%;max-height:90vh;overflow:auto;">'
-      + '<h3 style="font-size:20px;">Un mot pour Amélie</h3><p class="tk-meta" style="margin:0;">'+escapeHtml(p.taskName)+'</p>'
+      + '<h3 style="font-size:20px;">Un mot</h3><p class="tk-meta" style="margin:0;">'+escapeHtml(p.taskName)+'</p>'
+      + '<p class="tk-meta" style="margin:0;">Qui doit le voir?</p><div style="display:flex;gap:8px;">'
+      + [[false,'Amélie seulement'],[true,'Aussi qui fait la tâche']].map(([v,l])=>'<button class="tk-btn" data-action="tk-post-who" data-team="'+(v?'1':'')+'" aria-pressed="'+(p.team===v)+'" style="flex:1;justify-content:center;'+(p.team===v?'background:#93B48F;color:#28292E;font-weight:700;':'')+'">'+(p.team===v?'✓ ':'')+l+'</button>').join('')+'</div>'
       + '<textarea id="tk-post-msg" class="tk-in" rows="3" maxlength="1000" placeholder="Ton mot (facultatif)">'+escapeHtml(p.message)+'</textarea>'
       + '<div style="display:flex;gap:8px;"><button class="tk-sec" data-action="tk-post-photos" style="flex:1;">Ajouter des photos</button><button class="tk-sec" data-action="tk-post-video" style="flex:1;">Ajouter une vidéo (30 s)</button></div>'
       + tkGrid(thumbs)
       + '<button class="tk-pri" data-action="tk-post-send"'+(p.sending?' disabled':'')+'>'+(p.sending?'Envoi en cours… reste sur cette page':'Envoyer')+'</button>'
       + (p.sending ? '' : '<button class="tk-btn" data-action="tk-post-cancel">Annuler</button>') + '</div></div>';
+  }
+  // Mots épinglés sur la carte d'une tâche
+  function tkPins(list){
+    const isMgr = !!(TK.data && TK.data.is_manager);
+    return (list||[]).map(p=>'<div style="border-left:3px solid #E2B45B;background:#28292E;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;">'
+      + '<div style="font-size:12px;color:#E2B45B;font-weight:700;">📌 '+escapeHtml(p.name||'')+' · '+new Date(p.created_at).toLocaleDateString('fr-CA',{day:'numeric',month:'short'})+'</div>'
+      + (p.message ? '<div style="font-size:14px;white-space:pre-wrap;">'+escapeHtml(p.message)+'</div>' : '')
+      + tkGrid((p.files||[]).filter(f=>f.type==='image').map(f=>tkPhotoHtml(f.path)).join(''))
+      + (p.files||[]).filter(f=>f.type==='video').map(f=>tkVideoHtml(tkUrl(f.path))).join('')
+      + (isMgr ? '<button class="tk-btn" data-action="tk-unpin" data-id="'+p.id+'">Retirer de la carte</button>' : '')+'</div>').join('');
   }
   async function tkLoadPosts(){
     try{ const { data, error } = await sb.rpc('koss_tasks_posts'); if(error) throw error; TK.posts = data || []; }
@@ -7568,6 +7581,7 @@ function tkDrawStar(cv, ang, label){
       return '<div class="tk-card"><div class="tk-name">'+escapeHtml(p.task_name||'Tâche')+'</div><div class="tk-meta">'+escapeHtml(p.name||'')+' · '+new Date(p.created_at).toLocaleString('fr-CA',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'</div>'
         + (p.message ? '<div style="font-size:14px;white-space:pre-wrap;">'+escapeHtml(p.message)+'</div>' : '')
         + tkGrid(imgs) + vids.map(f=>tkVideoHtml(tkUrl(f.path))).join('')
+        + (p.team ? '<div class="tk-meta" style="color:#E2B45B;">📌 Affiché sur la carte de la tâche</div>'+(isMgr ? '<button class="tk-btn" data-action="tk-unpin" data-id="'+p.id+'">Retirer de la carte</button>' : '') : '')
         + '<div style="display:flex;gap:8px;">'+(vids.length ? del(true,'Supprimer la vidéo') : '')+del(false,'Supprimer tout')+'</div></div>';
     }).join('');
   }
@@ -7760,8 +7774,13 @@ function tkDrawStar(cv, ang, label){
     else if(action==='tk-post-open'){
       const raw = ((TK.data&&TK.data.tasks)||[]).find(t=>t.id===id); if(!raw) return;
       const name = (TK.ui.party && TK.ui.party.taskName) || tkCurrent(raw).name;
-      TK.ui.party = null; TK.ui.post = { taskId:id, taskName:name, message:'', files:[], sending:false }; render();
+      TK.ui.party = null; TK.ui.post = { taskId:id, taskName:name, message:'', files:[], team:false, sending:false }; render();
     }
+    else if(action==='tk-post-who'){ if(TK.ui.post){ TK.ui.post.team = !!node.dataset.team; render(); } }
+    else if(action==='tk-unpin') await busy(async()=>{
+      try{ await rpc('koss_tasks_post_unpin', { p_id: id }); showToast('Retiré de la carte.'); await tkLoad(); if(TK.ui.page==='posts') await tkLoadPosts(); else render(); }
+      catch(err){ console.error(err); showToast('Impossible de le retirer. Réessaie.'); }
+    })();
     else if(action==='tk-post-cancel'){ TK.ui.post = null; render(); }
     else if(action==='tk-post-photos') tkPostAddPhotos();
     else if(action==='tk-post-video') tkPostAddVideo();
