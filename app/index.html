@@ -2104,7 +2104,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-12-23-taches-alternance';
+  const APP_BUILD = '2026-12-23-prix-par-etape';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -7293,7 +7293,8 @@ function tkDrawStar(cv, ang, label){
     if(!st) return t;
     const i = (t.last_step===null || t.last_step===undefined) ? 0 : (t.last_step+1) % st.length;
     const c = st[i];
-    return Object.assign({}, t, { name: t.name+' : '+c.name, every_days: c.days, description: c.description||'', video_url: c.video_url||'', step: i, next_name: st[(i+1)%st.length].name });
+    return Object.assign({}, t, { name: t.name+' : '+c.name, every_days: c.days, description: c.description||'', video_url: c.video_url||'', step: i, next_name: st[(i+1)%st.length].name,
+      reward_every: c.reward_every||null, reward_amount: c.reward_amount||null, my_count: (t.my_step_counts||{})[c.id]||0 });
   }
 
   function tkUrgency(t){
@@ -7447,7 +7448,7 @@ function tkDrawStar(cv, ang, label){
     const g = (i, old)=>{ const el = document.getElementById(i); return el ? el.value : old; };
     f.name = g('tk-f-name', f.name); f.reward_every = g('tk-f-rev', f.reward_every); f.reward_amount = g('tk-f-ramt', f.reward_amount);
     f.description = g('tk-f-desc', f.description); f.video_url = g('tk-f-video', f.video_url); f.every_days = g('tk-f-days', f.every_days);
-    (f.steps||[]).forEach((x,i)=>{ x.name = g('tk-s-name-'+i, x.name); x.days = g('tk-s-days-'+i, x.days); x.description = g('tk-s-desc-'+i, x.description); x.video_url = g('tk-s-video-'+i, x.video_url); });
+    (f.steps||[]).forEach((x,i)=>{ x.name = g('tk-s-name-'+i, x.name); x.days = g('tk-s-days-'+i, x.days); x.description = g('tk-s-desc-'+i, x.description); x.video_url = g('tk-s-video-'+i, x.video_url); x.reward_every = g('tk-s-rev-'+i, x.reward_every); x.reward_amount = g('tk-s-ramt-'+i, x.reward_amount); });
     return f;
   }
   function tkAdminTaskForm(t){
@@ -7455,6 +7456,8 @@ function tkDrawStar(cv, ang, label){
     const inp = (label, id, val, extra)=>'<label class="tk-lbl">'+label+'<input id="'+id+'" class="tk-in" '+extra+' value="'+escapeHtml(String(val==null?'':val))+'"></label>';
     const area = (label, id, val)=>'<label class="tk-lbl">'+label+'<textarea id="'+id+'" class="tk-in" rows="4" maxlength="4000">'+escapeHtml(val||'')+'</textarea></label>';
     const video = (id, val)=>inp('Lien YouTube (facultatif)', id, val, 'maxlength="500" placeholder="https://youtu.be/…"');
+    const prices = (idRev, idAmt, rev, amt)=>'<div style="display:flex;gap:8px;"><label class="tk-lbl" style="flex:1;">Prix aux … fois<input id="'+idRev+'" class="tk-in" type="number" min="1" max="1000" placeholder="10" value="'+escapeHtml(String(rev||''))+'"></label>'
+      + '<label class="tk-lbl" style="flex:1;">Montant ($)<input id="'+idAmt+'" class="tk-in" type="number" min="0" step="0.01" placeholder="50" value="'+escapeHtml(String(amt||''))+'"></label></div>';
     let mid;
     if(!v.steps){
       mid = area('Description (étapes, consignes)', 'tk-f-desc', v.description) + video('tk-f-video', v.video_url)
@@ -7465,14 +7468,13 @@ function tkDrawStar(cv, ang, label){
         + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span class="tk-name">Étape '+(i+1)+'</span><button class="tk-btn" data-action="tk-step-remove" data-i="'+i+'">Retirer</button></div>'
         + inp('Nom', 'tk-s-name-'+i, x.name, 'maxlength="120"')
         + inp('À faire combien de jours après l’étape précédente', 'tk-s-days-'+i, x.days, 'type="number" min="1" max="365"')
-        + area('Description', 'tk-s-desc-'+i, x.description) + video('tk-s-video-'+i, x.video_url) + '</div>').join('')
+        + area('Description', 'tk-s-desc-'+i, x.description) + video('tk-s-video-'+i, x.video_url) + prices('tk-s-rev-'+i, 'tk-s-ramt-'+i, x.reward_every, x.reward_amount) + '</div>').join('')
         + (v.steps.length<6 ? '<button class="tk-sec" data-action="tk-step-add">Ajouter une étape</button>' : '')
         + '<p class="tk-meta" style="margin:0;">L’étape 1 est la première à faire. Le total des jours = à quelle fréquence chaque étape revient (ex. 4 + 3 = aux 7 jours).</p>';
     }
     return '<div class="tk-card" style="border-color:#93B48F;">'
       + inp('Nom de la tâche', 'tk-f-name', v.name, 'maxlength="120"') + mid
-      + '<div style="display:flex;gap:8px;"><label class="tk-lbl" style="flex:1;">Prix aux … fois<input id="tk-f-rev" class="tk-in" type="number" min="1" max="1000" placeholder="10" value="'+escapeHtml(String(v.reward_every||''))+'"></label>'
-      + '<label class="tk-lbl" style="flex:1;">Montant ($)<input id="tk-f-ramt" class="tk-in" type="number" min="0" step="0.01" placeholder="50" value="'+escapeHtml(String(v.reward_amount||''))+'"></label></div>'
+      + (v.steps ? '' : prices('tk-f-rev', 'tk-f-ramt', v.reward_every, v.reward_amount))
       + '<div style="display:flex;gap:8px;"><button class="tk-pri" data-action="tk-task-save" data-id="'+escapeHtml(v.id||'')+'" style="flex:1;">Enregistrer</button><button class="tk-sec" data-action="tk-task-cancel">Annuler</button></div></div>';
   }
   function renderTasksAdmin(){
@@ -7502,7 +7504,7 @@ function tkDrawStar(cv, ang, label){
     if(TK.ui.edit === 'new') h += tkAdminTaskForm(null);
     (d.all_tasks||[]).forEach(t=>{
       if(TK.ui.edit === t.id){ h += tkAdminTaskForm(t); return; }
-      h += '<div class="tk-row" style="align-items:center;padding:8px 12px;gap:10px;'+(t.active?'':'opacity:.5;')+'"><div style="flex:1;min-width:0;"><div class="tk-name">'+escapeHtml(t.name)+'</div><div class="tk-meta">'+(t.steps ? 'Alterne : '+t.steps.map(x=>escapeHtml(x.name)).join(', ') : 'Tous les '+t.every_days+' j')+(t.reward_every ? ' · prix '+tkMoney(t.reward_amount)+' aux '+t.reward_every+' fois' : '')+(t.video_url ? ' · vidéo' : '')+(t.active?'':' · désactivée')+'</div></div>'
+      h += '<div class="tk-row" style="align-items:center;padding:8px 12px;gap:10px;'+(t.active?'':'opacity:.5;')+'"><div style="flex:1;min-width:0;"><div class="tk-name">'+escapeHtml(t.name)+'</div><div class="tk-meta">'+(t.steps ? 'Alterne : '+t.steps.map(x=>escapeHtml(x.name)+(x.reward_every ? ' (prix '+tkMoney(x.reward_amount)+' aux '+x.reward_every+' fois)' : '')).join(', ') : 'Tous les '+t.every_days+' j')+(t.reward_every ? ' · prix '+tkMoney(t.reward_amount)+' aux '+t.reward_every+' fois' : '')+(t.video_url ? ' · vidéo' : '')+(t.active?'':' · désactivée')+'</div></div>'
         + '<button class="tk-btn" data-action="tk-task-edit" data-id="'+escapeHtml(t.id)+'">Modifier</button>'
         + '<button class="tk-btn" data-action="tk-task-toggle" data-id="'+escapeHtml(t.id)+'">'+(t.active?'Désactiver':'Réactiver')+'</button></div>';
     });
@@ -7648,14 +7650,14 @@ function tkDrawStar(cv, ang, label){
       const f = tkFormRead(); if(!f) return;
       if(!f.steps){
         const n = parseInt(f.every_days,10)||7;
-        f.steps = [{ name:'', days: Math.ceil(n/2), description:f.description, video_url:f.video_url }, { name:'', days: Math.max(1, Math.floor(n/2)), description:'', video_url:'' }];
+        f.steps = [{ name:'', days: Math.ceil(n/2), description:f.description, video_url:f.video_url, reward_every:f.reward_every, reward_amount:f.reward_amount }, { name:'', days: Math.max(1, Math.floor(n/2)), description:'', video_url:'' }];
       } else if(f.steps.length<6) f.steps.push({ name:'', days:7, description:'', video_url:'' });
       render();
     }
     else if(action==='tk-step-remove'){
       const f = tkFormRead(); if(!f || !f.steps) return;
       f.steps.splice(parseInt(node.dataset.i,10), 1);
-      if(f.steps.length<2){ const one = f.steps[0]; f.description = one.description; f.video_url = one.video_url; f.steps = null; }
+      if(f.steps.length<2){ const one = f.steps[0]; f.description = one.description; f.video_url = one.video_url; f.reward_every = one.reward_every||''; f.reward_amount = one.reward_amount||''; f.steps = null; }
       render();
     }
     else if(action==='tk-task-toggle') await busy(async()=>{
@@ -7670,10 +7672,10 @@ function tkDrawStar(cv, ang, label){
       if(!name){ showToast('Donne un nom à la tâche.'); return; }
       if(steps && steps.some(x=>!String(x.name||'').trim())){ showToast('Donne un nom à chaque étape.'); return; }
       if((steps && steps.some(x=>x.video_url && !tkYoutubeOk(x.video_url.trim()))) || (video && !tkYoutubeOk(video))){ showToast('Le lien doit être un lien YouTube (https://youtu.be/… ou https://www.youtube.com/…).'); return; }
-      const rev = g('tk-f-rev'), ramt = g('tk-f-ramt');
-      if((rev && !ramt) || (!rev && ramt)){ showToast('Pour un prix, remplis les deux champs : nombre de fois et montant.'); return; }
+      const rev = steps ? '' : g('tk-f-rev'), ramt = steps ? '' : g('tk-f-ramt');
+      if((rev && !ramt) || (!rev && ramt) || (steps && steps.some(x=>!x.reward_every !== !x.reward_amount))){ showToast('Pour un prix, remplis les deux champs : nombre de fois et montant.'); return; }
       const old = id ? ((TK.data&&TK.data.all_tasks)||[]).find(x=>x.id===id) : null;
-      const clean = steps ? steps.map(x=>({ name:x.name.trim(), days: parseInt(x.days,10)||7, description:x.description||'', video_url:String(x.video_url||'').trim() })) : null;
+      const clean = steps ? steps.map(x=>({ id:x.id||'', reward_every: x.reward_every?parseInt(x.reward_every,10):null, reward_amount: x.reward_amount?parseFloat(x.reward_amount):null, name:x.name.trim(), days: parseInt(x.days,10)||7, description:x.description||'', video_url:String(x.video_url||'').trim() })) : null;
       const payload = { id: id||'', name, description: steps ? '' : ((document.getElementById('tk-f-desc')||{}).value||''), video_url: video,
         every_days: clean ? Math.min(365, clean.reduce((a,x)=>a+x.days,0)) : (parseInt(g('tk-f-days'),10)||7), steps: clean, reward_every: rev?parseInt(rev,10):null, reward_amount: ramt?parseFloat(ramt):null,
         active: old ? old.active : true, sort_order: old ? old.sort_order : (((TK.data&&TK.data.all_tasks)||[]).length+1) };
