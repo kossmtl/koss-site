@@ -206,6 +206,7 @@
 <script>(function(){try{var d=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto"}).format(new Date());if(d>="2027-01-01")document.documentElement.classList.add("p27");if(d>="2027-01-04")document.documentElement.classList.add("ng27");}catch(e){}})();</script>
 <style>/* Nouveaux prix du 1er janvier 2027 : data-prix="avant" visible jusqu'au 31 déc., data-prix="apres" dès le 1er janv. (heure de Montréal) */
 html:not(.p27) [data-prix="apres"]{display:none!important}html.p27 [data-prix="avant"]{display:none!important}html:not(.ng27) [data-des="2027-01-04"]{display:none!important}</style>
+<style>.album-modal-box .album-modal-more{display:block;text-align:center;margin:14px 0 4px;font-weight:600;font-size:14px;color:var(--ink,#28292E);text-decoration:underline;text-underline-offset:4px}</style>
 </head>
 <body>
 <div class="fab-scroll-track">
@@ -922,6 +923,7 @@ html:not(.p27) [data-prix="apres"]{display:none!important}html.p27 [data-prix="a
       <div class="kalb-bar"><i style="width:20%"></i></div>
     </div>
     <a class="album-modal-cta" href="https://kossmtl.ca/app/" target="_blank" rel="noopener">Réserver ma place →</a>
+    <a class="album-modal-more" href="jiu-jitsu-debutant/">En savoir plus sur le cours débutant</a>
   </div>
 </div>
 <div id="pe-album-modal" class="modal">
