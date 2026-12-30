@@ -916,7 +916,7 @@
   }
   .board-am{margin-bottom:0;align-items:stretch;}
   .board-am .day-col{display:flex;flex-direction:column;}
-  .board-am .am-tiles-wrap{margin-top:auto;}
+  .board-am .am-tiles-wrap{margin-top:0;} /* 30 déc. 2026 : cours du matin en haut de la colonne, pas collés sur la ligne pointillée */
   /* Sans ça, la marge basse du dernier cours du matin s'ajoutait au padding de la colonne,
      éloignant les cases du matin de la ligne pointillée par rapport à celles du soir. */
   .board-am .am-tiles-wrap > :last-child{margin-bottom:0;}
@@ -2109,7 +2109,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-12-30-textes-neutres';
+  const APP_BUILD = '2026-12-30-matin-en-haut';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -2628,14 +2628,14 @@
               body:{checkoutToken, transactionId: transaction && transaction.transactionId}
             });
             if(confirmResp.error || !confirmResp.data || !confirmResp.data.ok){
-              showToast('Paiement reçu ! Le studio confirmera l\u2019abonnement sous peu.');
+              showToast('Paiement reçu ! Le studio confirmera l’abonnement sous peu.');
             } else {
               confirmedByHelcim = true;
               showToast('Abonnement activé !');
             }
           }catch(confirmErr){
             console.error('Échec confirmation paiement:', confirmErr);
-            showToast('Paiement reçu ! Le studio confirmera l\u2019abonnement sous peu.');
+            showToast('Paiement reçu ! Le studio confirmera l’abonnement sous peu.');
           }
           await loadData();
           if(confirmedByHelcim){
@@ -3361,7 +3361,7 @@
         ${fam.length ? `<div><label style="margin:0 0 6px;">Envoyé de la part de</label><select id="smc-from"><option value="">Moi (${escapeHtml(acct.name)})</option>${fam.map(f=>`<option value="${f.id}" ${c.from===f.id?'selected':''}>${escapeHtml(f.name)}</option>`).join('')}</select></div>` : ''}
         <label style="display:flex;align-items:center;gap:8px;margin:0;"><input type="checkbox" id="smc-anon" style="width:auto;" ${c.anon?'checked':''}><span>Envoyer de façon anonyme</span></label>
         <p class="muted" style="font-size:11px;margin:0;">Un message anonyme est d’abord vérifié par un·e gestionnaire avant d’être livré (pour éviter les abus). Un message signé est livré tout de suite.</p>
-        <p class="muted" style="color:var(--coral);font-size:11px;margin:0;">⚠️ L’anonymat est respecté, mais un message inacceptable pourra être retracé : politique de tolérance zéro envers l’intimidation ou les abus.</p>
+        <p class="muted" style="color:var(--coral);font-size:11px;margin:0;">⚠️ L\u2019anonymat est respecté, mais un message inacceptable pourra être retracé : politique de tolérance zéro envers l’intimidation ou les abus.</p>
       </div>
       ${c.type==='coach' ? miDraftHtml('nouveau') : ''}<div class="mc-cmp">${c.type==='coach' ? miBtnHtml('nouveau') : ''}<textarea id="smc-text" rows="3" placeholder="Écrire un message...">${escapeHtml(c.text||'')}</textarea>
         <button class="btn btn-primary" data-action="smc-send-new">Envoyer</button></div>`;
@@ -5944,7 +5944,7 @@
     if(phase==='avant'){
       return box(n<=1 ? 'Dernier jour' : 'Plus que '+n+' jours', both ? 'Nos prix changent' : 'Les prix des cours d’enfants changent',
         `<p style="font-size:13.5px;line-height:1.5;margin:0 0 10px;">Jusqu’au 31 décembre, il est encore possible d’acheter ${both ? 'un abonnement pour soi et pour l\u2019enfant au prix actuel. Chacun commencera au premier cours.' : 'l’abonnement de l’enfant au prix actuel. Il commencera à son premier cours.'}</p>
-        <div style="border-top:1px solid var(--border);">${sub('Pour l\u2019enfant')}${row('Enfant · 1 cours','20 $','25 $')}${row('Enfant · 1 mois','120 $','150 $')}${row('Enfant · 1 an','1 035 $','1 290 $')}${both ? sub('Adulte')+row('BJJ adulte · 1 mois','145 $','165 $')+row('BJJ adulte · 1 an','1 245 $','1 415 $')+row('Tout illimité · 1 an','1 480 $','1 615 $') : ''}</div>
+        <div style="border-top:1px solid var(--border);">${sub('Pour l’enfant')}${row('Enfant · 1 cours','20 $','25 $')}${row('Enfant · 1 mois','120 $','150 $')}${row('Enfant · 1 an','1 035 $','1 290 $')}${both ? sub('Adulte')+row('BJJ adulte · 1 mois','145 $','165 $')+row('BJJ adulte · 1 an','1 245 $','1 415 $')+row('Tout illimité · 1 an','1 480 $','1 615 $') : ''}</div>
         ${wrap(why('Pourquoi les prix changent')+`<button type="button" data-action="browse-plans" style="background:var(--amber);color:var(--ink);border:0;${btn}">Voir les formules</button>`+close)}`);
     }
     return box('Cours d’enfants', 'Les prix ont changé',
@@ -7380,7 +7380,7 @@ function tkDrawStar(cv, ang, label){
     if(tkBeforeLaunch() && st!=='pending'){
       return '<div class="tk-card"><h2>Tâches K-OSS</h2>'
         + '<p style="margin:0;font-size:14.5px;line-height:1.5;color:#E9E6D5;">Cette section est en construction. Elle sera ouverte à partir de février 2027.</p>'
-        + '<p style="margin:0;font-size:13.5px;line-height:1.5;color:#C4CCC2;">Il sera alors possible d’envoyer une demande pour faire partie de l’équipe qui garde le gym propre.</p></div>';
+        + '<p style="margin:0;font-size:13.5px;line-height:1.5;color:#C4CCC2;">Il sera alors possible d\u2019envoyer une demande pour faire partie de l’équipe qui garde le gym propre.</p></div>';
     }
     if(st==='pending'){
       return '<div class="tk-card"><h2>Demande envoyée</h2>'
@@ -8103,7 +8103,7 @@ function tkDrawStar(cv, ang, label){
     if(!hideHeader && state.studentSession && !isManagerContext() && parentNeedsKidsRules(findStudentAccount(state.studentSession.email))){
       inner += `
         <div style="margin:10px 14px 0;background:rgba(147,180,143,0.14);border:1px solid var(--sage);border-radius:8px;padding:10px 12px;">
-          <p style="font-size:13px;margin:0 0 8px;color:var(--chalk);"><strong>Conditions des cours d’enfants à lire</strong>, avec un petit questionnaire. À faire une seule fois, nécessaire pour réserver un cours à l\u2019enfant.</p>
+          <p style="font-size:13px;margin:0 0 8px;color:var(--chalk);"><strong>Conditions des cours d’enfants à lire</strong>, avec un petit questionnaire. À faire une seule fois, nécessaire pour réserver un cours à l’enfant.</p>
           <div class="btn-row" style="margin:0;"><button class="small-btn" data-action="kids-rules-open" style="background:var(--sage);border-color:var(--sage);color:var(--ink);">${state.kidsRulesProgress ? 'Continuer' : 'Lire et répondre'}</button></div>
         </div>`;
     }
@@ -8296,7 +8296,7 @@ function tkDrawStar(cv, ang, label){
         ${HEALTH_NOTICE_BODY_HTML}
         <div class="hg-box">
           <h4>Recevoir une copie de ce message</h4>
-          <p style="font-size:13px;margin-bottom:10px;">Pour continuer, ce message doit être envoyé par courriel. Entrer l’adresse :</p>
+          <p style="font-size:13px;margin-bottom:10px;">Pour continuer, ce message doit être envoyé par courriel. Entrer l\u2019adresse :</p>
           <input type="email" id="hg-email" autocomplete="email" inputmode="email" placeholder="ton.courriel@exemple.com" value="${escapeHtml(prefill)}">
           <button type="button" class="hg-send" id="hg-send">Envoyer le message à cette adresse</button>
           <div class="hg-msg" id="hg-msg" aria-live="polite"></div>
@@ -11313,7 +11313,7 @@ function tkDrawStar(cv, ang, label){
           ${introBlock}
           ${c.category==='parents_enfants' ? '<p style="font-size:13px;color:var(--coral);font-weight:700;line-height:1.45;margin:10px 0;">⚠️ Il n’est pas possible d’annuler cette réservation sur la plateforme. Pour toute demande, communiquer avec nous au 438-869-9187.</p>' : ''}
           ${full ? '<p style="color:var(--amber);font-size:13px;">Ce cours est complet — il est possible de rejoindre la liste d\u2019attente.</p>' : ''}
-          ${canSeeParticipants ? `<div class="btn-row" style="margin-top:6px;"><button class="small-btn" data-action="toggle-participants">Voir les participants (${confirmedList.length})</button></div>` : (isIntroCls ? '' : '<p class="muted" style="margin-top:8px;font-size:12px;">La liste des participants est visible une fois l’inscription faite.</p>')}
+          ${canSeeParticipants ? `<div class="btn-row" style="margin-top:6px;"><button class="small-btn" data-action="toggle-participants">Voir les participants (${confirmedList.length})</button></div>` : (isIntroCls ? '' : '<p class="muted" style="margin-top:8px;font-size:12px;">La liste des participants est visible une fois l\u2019inscription faite.</p>')}
           ${(showParticipants && canSeeParticipants) ? `<ul class="link-list">${confirmedList.length ? confirmedList.map(b=>`<li>${escapeHtml(formatDisplayName(b.studentName) || 'Participant·e')}</li>`).join('') : '<li style="color:var(--chalk-dim);">Aucun participant confirmé.</li>'}</ul>` : ''}
           ${myBookings.length ? `
           <div style="margin-top:10px;padding:10px 12px;background:rgba(232,149,90,0.12);border:1px solid var(--amber);border-radius:8px;">
@@ -11676,7 +11676,7 @@ function tkDrawStar(cv, ang, label){
           <select id="io-month"><option value="">Choisir…</option>${FR_MONTHS.map((n,i)=>`<option value="${i+1}">${n.charAt(0).toUpperCase()+n.slice(1)}</option>`).join('')}</select>
           <label>Année (obligatoire)</label>
           <select id="io-year"><option value="">Choisir…</option>${years.map(y=>`<option value="${y}">${y}</option>`).join('')}</select>
-          <label>Quel programme d\u2019intro a été fait ? (obligatoire)</label>
+          <label>Quel programme d’intro a été fait ? (obligatoire)</label>
           <div style="display:flex;gap:18px;margin:6px 0 4px;">
             <label style="display:flex;align-items:center;gap:6px;"><input type="radio" name="io-format" value="8"> 8 cours</label>
             <label style="display:flex;align-items:center;gap:6px;"><input type="radio" name="io-format" value="5"> 5 cours</label>
@@ -11766,7 +11766,7 @@ function tkDrawStar(cv, ang, label){
             <p style="font-size:12px;color:var(--chalk-dim);">Aucun remboursement n’est offert. Un crédit complet est donné si l’annulation est demandée au moins 21 jours avant le début du programme. Après cette date, comme les places sont limitées, un crédit partiel de 50% de la valeur de l’achat sera offert.</p>
           ` : ''}
           ${introStart ? `
-            <p style="font-size:13px;">Régler le paiement pour activer l’inscription — elle s’active automatiquement dès que le paiement est confirmé.</p>
+            <p style="font-size:13px;">Régler le paiement pour activer l\u2019inscription — elle s’active automatiquement dès que le paiement est confirmé.</p>
             <p style="font-size:12px;color:var(--chalk-dim);">🔒 Paiement sécurisé traité directement par Helcim — les informations de carte ne sont jamais stockées sur le site K-OSS.</p>
             <div class="btn-row">
               <button class="btn btn-primary" data-action="pay-with-helcim" data-plan="${plan.id}" data-name="${escapeHtml(name)}" data-email="${escapeHtml(email)}" data-new="${isNewAccount?'1':''}" data-profile="${profileId||''}" data-intro-start="${introStart||''}" data-intro-end="${introEnd||''}" data-intro-price="${introPrice||''}">🔒 Payer maintenant</button>
@@ -12433,7 +12433,7 @@ function tkDrawStar(cv, ang, label){
           <button class="close-x" data-action="close-modal">✕</button>
           <h3>Annuler cette réservation ?</h3>
           <p class="muted">${c ? escapeHtml(c.name) + ' · ' + (b?b.dateIso:'') : ''}</p>
-          ${(b && b.loan && b.loanKind && b.status==='confirmee') ? `<p style="font-size:13px;margin:8px 0;">${loanIcon(c)} Il y a un emprunt de matériel sur cette réservation.</p>${(b.loanKind==='fee' && (b.loanFeeMode==='online' || b.loanFeePaidAt)) ? '<p style="font-size:13px;margin:6px 0;">Pour une annulation au moins 30 minutes avant, l\u2019emprunt de 5 $ est remis sous forme de crédit pour un prochain emprunt.</p>' : ''}<div class="loan-warn">${LOAN_WARN_TEXT}</div>` : ''}
+          ${(b && b.loan && b.loanKind && b.status==='confirmee') ? `<p style="font-size:13px;margin:8px 0;">${loanIcon(c)} Il y a un emprunt de matériel sur cette réservation.</p>${(b.loanKind==='fee' && (b.loanFeeMode==='online' || b.loanFeePaidAt)) ? '<p style="font-size:13px;margin:6px 0;">Pour une annulation au moins 30 minutes avant, l’emprunt de 5 $ est remis sous forme de crédit pour un prochain emprunt.</p>' : ''}<div class="loan-warn">${LOAN_WARN_TEXT}</div>` : ''}
           ${(b && b.status==='confirmee' && (b.paidWithContribCredit || bookingContributionPaid(b))) ? '<p style="font-size:13px;margin:8px 0;">💚 Un crédit de contribution sera remis, valable pour un autre cours à contribution volontaire.</p>' : ''}
           <div class="btn-row">
             <button class="btn btn-danger" data-action="confirm-cancel-booking-yes" data-id="${id}">Oui, annuler</button>
@@ -12514,9 +12514,9 @@ function tkDrawStar(cv, ang, label){
       const riWait = ri ? ri.results.filter(x=>x.status==='wait').length : 0;
       const head = ri ? (riOk ? '✅ '+riOk+' réservation'+(riOk>1?'s':'')+' confirmée'+(riOk>1?'s':'') : '⏳ Liste d’attente') : bc.waitlist ? '⏳ Sur la liste d’attente' : (bc.program ? '✅ Inscription confirmée' : '✅ Réservation confirmée');
       const sub = bc.waitlist
-        ? 'Ce cours est complet. L\u2019inscription se fera automatiquement si une place se libère.'
+        ? 'Ce cours est complet. L’inscription se fera automatiquement si une place se libère.'
         : (bc.contribOnsite ? `À bientôt sur les tapis ! Contribution à payer sur place : <strong>${fmtMoney(bc.contribOnsite)}</strong>. Merci de soutenir nos instructeurs bénévoles 💚`
-        : bc.contribIncluded ? 'Ce cours est inclus dans l’abonnement. À bientôt sur les tapis 💚'
+        : bc.contribIncluded ? 'Ce cours est inclus dans l\u2019abonnement. À bientôt sur les tapis 💚'
         : bc.contribCredit ? 'Le crédit de contribution a été utilisé. À bientôt sur les tapis 💚'
         : bc.contribPass ? 'Un cours de la passe a été utilisé. À bientôt sur les tapis 💚'
         : bc.contribPaid ? `Merci pour la contribution de <strong>${fmtMoney(bc.contribPaid)}</strong> ! À bientôt sur les tapis 💚`
@@ -12993,7 +12993,7 @@ function tkDrawStar(cv, ang, label){
             <span>Envoyer de façon anonyme</span>
           </label>
           <p class="muted" style="color:var(--chalk-dim);font-size:11px;">Une note anonyme est d’abord vérifiée par un·e gestionnaire avant d’être livrée (pour éviter les abus) — une note signée est livrée immédiatement.</p>
-          <p class="muted" style="color:var(--coral);font-size:11px;">⚠️ L’anonymat est respecté, mais s’il s’agit d’un message inacceptable, il pourra être retracé — politique de tolérance zéro envers l’intimidation ou les abus.</p>
+          <p class="muted" style="color:var(--coral);font-size:11px;">⚠️ L\u2019anonymat est respecté, mais s’il s’agit d’un message inacceptable, il pourra être retracé — politique de tolérance zéro envers l’intimidation ou les abus.</p>
           <div class="btn-row">
             <button class="btn btn-primary" data-action="send-share" data-entry="${entryId}" data-owner="${escapeHtml(ownerKey)}">Envoyer</button>
             <button class="btn btn-secondary" data-action="close-modal">Annuler</button>
@@ -13027,7 +13027,7 @@ function tkDrawStar(cv, ang, label){
             <span>Envoyer de façon anonyme</span>
           </label>
           <p class="muted" style="color:var(--chalk-dim);font-size:11px;">Une note anonyme est d’abord vérifiée par un·e gestionnaire avant d’être livrée (pour éviter les abus) — une note signée est livrée immédiatement.</p>
-          <p class="muted" style="color:var(--coral);font-size:11px;">⚠️ L’anonymat est respecté, mais s’il s’agit d’un message inacceptable, il pourra être retracé — politique de tolérance zéro envers l’intimidation ou les abus.</p>
+          <p class="muted" style="color:var(--coral);font-size:11px;">⚠️ L\u2019anonymat est respecté, mais s’il s’agit d’un message inacceptable, il pourra être retracé — politique de tolérance zéro envers l’intimidation ou les abus.</p>
           <div class="btn-row">
             <button class="btn btn-primary" data-action="submit-message-coach" data-email="${escapeHtml(mcEmail)}" data-profile="${mcProfileId||''}">Envoyer</button>
             <button class="btn btn-secondary" data-action="close-modal">Annuler</button>
@@ -13517,7 +13517,7 @@ function tkDrawStar(cv, ang, label){
           <h3>📞 Paiement sur place</h3>
           ${introStart ? `<p style="font-size:13px;line-height:1.6;">Merci ! Les 5 cours sont réservés.</p>` : ''}
           <p style="font-size:13px;line-height:1.6;">Pour régler le paiement, appeler pour prendre rendez-vous ou se présenter directement pendant les heures de cours.</p>
-          <p style="font-size:13px;line-height:1.6;color:var(--coral);font-weight:600;">L\u2019abonnement restera inactif tant que le paiement n’aura pas été réglé.</p>
+          <p style="font-size:13px;line-height:1.6;color:var(--coral);font-weight:600;">L’abonnement restera inactif tant que le paiement n’aura pas été réglé.</p>
           <div class="btn-row">
             <button class="btn btn-primary" data-action="close-pay-onsite-info" data-email="${escapeHtml(email)}" data-new="${isNew?'1':''}">J’ai compris</button>
           </div>
@@ -16714,14 +16714,14 @@ function tkDrawStar(cv, ang, label){
                 body:{checkoutToken, transactionId: transaction && transaction.transactionId}
               });
               if(confirmResp.error || !confirmResp.data || !confirmResp.data.ok){
-                showToast('Paiement reçu ! Le studio confirmera l\u2019abonnement sous peu.');
+                showToast('Paiement reçu ! Le studio confirmera l’abonnement sous peu.');
               } else {
                 confirmedByHelcim = true;
                 showToast('Abonnement activé !');
               }
             }catch(confirmErr){
               console.error('Échec confirmation paiement:', confirmErr);
-              showToast('Paiement reçu ! Le studio confirmera l\u2019abonnement sous peu.');
+              showToast('Paiement reçu ! Le studio confirmera l’abonnement sous peu.');
             }
             await loadData();
             // Marque ce paiement comme réellement passé par Helcim (pour le distinguer d'un
