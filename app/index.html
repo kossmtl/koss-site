@@ -1262,7 +1262,7 @@
     if(!o) return '';
     const dFr = new Date(o.start+'T12:00:00').toLocaleDateString('fr-CA',{weekday:'long',day:'numeric',month:'long'});
     const box = (inner)=>`<div style="margin:0 0 12px;border:1px solid var(--sage);background:rgba(147,180,143,0.12);border-radius:8px;padding:10px 12px;">${inner}</div>`;
-    if(!email) return box(`<p style="font-size:13px;margin:0;color:var(--chalk);">\u{1F381} <strong>Rabais de ${o.pct} %</strong> sur l\u2019Intro qui commence le ${escapeHtml(dFr)}. Connecte-toi ou cr\u00e9e ton compte pour en profiter (valable jusqu\u2019\u00e0 18 h 05, un seul usage).</p>`);
+    if(!email) return box(`<p style="font-size:13px;margin:0;color:var(--chalk);">\u{1F381} <strong>Rabais de ${o.pct} %</strong> sur l\u2019Intro qui commence le ${escapeHtml(dFr)}. Se connecter ou créer un compte pour en profiter (valable jusqu\u2019\u00e0 18 h 05, un seul usage).</p>`);
     return box(`<p style="font-size:13px;margin:0 0 8px;color:var(--chalk);">\u{1F381} <strong>Rabais de ${o.pct} %</strong> sur l\u2019Intro qui commence le ${escapeHtml(dFr)}. Valable jusqu\u2019\u00e0 18 h 05, un seul usage.</p><button class="small-btn" data-action="intro-offer-open" style="background:var(--sage);border-color:var(--sage);color:var(--ink,#28292E);">Utiliser mon rabais</button>`);
   }
   function startIntroOffer(){
@@ -1270,7 +1270,7 @@
     const email = state.studentSession.email;
     const o = currentIntroOffer(email);
     if(!o){
-      showToast(introOfferValid(state.introOffer) && introOfferUsed(email) ? 'Tu as d\u00e9j\u00e0 utilis\u00e9 ton rabais.' : 'Ce rabais n\u2019est plus valable.');
+      showToast(introOfferValid(state.introOffer) && introOfferUsed(email) ? 'Ce rabais a déjà été utilisé.' : 'Ce rabais n\u2019est plus valable.');
       return;
     }
     const plan = state.data.membershipPlans.find(pl=>pl.isIntroProgram);
@@ -2109,7 +2109,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-12-30-compte-images';
+  const APP_BUILD = '2026-12-30-textes-neutres';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -2122,7 +2122,7 @@
       b.setAttribute('role','alert');
       b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#B3261E;color:#fff;padding:12px 16px;font:600 14px/1.35 -apple-system,BlinkMacSystemFont,sans-serif;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;';
       const t = document.createElement('span');
-      t.textContent = "Une nouvelle version de l'app est disponible. Recharge la page pour continuer à enregistrer.";
+      t.textContent = "Une nouvelle version de l'app est disponible. Recharger la page pour continuer à enregistrer.";
       const btn = document.createElement('button');
       btn.textContent = 'Recharger';
       btn.style.cssText = 'background:#fff;color:#B3261E;border:0;border-radius:8px;padding:8px 14px;font:700 14px sans-serif;cursor:pointer;';
@@ -2166,7 +2166,7 @@
   async function persistNow(){
     if(isAdminContextForGuard() && (pageStale || await checkPageFreshness(true))){
       showStaleBanner();
-      throw new Error("Cette page n'est plus à jour : recharge-la, puis refais ta modification (rien n'a été enregistré).");
+      throw new Error("Cette page n'est plus à jour : la recharger, puis refaire la modification (rien n'a été enregistré).");
     }
     let toWrite = state.data;
     let deleted = {};
@@ -2198,7 +2198,7 @@
       // succès — le filet de sécurité déjà présent dans attachHandlers() (qui entoure chaque
       // clic d'un .catch()) prend alors le relais et affiche la vraie erreur. Corrige les ~120
       // appels d'un coup, sans avoir à toucher chacun individuellement.
-      throw new Error("Espace de stockage maximal atteint. Envoie ce message à Amélie pour qu'elle règle le problème.");
+      throw new Error("Espace de stockage maximal atteint. Envoyer ce message à Amélie pour qu'elle règle le problème.");
     }
     try{
       await storageBackend.set(STORAGE_KEY, payload, true);
@@ -2307,7 +2307,7 @@
         try{ await sb.auth.signOut(); }catch(err){}
         state.view = 'welcome';
         render();
-        showToast('Ce compte a été supprimé. Tu as été déconnecté·e.');
+        showToast('Ce compte a été supprimé. La session est fermée.');
         return;
       }
       if(changed && (force || !state.modal)) render();
@@ -2497,7 +2497,7 @@
       catch(err){ ok = false; console.error('Échec du pull-to-refresh:', err); }
       const left = 700 - (Date.now() - t0); if(left > 0) await wait(left); // assez long pour qu'on le voie
       spin.style.display = 'none';
-      boxText.textContent = ok ? '✓ À jour' : 'Pas de connexion, réessaie';
+      boxText.textContent = ok ? '✓ À jour' : 'Pas de connexion, réessayer';
       await wait(ok ? 600 : 1400);
       wash.style.transition = reduce() ? 'none' : 'opacity .7s ease'; wash.style.opacity = '0';
       box.style.opacity = '0'; box.style.transform = 'translate(-50%,-50%) scale(.95)';
@@ -2544,7 +2544,7 @@
   // fait côté serveur (koss-confirm-payment) qui revérifie lui-même auprès de Helcim.
   function startHelcimCheckout(checkoutToken, onDone){
     if(typeof appendHelcimPayIframe !== 'function'){
-      showToast('Le module de paiement n’a pas pu se charger. Réessaie ou contacte le studio.');
+      showToast('Le module de paiement n’a pas pu se charger. Réessayer ou contacter le studio.');
       onDone('ABORTED');
       return;
     }
@@ -2628,14 +2628,14 @@
               body:{checkoutToken, transactionId: transaction && transaction.transactionId}
             });
             if(confirmResp.error || !confirmResp.data || !confirmResp.data.ok){
-              showToast('Paiement reçu ! Le studio confirmera ton abonnement sous peu.');
+              showToast('Paiement reçu ! Le studio confirmera l\u2019abonnement sous peu.');
             } else {
               confirmedByHelcim = true;
               showToast('Abonnement activé !');
             }
           }catch(confirmErr){
             console.error('Échec confirmation paiement:', confirmErr);
-            showToast('Paiement reçu ! Le studio confirmera ton abonnement sous peu.');
+            showToast('Paiement reçu ! Le studio confirmera l\u2019abonnement sous peu.');
           }
           await loadData();
           if(confirmedByHelcim){
@@ -3016,7 +3016,7 @@
   function xmas2NoteText(who, newEnd){
     return 'Vacances de Noël : les cours réguliers sont en pause du 19 décembre au 3 janvier (dernier cours le vendredi 18 décembre à 14 h, reprise le lundi 4 janvier à 18 h). ' +
       'Quelques cours sont offerts pendant la pause : NoGi les lundis et mercredis à 19 h (21, 23, 28 et 30 décembre) et Gi et NoGi les samedis à 11 h (26 décembre et 2 janvier).\n\n' +
-      'Pour compenser, nous avons ajouté 1 mois (' + XMAS_DAYS + ' jours) ' + (who ? 'à l’abonnement de ' + who : 'à ton abonnement') + '. Nouvelle date de fin : ' +
+      'Pour compenser, nous avons ajouté 1 mois (' + XMAS_DAYS + ' jours) ' + (who ? 'à l’abonnement de ' + who : 'à l\u2019abonnement') + '. Nouvelle date de fin : ' +
       new Date(newEnd+'T12:00:00').toLocaleDateString('fr-CA',{day:'numeric',month:'long',year:'numeric'}) + '.\n\nJoyeuses fêtes !';
   }
   function xmas2CardHtml(){
@@ -3176,14 +3176,14 @@
     const t = findMessageThread(email);
     if(t && (t.messages||[]).length){
       const msgs = t.messages.slice().sort((x,y)=>(x.at||0)-(y.at||0)), last = msgs[msgs.length-1];
-      fin({key:'t:'+t.id, type:'thread', id:t.id, at:last.at||0, who:last.from==='admin'?'K-OSS':'Toi', tag:'Message', preview:miPreview(last), read:!threadUnseen('student', t, getLocalMsgSeenStudent())},
+      fin({key:'t:'+t.id, type:'thread', id:t.id, at:last.at||0, who:last.from==='admin'?'K-OSS':'Moi', tag:'Message', preview:miPreview(last), read:!threadUnseen('student', t, getLocalMsgSeenStudent())},
           msgs.reduce((m,x)=>x.from==='admin'?Math.max(m,x.at||0):m,0));
     }
     const seen = getLocalBugSeen();
     myVisibleBugReports().forEach(b=>{
       const adm = bugThreadMessages(b).filter(m=>m.from==='admin'); if(!adm.length) return;
       const last = adm[adm.length-1], lastAt = Math.max(b.statusChangedAt||0, b.repliedAt||0, last.at||0);
-      fin({key:'b:'+b.id, type:'bug', id:b.id, at:last.at||lastAt, who:'K-OSS', tag:'Réponse à ton bug', preview:last.text||'', read: lastAt <= (seen[b.id]||0)}, last.at||lastAt);
+      fin({key:'b:'+b.id, type:'bug', id:b.id, at:last.at||lastAt, who:'K-OSS', tag:'Réponse à un bug', preview:last.text||'', read: lastAt <= (seen[b.id]||0)}, last.at||lastAt);
     });
     return out.sort((x,y)=>y.at-x.at);
   }
@@ -3274,7 +3274,7 @@
   }
   function miRemove(paths){ try{ if(paths && paths.length) sb.storage.from(MI_BUCKET).remove(paths).catch(()=>{}); }catch(err){} }
   function miThreadPaths(t){ return ((t && t.messages)||[]).reduce((a,m)=>a.concat(m.images||[]), []); }
-  const MI_FAIL = 'Les images n’ont pas pu être envoyées. Vérifie ta connexion et réessaie.';
+  const MI_FAIL = 'Les images n’ont pas pu être envoyées. Vérifier la connexion et réessayer.';
   function miOpen(url){
     const o = document.createElement('div'); o.className = 'mi-full'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','Image en grand');
     o.innerHTML = '<button type="button" aria-label="Fermer">✕</button><div><img src="'+escapeHtml(url)+'" alt="Image du message"></div>';
@@ -3361,9 +3361,9 @@
         ${fam.length ? `<div><label style="margin:0 0 6px;">Envoyé de la part de</label><select id="smc-from"><option value="">Moi (${escapeHtml(acct.name)})</option>${fam.map(f=>`<option value="${f.id}" ${c.from===f.id?'selected':''}>${escapeHtml(f.name)}</option>`).join('')}</select></div>` : ''}
         <label style="display:flex;align-items:center;gap:8px;margin:0;"><input type="checkbox" id="smc-anon" style="width:auto;" ${c.anon?'checked':''}><span>Envoyer de façon anonyme</span></label>
         <p class="muted" style="font-size:11px;margin:0;">Un message anonyme est d’abord vérifié par un·e gestionnaire avant d’être livré (pour éviter les abus). Un message signé est livré tout de suite.</p>
-        <p class="muted" style="color:var(--coral);font-size:11px;margin:0;">⚠️ Ton anonymat est respecté, mais un message inacceptable pourra être retracé : politique de tolérance zéro envers l’intimidation ou les abus.</p>
+        <p class="muted" style="color:var(--coral);font-size:11px;margin:0;">⚠️ L’anonymat est respecté, mais un message inacceptable pourra être retracé : politique de tolérance zéro envers l’intimidation ou les abus.</p>
       </div>
-      ${c.type==='coach' ? miDraftHtml('nouveau') : ''}<div class="mc-cmp">${c.type==='coach' ? miBtnHtml('nouveau') : ''}<textarea id="smc-text" rows="3" placeholder="Écris ton message...">${escapeHtml(c.text||'')}</textarea>
+      ${c.type==='coach' ? miDraftHtml('nouveau') : ''}<div class="mc-cmp">${c.type==='coach' ? miBtnHtml('nouveau') : ''}<textarea id="smc-text" rows="3" placeholder="Écrire un message...">${escapeHtml(c.text||'')}</textarea>
         <button class="btn btn-primary" data-action="smc-send-new">Envoyer</button></div>`;
   }
   function smcViewHtml(it){
@@ -3371,7 +3371,7 @@
     const acts = it.sent ? '' : `<button class="small-btn" data-action="smc-one" data-do="unread">Marquer non lu</button>`;
     const moves = b==='inbox' ? `<button class="small-btn" data-action="smc-one" data-do="archive">📦 Archiver</button>` : `<button class="small-btn" data-action="smc-one" data-do="restore">↩ Remettre dans la boîte</button>`;
     const del = b==='trash' ? `<button class="small-btn" style="color:var(--coral);" data-action="smc-one" data-do="purge">Supprimer définitivement</button>` : `<button class="small-btn" style="color:var(--coral);" data-action="smc-one" data-do="trash">🗑 Supprimer</button>`;
-    const status = b==='inbox' ? (it.sent ? '' : 'Dans tes reçus') : b==='archive' ? 'Archivé' : 'Dans la corbeille';
+    const status = b==='inbox' ? (it.sent ? '' : 'Dans les reçus') : b==='archive' ? 'Archivé' : 'Dans la corbeille';
     const head = `<div class="mc-vh"><button type="button" class="mc-back" data-action="smc-back" aria-label="Retour">‹</button><div><h3 style="font-size:20px;margin:0;">${escapeHtml(it.who)}</h3>
         <div style="font-size:12px;color:var(--chalk-dim);">${escapeHtml(it.tag)}${status ? ' · '+status : ''}</div></div>
         <button type="button" class="mc-more" data-action="smc-more" aria-label="Actions">•••</button>
@@ -3384,9 +3384,9 @@
       const ms = ((t&&t.messages)||[]).slice().sort((p,q)=>(p.at||0)-(q.at||0));
       let lastDay = '';
       msgs = ms.map(x=>{ const d = smcDay(x.at); const sep = d!==lastDay ? `<div style="align-self:center;font-size:11px;color:var(--chalk-dim);">${escapeHtml(d)}</div>` : ''; lastDay = d;
-        return sep + bubble(x.from==='student', x.from==='admin' ? 'K-OSS' : (x.senderName || 'Toi'), x.at, x.text, miHtml(x.images)); }).join('');
+        return sep + bubble(x.from==='student', x.from==='admin' ? 'K-OSS' : (x.senderName || 'Moi'), x.at, x.text, miHtml(x.images)); }).join('');
       const miC = 'fil:'+inboxAcct().email.toLowerCase();
-      cmp = `${miDraftHtml(miC)}<div class="mc-cmp">${miBtnHtml(miC)}<textarea id="msgthread-text" rows="3" placeholder="Écris ta réponse..."></textarea><button class="btn btn-primary" data-action="send-student-message">Envoyer</button></div>`;
+      cmp = `${miDraftHtml(miC)}<div class="mc-cmp">${miBtnHtml(miC)}<textarea id="msgthread-text" rows="3" placeholder="Écrire une réponse..."></textarea><button class="btn btn-primary" data-action="send-student-message">Envoyer</button></div>`;
     } else if(it.type==='note'){
       const si = it.si;
       msgs = bubble(false, it.who + (it.profileId ? ' · pour '+getProfileName(inboxAcct(), it.profileId) : ''), it.at, si.text, si.photo ? `<img src="${si.photo}" style="max-width:100%;border-radius:8px;margin-top:8px;display:block;">` : miHtml(si.images));
@@ -3395,11 +3395,11 @@
         : `<div class="mc-cmp"><textarea id="smc-reply" rows="3" placeholder="Répondre à ${escapeHtml(it.who)}..."></textarea><button class="btn btn-primary" data-action="smc-reply-note">Envoyer</button></div>`;
     } else if(it.type==='bug'){
       const bug = myVisibleBugReports().find(x=>x.id===it.id);
-      msgs = (bug ? [{from:'student', text:bug.text, at:bug.createdAt}].concat(bugThreadMessages(bug)) : []).map(x=>bubble(x.from!=='admin', x.from==='admin'?'K-OSS':'Toi', x.at, x.text)).join('');
+      msgs = (bug ? [{from:'student', text:bug.text, at:bug.createdAt}].concat(bugThreadMessages(bug)) : []).map(x=>bubble(x.from!=='admin', x.from==='admin'?'K-OSS':'Moi', x.at, x.text)).join('');
       cmp = `<div class="mc-cmp"><button class="btn btn-secondary" style="width:100%;" data-action="smc-open-bug">Répondre dans « Bug et suggestions »</button></div>`;
     } else if(it.type==='sent'){
       const si = it.si;
-      msgs = bubble(true, 'Toi' + (si.anonymous ? ' (anonyme)' : ''), it.at, si.text, si.photo ? `<img src="${si.photo}" style="max-width:100%;border-radius:8px;margin-top:8px;display:block;">` : miHtml(si.images))
+      msgs = bubble(true, 'Moi' + (si.anonymous ? ' (anonyme)' : ''), it.at, si.text, si.photo ? `<img src="${si.photo}" style="max-width:100%;border-radius:8px;margin-top:8px;display:block;">` : miHtml(si.images))
         + (si.status==='pending_review' ? `<p class="muted" style="align-self:flex-end;margin:0;font-size:12px;">En attente d’approbation par un·e gestionnaire.</p>` : '');
     }
     return head + `<div class="mc-msgs">${msgs || '<p class="muted">Rien à afficher.</p>'}</div>` + cmp;
@@ -3423,7 +3423,7 @@
         <div class="mc-tm">${escapeHtml(smcDay(it.at))}</div>
       </div>`;
     }).join('') : '<p class="muted" style="padding:30px 14px;text-align:center;">Aucun message ici.</p>';
-    const view = S.compose ? smcComposeHtml() : sel ? smcViewHtml(sel) : '<p class="muted" style="margin:auto;text-align:center;">Choisis un message à gauche.</p>';
+    const view = S.compose ? smcComposeHtml() : sel ? smcViewHtml(sel) : '<p class="muted" style="margin:auto;text-align:center;">Choisir un message à gauche.</p>';
     const hasSel = !!(S.compose || sel);
     return `
       <div class="modal mc-modal ${hasSel?'has-sel':''} ${S.selecting?'selecting':''} ${(sel&&S.menu)?'menu-open':''}">
@@ -3600,7 +3600,7 @@
       <div style="font-family:var(--font-d);font-size:${dayView?26:15}px;font-weight:700;line-height:1.15;text-transform:uppercase;margin:6px 0;color:#28292E;">${escapeHtml(c.name)}</div>
       ${dayView ? `<div style="font-size:13px;line-height:1.5;color:#28292E;">${escapeHtml(c.description||'')}</div>` : ''}
       ${c.publicNote ? `<div style="font-size:13px;line-height:1.5;margin-top:8px;color:#28292E;">${escapeHtml(c.publicNote)}</div>` : ''}
-      ${past ? '<div style="font-size:12px;margin-top:8px;">Terminé</div>' : `<div style="margin-top:10px;background:#28292E;color:#FFFBF8;border-radius:9px;padding:11px ${dayView?11:4}px;text-align:center;font-family:var(--font-d);font-weight:700;font-size:${dayView?14:12}px;letter-spacing:.06em;">${mine ? '✓ TU Y SERAS' : 'JE SERAI LÀ'}</div>`}
+      ${past ? '<div style="font-size:12px;margin-top:8px;">Terminé</div>' : `<div style="margin-top:10px;background:#28292E;color:#FFFBF8;border-radius:9px;padding:11px ${dayView?11:4}px;text-align:center;font-family:var(--font-d);font-weight:700;font-size:${dayView?14:12}px;letter-spacing:.06em;">${mine ? '✓ PRÉSENCE CONFIRMÉE' : 'JE SERAI LÀ'}</div>`}
     </div>`;
   }
   // ===== « En ti-criss miss party » : 18 déc. 2026, 18 h à 22 h. Tout le monde contribue (montant volontaire). =====
@@ -3796,8 +3796,8 @@
             if(ok && !mm.paidViaHelcim){ mm.paidViaHelcim = true; mm.paidViaHelcimAt = Date.now(); }
             await persist();
           }
-          if(!ok) showToast('Paiement reçu ! Le studio confirmera ton achat sous peu.');
-          try{ await after(m.id, ok); }catch(err){ console.error(err); showToast('Paiement reçu, mais la suite a échoué — contacte le studio.'); }
+          if(!ok) showToast('Paiement reçu ! Le studio confirmera l’achat sous peu.');
+          try{ await after(m.id, ok); }catch(err){ console.error(err); showToast('Paiement reçu, mais la suite a échoué — contacter le studio.'); }
         } else if(status==='ABORTED'){
           fail();
           const still = state.data.memberships.find(x=>x.id===m.id && x.status==='attente_paiement');
@@ -3819,8 +3819,8 @@
     if(acct){
       const used = loanFreeUsed(acct.email, profileId||null), left = Math.max(0, LOAN_FREE-used), bl = loanBundleLeft(acct.email, profileId||null);
       if(left>0) sub = 'Il te reste <strong>'+left+' emprunt'+(left>1?'s':'')+' gratuit'+(left>1?'s':'')+'</strong> sur '+LOAN_FREE+'.';
-      else if(bl>0) sub = 'Tes emprunts gratuits sont utilisés. Il te reste <strong>'+bl+' emprunt'+(bl>1?'s':'')+'</strong> dans ton forfait.';
-      else sub = 'Tes '+LOAN_FREE+' emprunts gratuits sont utilisés : cet emprunt coûte <strong>'+LOAN_FEE+' $</strong>.';
+      else if(bl>0) sub = 'Les emprunts gratuits sont utilisés. Il reste <strong>'+bl+' emprunt'+(bl>1?'s':'')+'</strong> dans le forfait.';
+      else sub = 'Les '+LOAN_FREE+' emprunts gratuits sont utilisés : cet emprunt coûte <strong>'+LOAN_FEE+' $</strong>.';
     }
     return `<div class="loan-box" id="b-loan-box"><div style="font-size:13.5px;font-weight:700;margin-bottom:6px;">${loanIcon(c)} Matériel à emprunter ?</div><label><input type="radio" name="b-loan-choice" value="yes"> <span>J’ai besoin d’emprunter du matériel</span></label><label style="margin-top:6px;"><input type="radio" name="b-loan-choice" value="no"> <span>Je n’ai pas besoin d’emprunter du matériel</span></label><div class="loan-sub" style="margin-left:0;">${sub}</div><div class="loan-warn" style="margin:8px 0 0 0;">${LOAN_WARN_TEXT}</div></div>`;
   }
@@ -3911,22 +3911,22 @@
     const ok = !isNaN(amt) && amt >= CONTRIB_MIN;
     if(ok && amt < CONTRIB_ONLINE_MIN){
       return `
-        <div class="ct-box ct-box-warn">💵 <strong>En bas de ${CONTRIB_ONLINE_MIN} $, le paiement se fait obligatoirement sur place.</strong> Ta place est réservée tout de suite ; tu remettras ta contribution de <strong>${fmtMoney(amt)}</strong> à l’accueil le jour du cours.</div>
+        <div class="ct-box ct-box-warn">💵 <strong>En bas de ${CONTRIB_ONLINE_MIN} $, le paiement se fait obligatoirement sur place.</strong> La place est réservée tout de suite ; la contribution à remettre est de <strong>${fmtMoney(amt)}</strong> à l’accueil le jour du cours.</div>
         <div class="btn-row">
           <button class="btn btn-primary" id="ct-onsite" data-action="ct-onsite">✓ Réserver — je paierai ${fmtMoney(amt)} sur place</button>
           <button class="btn btn-secondary" data-action="close-modal">Annuler</button>
         </div>
-        <p class="ct-note">Ta place est confirmée immédiatement.</p>`;
+        <p class="ct-note">La place est confirmée immédiatement.</p>`;
     }
-    const help = isNaN(amt) ? 'Choisis ou entre un montant.'
-      : (amt < CONTRIB_MIN ? 'La contribution minimale est de '+CONTRIB_MIN+' $.' : 'Tu peux payer en ligne ou sur place, comme tu préfères.');
+    const help = isNaN(amt) ? 'Choisir ou entrer un montant.'
+      : (amt < CONTRIB_MIN ? 'La contribution minimale est de '+CONTRIB_MIN+' $.' : 'Paiement en ligne ou sur place, au choix.');
     return `
       <p class="ct-help">${help}</p>
       <div class="btn-row">
         <button class="btn btn-primary" id="ct-online" data-action="ct-online" ${ok?'':'disabled'}>🔒 ${ok ? 'Payer '+fmtMoney(amt)+' en ligne' : 'Payer en ligne'}</button>
         <button class="btn btn-secondary" id="ct-onsite" data-action="ct-onsite" ${ok?'':'disabled'}>💵 Je paierai sur place</button>
       </div>
-      <p class="ct-note">Paiement en ligne sécurisé par Helcim. Ta place est confirmée dès que le paiement est reçu (ou tout de suite si tu paies sur place).</p>`;
+      <p class="ct-note">Paiement en ligne sécurisé par Helcim. La place est confirmée dès que le paiement est reçu (ou tout de suite pour un paiement sur place).</p>`;
   }
   window.ctInput = function(){
     const dyn = document.getElementById('ct-dyn');
@@ -3979,9 +3979,9 @@
             if(ok && !mm.paidViaHelcim){ mm.paidViaHelcim = true; mm.paidViaHelcimAt = Date.now(); }
             await persist();
           }
-          if(!ok) showToast('Paiement reçu ! Le studio confirmera ta contribution sous peu.');
+          if(!ok) showToast('Paiement reçu ! Le studio confirmera la contribution sous peu.');
           try{ await proceedBooking(pl.classId, pl.dateIso, pl.name, pl.email, true, pl.profileId, null, {mode:'online', amount:amt, membershipId:m.id, anon:ctAnon}); }
-          catch(err){ console.error(err); showToast('Contribution reçue, mais la réservation a échoué — réserve à nouveau (sans repayer) ou contacte le studio.'); }
+          catch(err){ console.error(err); showToast('Contribution reçue, mais la réservation a échoué — réserver à nouveau (sans repayer) ou contacter le studio.'); }
         } else if(status==='ABORTED'){
           fail();
           const still = state.data.memberships.find(x=>x.id===m.id && x.status==='attente_paiement');
@@ -3994,7 +3994,7 @@
       fail();
       const still = state.data.memberships.find(x=>x.id===m.id && x.status==='attente_paiement');
       if(still){ abandonDraftMembership(still); await persist(); }
-      showToast('Le paiement en ligne est momentanément indisponible. Tu peux payer sur place.');
+      showToast('Le paiement en ligne est momentanément indisponible. Il est possible de payer sur place.');
     }
   }
 
@@ -4143,7 +4143,7 @@
         if(!candidates.length){
           state.modal = {type:'need-membership', payload:{
             name, email, profileId, classId, dateIso,
-            intro:`Ton abonnement ne couvre pas les cours "${categoryLabel(c.category)}"`,
+            intro:`L’abonnement ne couvre pas les cours "${categoryLabel(c.category)}"`,
             neededCategory:c.category
           }};
           render();
@@ -4288,7 +4288,7 @@
     if(alreadyInProgram){
       state.modal = null; closeModalDom();
       render();
-      showToast('Tu es déjà inscrit à ce programme.');
+      showToast('Déjà inscrit·e à ce programme.');
       return;
     }
 
@@ -4303,7 +4303,7 @@
       if(!membership){
         state.modal = {type:'need-membership', payload:{
           name, email, profileId, classId:c.id, dateIso:firstDateIso,
-          intro:`Ton abonnement ne couvre pas ce programme (${categoryLabel(c.category)} du ${formatShortDate(c.startDate)})`,
+          intro:`L’abonnement ne couvre pas ce programme (${categoryLabel(c.category)} du ${formatShortDate(c.startDate)})`,
           neededCategory:c.category
         }};
         render();
@@ -4312,7 +4312,7 @@
       if(membership.type==='credits' && membership.creditsRemaining < occ.length){
         state.modal = {type:'need-membership', payload:{
           name, email, profileId, classId:c.id, dateIso:firstDateIso,
-          intro:`Il te manque des cours sur ta carte pour ce programme de ${occ.length} séances (${membership.creditsRemaining} restant(s))`,
+          intro:`Il manque des cours sur la carte pour ce programme de ${occ.length} séances (${membership.creditsRemaining} restant(s))`,
           neededCategory:c.category
         }};
         render();
@@ -5637,7 +5637,7 @@
 
   // ---------- Passes de X cours : validité 1 an, barre de progression, visites ----------
   const PASS_VALID_DAYS = 365;
-  const PASS_NOTE = 'Valide 1 an à partir de la date de début. Après 1 an, les cours non utilisés deviennent un crédit dans ton compte (selon le prix payé par cours), pour ta prochaine carte ou ton prochain abonnement.';
+  const PASS_NOTE = 'Valide 1 an à partir de la date de début. Après 1 an, les cours non utilisés deviennent un crédit au compte (selon le prix payé par cours), pour la prochaine carte ou le prochain abonnement.';
   function addDaysIsoFrom(iso, n){ const d = new Date(iso+'T12:00:00'); d.setDate(d.getDate()+n); return isoDate(d); }
   function planIsPass(plan){ return !!(plan && plan.type==='credits' && !plan.isIntroProgram); }
   // Fixe les dates d'un abonnement : illimité = durée de la formule ; pass (hors programmes d'intro) = 1 an.
@@ -5748,7 +5748,7 @@
     const good = keep.filter(m=>!(m.type==='illimite' && !fcPending(m) && m.endDate && m.endDate < dateIso)); // fini avant ce cours
     return good.length ? good : keep;
   }
-  const FC_NOTE = 'Ton abonnement commence à ton premier cours, au plus tard '+FC_MAX_WAIT_DAYS+' jours après l’achat.';
+  const FC_NOTE = 'L’abonnement commence au premier cours, au plus tard '+FC_MAX_WAIT_DAYS+' jours après l’achat.';
   function passTotal(m){
     if(m.creditsTotal) return Math.max(m.creditsTotal, m.creditsRemaining||0);
     const plan = state.data.membershipPlans.find(p=>p.id===m.planId);
@@ -5767,9 +5767,9 @@
     const exp = m.endDate ? fmtScheduledDate(m.endDate) : '';
     if(ds==='active'){
       const per = passPerClassValue(m);
-      return passBarHtml(m) + (exp ? `<div style="font-size:11px;color:var(--chalk-dim);">⏳ Valide jusqu’au ${exp}. Après, les cours non utilisés deviennent un crédit dans ton compte${per>0 ? ' ('+p27Money(per)+' par cours)' : ''}.</div>` : '');
+      return passBarHtml(m) + (exp ? `<div style="font-size:11px;color:var(--chalk-dim);">⏳ Valide jusqu’au ${exp}. Après, les cours non utilisés deviennent un crédit au compte${per>0 ? ' ('+p27Money(per)+' par cours)' : ''}.</div>` : '');
     }
-    if(ds==='expiree' && m.expiryCreditAmount) return `<div style="font-size:11px;color:var(--sage);">Expirée le ${exp} — ${m.expiryCreditClasses||''} cours non utilisé${(m.expiryCreditClasses||0)>1?'s':''} : crédit de ${p27Money(m.expiryCreditAmount)} versé dans ton compte.</div>`;
+    if(ds==='expiree' && m.expiryCreditAmount) return `<div style="font-size:11px;color:var(--sage);">Expirée le ${exp} — ${m.expiryCreditClasses||''} cours non utilisé${(m.expiryCreditClasses||0)>1?'s':''} : crédit de ${p27Money(m.expiryCreditAmount)} versé au compte.</div>`;
     if(ds==='expiree' && (m.creditsRemaining||0) <= 0 && !(m.endDate && m.endDate < todayIso())) return `<div style="font-size:11px;color:var(--chalk-dim);">Tous les cours de cette passe ont été utilisés.</div>`;
     if(ds==='expiree' && exp && m.endDate < todayIso()) return `<div style="font-size:11px;color:var(--chalk-dim);">Expirée le ${exp}.</div>`;
     return '';
@@ -5943,12 +5943,12 @@
     const wrap = inner=>`<div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">${inner}</div>`;
     if(phase==='avant'){
       return box(n<=1 ? 'Dernier jour' : 'Plus que '+n+' jours', both ? 'Nos prix changent' : 'Les prix des cours d’enfants changent',
-        `<p style="font-size:13.5px;line-height:1.5;margin:0 0 10px;">Jusqu’au 31 décembre, tu peux encore acheter ${both ? 'ton abonnement et celui de ton enfant au prix actuel. Chacun commencera au premier cours.' : 'l’abonnement de ton enfant au prix actuel. Il commencera à son premier cours.'}</p>
-        <div style="border-top:1px solid var(--border);">${sub('Pour ton enfant')}${row('Enfant · 1 cours','20 $','25 $')}${row('Enfant · 1 mois','120 $','150 $')}${row('Enfant · 1 an','1 035 $','1 290 $')}${both ? sub('Pour toi')+row('BJJ adulte · 1 mois','145 $','165 $')+row('BJJ adulte · 1 an','1 245 $','1 415 $')+row('Tout illimité · 1 an','1 480 $','1 615 $') : ''}</div>
+        `<p style="font-size:13.5px;line-height:1.5;margin:0 0 10px;">Jusqu’au 31 décembre, il est encore possible d’acheter ${both ? 'un abonnement pour soi et pour l\u2019enfant au prix actuel. Chacun commencera au premier cours.' : 'l’abonnement de l’enfant au prix actuel. Il commencera à son premier cours.'}</p>
+        <div style="border-top:1px solid var(--border);">${sub('Pour l\u2019enfant')}${row('Enfant · 1 cours','20 $','25 $')}${row('Enfant · 1 mois','120 $','150 $')}${row('Enfant · 1 an','1 035 $','1 290 $')}${both ? sub('Adulte')+row('BJJ adulte · 1 mois','145 $','165 $')+row('BJJ adulte · 1 an','1 245 $','1 415 $')+row('Tout illimité · 1 an','1 480 $','1 615 $') : ''}</div>
         ${wrap(why('Pourquoi les prix changent')+`<button type="button" data-action="browse-plans" style="background:var(--amber);color:var(--ink);border:0;${btn}">Voir les formules</button>`+close)}`);
     }
     return box('Cours d’enfants', 'Les prix ont changé',
-      `<p style="font-size:13.5px;line-height:1.5;margin:0 0 10px;">Un cours est à 25 $ et un mois, à 150 $. ${known ? 'L’abonnement déjà payé de ton enfant ne change pas. ' : ''}Si le prix est un frein, appelle Amélie au <a href="tel:4388699187" style="color:inherit;white-space:nowrap;">438-869-9187</a>.</p>
+      `<p style="font-size:13.5px;line-height:1.5;margin:0 0 10px;">Un cours est à 25 $ et un mois, à 150 $. ${known ? 'L’abonnement déjà payé de l’enfant ne change pas. ' : ''}Si le prix est un frein, appelle Amélie au <a href="tel:4388699187" style="color:inherit;white-space:nowrap;">438-869-9187</a>.</p>
       ${wrap(why('Pourquoi les prix ont changé')+close)}`);
   }
   function priceBannerHtml(opts){
@@ -5960,12 +5960,12 @@
     const kicker = n<=1 ? 'Dernier jour' : 'Plus que '+n+' jours';
     const row = (l, a, b)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;"><span>${l}</span><span><strong>${a}</strong> <span style="color:var(--chalk-dim);">→ ${b}</span></span></div>`;
     if(opts.compact){
-      return `<div style="border-left:3px solid var(--amber);background:var(--bg-tile);padding:10px 12px;margin:4px 0 12px;font-size:13px;line-height:1.45;"><span style="font-family:var(--font-d);letter-spacing:.12em;text-transform:uppercase;font-size:11px;color:var(--amber);">${kicker}</span><br><strong>Nos prix changent le 1er janvier.</strong> Jusqu’au 31 décembre, tu achètes encore au prix actuel.</div>`;
+      return `<div style="border-left:3px solid var(--amber);background:var(--bg-tile);padding:10px 12px;margin:4px 0 12px;font-size:13px;line-height:1.45;"><span style="font-family:var(--font-d);letter-spacing:.12em;text-transform:uppercase;font-size:11px;color:var(--amber);">${kicker}</span><br><strong>Nos prix changent le 1er janvier.</strong> Jusqu’au 31 décembre, l’achat se fait encore au prix actuel.</div>`;
     }
     return `<div style="max-width:480px;margin:0 auto 14px;background:var(--bg-panel);border-left:3px solid var(--amber);padding:16px 16px 14px;color:var(--chalk);">
       <div style="font-family:var(--font-d);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);">${kicker}</div>
       <div style="font-family:var(--font-d);font-weight:700;text-transform:uppercase;font-size:22px;line-height:1.15;margin:6px 0 8px;">Nos prix changent<br>le 1<span style="text-transform:none;">er</span> janvier</div>
-      <p style="font-size:13.5px;line-height:1.5;margin:0 0 10px;">Jusqu’au 31 décembre, tu peux encore acheter ton abonnement ou ta carte de cours au prix actuel.</p>
+      <p style="font-size:13.5px;line-height:1.5;margin:0 0 10px;">Jusqu’au 31 décembre, il est encore possible d\u2019acheter un abonnement ou une carte de cours au prix actuel.</p>
       <div style="border-top:1px solid var(--border);">${row('BJJ adulte · 1 mois','145 $','165 $')}${row('BJJ adulte · 1 an','1 245 $','1 415 $')}${row('Tout illimité · 1 an','1 480 $','1 615 $')}</div>
       <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
         <button type="button" data-action="browse-plans" style="background:var(--amber);color:var(--ink);border:0;border-radius:0;padding:10px 14px;font-family:var(--font-d);text-transform:uppercase;letter-spacing:.06em;font-size:13px;cursor:pointer;">Voir les formules</button>
@@ -6043,7 +6043,7 @@
     const acct = findStudentAccount(email);
     const bal = acctCreditBalance(acct);
     if(!bal) return '';
-    return `<div class="ct-box ct-box-acc" style="margin-top:18px;--ct-acc:rgb(147,180,143);--ct-acc-bg:rgba(147,180,143,.12);">💚 <strong>Crédit au compte : ${p27Money(bal)}</strong><br><span style="font-size:12.5px;">Appliqué automatiquement à ta prochaine carte de cours (3 ou 10 classes) ou à ton prochain abonnement.</span></div>`;
+    return `<div class="ct-box ct-box-acc" style="margin-top:18px;--ct-acc:rgb(147,180,143);--ct-acc-bg:rgba(147,180,143,.12);">💚 <strong>Crédit au compte : ${p27Money(bal)}</strong><br><span style="font-size:12.5px;">Appliqué automatiquement à la prochaine carte de cours (3 ou 10 classes) ou au prochain abonnement.</span></div>`;
   }
   // Achat entièrement couvert par le crédit (0 $ à payer) : on active tout de suite, sans Helcim.
   async function finishCreditOnlyPurchase(m){
@@ -6052,7 +6052,7 @@
     sweepAccountCredits();
     await persist();
     state.modal = null; closeModalDom(); render();
-    showToast('Payé avec ton crédit au compte. C’est activé !');
+    showToast('Payé avec le crédit au compte. C’est activé !');
   }
 
   // Visites : réservations confirmées dont la date est passée ou aujourd'hui (annulées / liste d'attente exclues)
@@ -6264,7 +6264,7 @@
   function bugThreadHtmlForReporter(b, allowReply){
     const msgsHtml = bugThreadMessages(b).map(msg=>`
       <div style="background:${msg.from==='admin'?'var(--paper-alt,rgba(0,0,0,.03))':'rgba(147,180,143,0.14)'};border-radius:6px;padding:6px;margin-top:6px;">
-        <p style="font-size:11px;color:var(--chalk-dim);margin:0 0 2px;">${msg.from==='admin'?'Réponse':'Toi'}${msg.at ? ' — '+new Date(msg.at).toLocaleString('fr-CA') : ''}</p>
+        <p style="font-size:11px;color:var(--chalk-dim);margin:0 0 2px;">${msg.from==='admin'?'Réponse':'Moi'}${msg.at ? ' — '+new Date(msg.at).toLocaleString('fr-CA') : ''}</p>
         <p style="font-size:13px;white-space:pre-wrap;margin:0;">${escapeHtml(msg.text)}</p>
       </div>
     `).join('');
@@ -6276,7 +6276,7 @@
         <button type="button" class="small-btn" data-action="toggle-bug-followup" data-id="${b.id}">${replyOpen ? '✕ Annuler' : '💬 Répondre'}</button>
         ${replyOpen ? `
           <div style="margin-top:6px;">
-            <textarea id="bugfollowup-text" rows="3" placeholder="Ta réponse..."></textarea>
+            <textarea id="bugfollowup-text" rows="3" placeholder="Réponse..."></textarea>
             <div class="btn-row" style="margin-top:6px;">
               <button class="btn btn-primary" data-action="submit-bug-report-followup" data-id="${b.id}">Envoyer</button>
             </div>
@@ -6532,7 +6532,7 @@
           const mine = msg.from==='admin';
           return `<div class="mc-m ${mine?'me':'st'} ${msg.fromNote?'note':''}"><small>${mine?'Coach':escapeHtml(msg.senderName||label)}${msg.fromNote?' · 📝 note transférée':''}${msg.at?' — '+new Date(msg.at).toLocaleString('fr-CA'):''}</small>${escapeHtml(msg.text||'')}${miHtml(msg.images)}</div>`;
         }).join('') : '<p class="muted">Aucun message pour l’instant.</p>'}</div>
-        ${miDraftHtml('fil:'+sel.studentEmail.toLowerCase())}<div class="mc-cmp">${miBtnHtml('fil:'+sel.studentEmail.toLowerCase())}<textarea id="msgthread-text" rows="3" placeholder="Écris ton message..."></textarea>
+        ${miDraftHtml('fil:'+sel.studentEmail.toLowerCase())}<div class="mc-cmp">${miBtnHtml('fil:'+sel.studentEmail.toLowerCase())}<textarea id="msgthread-text" rows="3" placeholder="Écrire un message..."></textarea>
           <button class="btn btn-primary" data-action="send-admin-message" data-email="${escapeHtml(sel.studentEmail)}">Envoyer</button></div>`;
     }
     return `
@@ -7374,22 +7374,22 @@ function tkDrawStar(cv, ang, label){
   function tkRequestView(){
     const st = TK.data ? TK.data.status : 'none';
     if(TK.error){
-      return '<div class="tk-card"><h2>Tâches K-OSS</h2><p style="margin:0;font-size:14px;color:#C4CCC2;">Cette section n’est pas encore activée. Réessaie plus tard.</p></div>';
+      return '<div class="tk-card"><h2>Tâches K-OSS</h2><p style="margin:0;font-size:14px;color:#C4CCC2;">Cette section n’est pas encore activée. Réessayer plus tard.</p></div>';
     }
     if(!TK.data) return '<div class="tk-card"><p style="margin:0;color:#C4CCC2;">Chargement…</p></div>';
     if(tkBeforeLaunch() && st!=='pending'){
       return '<div class="tk-card"><h2>Tâches K-OSS</h2>'
         + '<p style="margin:0;font-size:14.5px;line-height:1.5;color:#E9E6D5;">Cette section est en construction. Elle sera ouverte à partir de février 2027.</p>'
-        + '<p style="margin:0;font-size:13.5px;line-height:1.5;color:#C4CCC2;">Tu pourras alors envoyer ta demande pour faire partie de l’équipe qui garde le gym propre.</p></div>';
+        + '<p style="margin:0;font-size:13.5px;line-height:1.5;color:#C4CCC2;">Il sera alors possible d’envoyer une demande pour faire partie de l’équipe qui garde le gym propre.</p></div>';
     }
     if(st==='pending'){
       return '<div class="tk-card"><h2>Demande envoyée</h2>'
-        + '<p style="margin:0;font-size:14.5px;line-height:1.5;">Amélie va la voir bientôt. Tu recevras l’accès dès qu’elle l’accepte, et le bouton s’ouvrira pour toi.</p>'
+        + '<p style="margin:0;font-size:14.5px;line-height:1.5;">Amélie va la voir bientôt. L’accès sera donné dès qu’elle l’accepte, et le bouton s’ouvrira.</p>'
         + '<p style="margin:0;font-size:13px;color:#C4CCC2;">En attente d’approbation</p></div>';
     }
     return '<div class="tk-card"><h2>Équipe Tâches K-OSS</h2>'
       + '<p style="margin:0;font-size:14.5px;line-height:1.5;color:#E9E6D5;">Cette section est réservée aux personnes qui donnent un coup de main pour garder le gym propre : toilettes, plantes, balayeuse et compagnie.</p>'
-      + '<p style="margin:0;font-size:14.5px;line-height:1.5;color:#C4CCC2;">Envoie une demande à Amélie. Quand elle l’accepte, le bouton s’active pour toi.</p>'
+      + '<p style="margin:0;font-size:14.5px;line-height:1.5;color:#C4CCC2;">Envoyer une demande à Amélie. Quand elle l’accepte, le bouton s’active.</p>'
       + '<label class="tk-lbl">Un petit mot pour Amélie (facultatif)<textarea id="tk-note" class="tk-in" rows="3" maxlength="400" placeholder="Ex. : je viens souvent le mardi soir, je peux arroser les plantes."></textarea></label>'
       + '<button class="tk-pri" data-action="tk-request">Envoyer ma demande à Amélie</button></div>'
       + (st==='removed' ? '' : '');
@@ -7439,8 +7439,8 @@ function tkDrawStar(cv, ang, label){
       const x=o.x, c=colors[o.u.kind];
       const last = x.last_by ? 'Dernière fois : '+escapeHtml(x.last_by)+', '+tkDate(x.last_at)+(x.last_step_name ? ' ('+escapeHtml(x.last_step_name)+')' : '') : 'Pas encore fait';
       let prog = '';
-      if(x.reward_every){ const left = x.reward_every - (x.my_count % x.reward_every); prog = x.my_count+' fois de ton côté'+(left===1 ? ' : plus qu’une pour la récompense' : ''); }
-      else prog = x.my_count+' fois de ton côté';
+      if(x.reward_every){ const left = x.reward_every - (x.my_count % x.reward_every); prog = x.my_count+' fois de mon côté'+(left===1 ? ' : plus qu’une pour la récompense' : ''); }
+      else prog = x.my_count+' fois de mon côté';
       const hasInfo = !!(x.description || x.video_url || (x.photos||[]).length);
       return '<div class="tk-row"><span class="tk-bar" style="background:'+(o.u.kind==='ok'?'#93B48F':c[0])+'"></span>'
         + '<div class="tk-rowmain"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="tk-name">'+escapeHtml(x.name)+'</span><span class="tk-badge" style="background:'+c[0]+';color:'+c[1]+';">'+escapeHtml(o.u.label)+'</span></div>'
@@ -7488,7 +7488,7 @@ function tkDrawStar(cv, ang, label){
         + '</div>';
     }).join('') || '<div class="tk-card"><p style="margin:0;font-size:13.5px;color:#C4CCC2;">'+(all && TK.ui.onlyNotes ? 'Aucune note pour le moment.' : 'Rien pour le moment.')+'</p></div>';
     return '<h1 class="tk-title" style="color:#FFFBF8;">'+(all?'Tâches faites, par tout le monde':'Mes tâches faites')+'</h1>'
-      + '<p style="margin:0;font-size:13px;color:#C4CCC2;line-height:1.45;">'+(all ? 'Tu peux enlever un « Fait » ou lire les notes. Un prix déjà accepté ou remis reste à régler avec la personne.' : 'Tu as cliqué trop vite ? Enlève le « Fait ». Tu peux aussi laisser une note à Amélie.')+'</p>'
+      + '<p style="margin:0;font-size:13px;color:#C4CCC2;line-height:1.45;">'+(all ? 'Tu peux enlever un « Fait » ou lire les notes. Un prix déjà accepté ou remis reste à régler avec la personne.' : 'Cliqué trop vite ? Enlever le « Fait ». Il est aussi possible de laisser une note à Amélie.')+'</p>'
       + (all ? '<button class="tk-sec" data-action="tk-only-notes">'+(TK.ui.onlyNotes?'Voir toutes les tâches faites':'Voir seulement celles avec une note')+'</button>' : '')
       + '<div style="display:flex;flex-direction:column;gap:8px;">'+rows+'</div>';
   }
@@ -7628,7 +7628,7 @@ function tkDrawStar(cv, ang, label){
   }
   async function tkPostSend(){
     const p = TK.ui.post; if(!p || p.sending) return;
-    if(!p.message.trim() && !p.files.length){ showToast('Écris un mot ou ajoute une photo.'); return; }
+    if(!p.message.trim() && !p.files.length){ showToast('Écrire un mot ou ajouter une photo.'); return; }
     p.sending = true; render();
     const done = [];
     try{
@@ -7641,11 +7641,11 @@ function tkDrawStar(cv, ang, label){
       }
       const r = await sb.rpc('koss_tasks_post', { p_task_id: p.taskId, p_name: tkWho().name, p_message: p.message, p_files: done, p_team: p.team });
       if(r.error) throw r.error;
-      TK.ui.post = null; showToast(p.team ? 'Envoyé. Ton mot est sur la carte de la tâche.' : 'Envoyé à Amélie. Merci!'); await tkLoad(); render();
+      TK.ui.post = null; showToast(p.team ? 'Envoyé. Le mot est sur la carte de la tâche.' : 'Envoyé à Amélie. Merci!'); await tkLoad(); render();
     }catch(err){
       console.error(err);
       if(done.length) sb.storage.from(TK_BUCKET).remove(done.map(x=>x.path));
-      p.sending = false; showToast(/size|too large|exceeded/i.test((err&&err.message)||'') ? 'Fichier trop lourd pour être envoyé.' : 'Envoi impossible. Vérifie ta connexion et réessaie.'); render();
+      p.sending = false; showToast(/size|too large|exceeded/i.test((err&&err.message)||'') ? 'Fichier trop lourd pour être envoyé.' : 'Envoi impossible. Vérifier la connexion et réessayer.'); render();
     }
   }
   function tkComposer(){
@@ -7952,7 +7952,7 @@ function tkDrawStar(cv, ang, label){
         };
         rw.step = 'done'; rw.doneTitle = texts[choice][0]; rw.doneText = texts[choice][1];
         await tkLoad(); render();
-      }catch(err){ console.error(err); showToast('Impossible d’enregistrer ton choix. Réessaie.'); }
+      }catch(err){ console.error(err); showToast('Impossible d’enregistrer le choix. Réessayer.'); }
     })();
 
     // gestionnaire
@@ -8039,7 +8039,7 @@ function tkDrawStar(cv, ang, label){
     if(!kidsRulesLink || !state.data || state.modal || !state.studentSession || isManagerContext()) return;
     const acct = findStudentAccount(state.studentSession.email); if(!acct) return;
     kidsRulesLink = false;
-    if(!(acct.familyMembers||[]).length){ setTimeout(()=>showToast('Ajoute d’abord ton enfant dans « Gérer mon compte », puis « Ma famille ».'), 0); return; }
+    if(!(acct.familyMembers||[]).length){ setTimeout(()=>showToast('Ajouter d’abord l’enfant dans « Gérer mon compte », puis « Ma famille ».'), 0); return; }
     const done = !!kidsRulesRecord(acct.email), pr = state.kidsRulesProgress || {};
     state.modal = {type:'kids-rules', payload:{step: done ? 'view' : (pr.read ? 'quiz' : 'intro'), i: pr.i||0, tried:[], done:false, pendingBooking:null}};
   }
@@ -8055,7 +8055,7 @@ function tkDrawStar(cv, ang, label){
       // enregistrement). On bloque avec un message clair plutôt qu'un "Chargement…" qui ne finit
       // jamais silencieusement.
       app.innerHTML = state.loadFailed
-        ? '<div style="padding:40px;text-align:center;"><p style="color:#E37D4E;font-weight:700;margin-bottom:10px;">⚠️ Impossible de charger les données du studio.</p><p style="color:#AEB8AC;font-size:13px;margin-bottom:16px;">Vérifie ta connexion internet, puis réessaie. Rien n’a été perdu — l’app refuse simplement d’afficher une page vide pour ne rien écraser par erreur.</p><button class="btn btn-primary" onclick="location.reload()">Réessayer</button></div>'
+        ? '<div style="padding:40px;text-align:center;"><p style="color:#E37D4E;font-weight:700;margin-bottom:10px;">⚠️ Impossible de charger les données du studio.</p><p style="color:#AEB8AC;font-size:13px;margin-bottom:16px;">Vérifier la connexion internet, puis réessayer. Rien n’a été perdu — l’app refuse simplement d’afficher une page vide pour ne rien écraser par erreur.</p><button class="btn btn-primary" onclick="location.reload()">Réessayer</button></div>'
         : '<div style="padding:40px;text-align:center;color:#AEB8AC;">Chargement…</div>';
       return;
     }
@@ -8103,7 +8103,7 @@ function tkDrawStar(cv, ang, label){
     if(!hideHeader && state.studentSession && !isManagerContext() && parentNeedsKidsRules(findStudentAccount(state.studentSession.email))){
       inner += `
         <div style="margin:10px 14px 0;background:rgba(147,180,143,0.14);border:1px solid var(--sage);border-radius:8px;padding:10px 12px;">
-          <p style="font-size:13px;margin:0 0 8px;color:var(--chalk);"><strong>Conditions des cours d’enfants à lire</strong>, avec un petit questionnaire. À faire une seule fois, nécessaire pour réserver un cours à ton enfant.</p>
+          <p style="font-size:13px;margin:0 0 8px;color:var(--chalk);"><strong>Conditions des cours d’enfants à lire</strong>, avec un petit questionnaire. À faire une seule fois, nécessaire pour réserver un cours à l\u2019enfant.</p>
           <div class="btn-row" style="margin:0;"><button class="small-btn" data-action="kids-rules-open" style="background:var(--sage);border-color:var(--sage);color:var(--ink);">${state.kidsRulesProgress ? 'Continuer' : 'Lire et répondre'}</button></div>
         </div>`;
     }
@@ -8295,8 +8295,8 @@ function tkDrawStar(cv, ang, label){
         <div class="hg-sub">Message important · à lire en entier pour continuer</div>
         ${HEALTH_NOTICE_BODY_HTML}
         <div class="hg-box">
-          <h4>Reçois une copie de ce message</h4>
-          <p style="font-size:13px;margin-bottom:10px;">Pour continuer, ce message doit être envoyé dans ta boîte courriel. Entre ton adresse :</p>
+          <h4>Recevoir une copie de ce message</h4>
+          <p style="font-size:13px;margin-bottom:10px;">Pour continuer, ce message doit être envoyé par courriel. Entrer l’adresse :</p>
           <input type="email" id="hg-email" autocomplete="email" inputmode="email" placeholder="ton.courriel@exemple.com" value="${escapeHtml(prefill)}">
           <button type="button" class="hg-send" id="hg-send">Envoyer le message à cette adresse</button>
           <div class="hg-msg" id="hg-msg" aria-live="polite"></div>
@@ -8325,17 +8325,17 @@ function tkDrawStar(cv, ang, label){
     c1.addEventListener('change', refresh); c2.addEventListener('change', refresh);
     sendBtn.addEventListener('click', async ()=>{
       const email = emailEl.value.trim().toLowerCase();
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ setMsg('Entre une adresse courriel valide.', 'err'); emailEl.focus(); return; }
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ setMsg('Entrer une adresse courriel valide.', 'err'); emailEl.focus(); return; }
       sendBtn.disabled = true; setMsg('Envoi en cours…', '');
       try{
         const { data, error } = await sb.functions.invoke('koss-send-health-notice', { body: { email } });
         if(error || !data || data.ok !== true) throw (error || new Error('réponse invalide'));
         sentTo = email;
-        setMsg('✓ Message envoyé à ' + email + ' (vérifie aussi tes courriels indésirables).', 'ok');
+        setMsg('✓ Message envoyé à ' + email + ' (vérifier aussi les courriels indésirables).', 'ok');
       }catch(err){
         console.error('Échec envoi du message santé:', err);
         sentTo = '';
-        setMsg('L’envoi a échoué. Vérifie l’adresse et ta connexion, puis réessaie.', 'err');
+        setMsg('L’envoi a échoué. Vérifier l’adresse et la connexion, puis réessayer.', 'err');
       }
       sendBtn.disabled = false; refresh();
     });
@@ -8725,11 +8725,11 @@ function tkDrawStar(cv, ang, label){
         ${getNextIntroProgram() ? `<button class="btn-intro-highlight" data-action="goto-next-intro" style="line-height:1.3;text-align:center;">Aller au prochain<br>programme d'intro<br>${formatShortDate(getNextIntroProgram().startDate)} au ${formatShortDate(getNextIntroProgram().endDate)}</button>` : ''}
       </div>
       ${(state.adminUnlocked || currentManager()) ? weekTotalsBannerHtml(dates) : ''}
-      ${anyClass ? (splitAmPm ? cols : `<div class="board">${cols}</div>`) : `<div class="board"><div class="empty-note">Aucun cours programmé pour l'instant. Reviens bientôt !</div></div>`}
+      ${anyClass ? (splitAmPm ? cols : `<div class="board">${cols}</div>`) : `<div class="board"><div class="empty-note">Aucun cours programmé pour l'instant.</div></div>`}
       `}
       <div class="card" style="margin-top:20px;">
         <h3>${bookingHasActive ? 'Abonnements et cartes de cours' : 'Devenir membre'}</h3>
-        <p class="muted" style="color:var(--chalk-dim);margin-bottom:0;">${bookingHasActive ? 'Pour ajouter un abonnement ou une carte de cours à ton compte.' : 'Il te faut un abonnement ou une carte de cours pour réserver, sauf pour les cours gratuits et les cours à contribution volontaire.'}</p>
+        <p class="muted" style="color:var(--chalk-dim);margin-bottom:0;">${bookingHasActive ? 'Pour ajouter un abonnement ou une carte de cours au compte.' : 'Il faut un abonnement ou une carte de cours pour réserver, sauf pour les cours gratuits et les cours à contribution volontaire.'}</p>
         <div class="btn-row"><button class="btn btn-primary" data-action="browse-plans">Voir les formules</button></div>
       </div>
     `;
@@ -8741,17 +8741,17 @@ function tkDrawStar(cv, ang, label){
         return `
           <div class="card">
             <h3>Mon compte</h3>
-            <p class="muted" style="color:var(--chalk-dim);">Crée ton compte pour réserver des cours et gérer tes abonnements.</p>
+            <p class="muted" style="color:var(--chalk-dim);">Créer un compte pour réserver des cours et gérer les abonnements.</p>
             <label>Prénom</label>
             <input id="create-firstname" placeholder="Prénom">
             <label>Nom</label>
             <input id="create-lastname" placeholder="Nom">
             <label>Courriel</label>
-            <input id="create-email" type="email" placeholder="ton@courriel.com">
-            <label>Confirme ton courriel</label>
+            <input id="create-email" type="email" placeholder="nom@courriel.com">
+            <label>Confirmer le courriel</label>
             <input id="create-email-confirm" type="email" placeholder="Retape ton courriel">
             <label>Mot de passe</label>
-            ${pwField('create-password', "Choisis un mot de passe")}
+            ${pwField('create-password', "Choisir un mot de passe")}
             <div class="btn-row"><button class="btn btn-primary" data-action="create-account">Créer mon compte</button></div>
             <p style="margin-top:14px;text-align:center;">
               <button class="small-btn" data-action="toggle-create-account">J\u2019ai déjà un compte</button>
@@ -8762,9 +8762,9 @@ function tkDrawStar(cv, ang, label){
       return `
         <div class="card">
           <h3>Mon compte</h3>
-          <p class="muted" style="color:var(--chalk-dim);">Connecte-toi pour gérer tes réservations et abonnements.</p>
+          <p class="muted" style="color:var(--chalk-dim);">Se connecter pour gérer les réservations et abonnements.</p>
           <label>Courriel</label>
-          <input id="acc-email" type="email" placeholder="ton@courriel.com">
+          <input id="acc-email" type="email" placeholder="nom@courriel.com">
           <label>Mot de passe</label>
           ${pwField('acc-password', "Mot de passe")}
           ${rememberMeCheckboxHtml('acc-remember')}
@@ -8818,8 +8818,8 @@ function tkDrawStar(cv, ang, label){
       <div class="card">
         ${header}
         <div class="acc-cats">
-        ${cat('famille','Ma famille', nKids ? acct.familyMembers.map(f=>escapeHtml(f.firstName||f.name)).join(', ') : 'Ajoute ton enfant ici', `
-        <p class="muted" style="color:var(--chalk-dim);font-size:12px;margin-bottom:6px;">Ajoute tes enfants pour réserver et gérer leurs abonnements sous ton compte.</p>
+        ${cat('famille','Ma famille', nKids ? acct.familyMembers.map(f=>escapeHtml(f.firstName||f.name)).join(', ') : 'Ajouter un enfant ici', `
+        <p class="muted" style="color:var(--chalk-dim);font-size:12px;margin-bottom:6px;">Ajouter les enfants pour réserver et gérer leurs abonnements dans ce compte.</p>
         ${(acct.familyMembers||[]).length ? acct.familyMembers.map(f=>`
           <div style="display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
             <span>${escapeHtml(f.name)}${f.birthday?' <span style="color:var(--chalk-dim);font-size:11px;">· '+f.birthday+'</span>':''}</span>
@@ -8855,9 +8855,9 @@ function tkDrawStar(cv, ang, label){
 
         ${accountCreditBoxHtml(email)}
         ${(()=>{ const cc = state.data.memberships.filter(m=>m.contributionCredit && m.status==='active' && !m.usedBookingId && m.studentEmail.toLowerCase()===email.toLowerCase());
-          return cc.length ? `<div class="ct-box ct-box-acc" style="margin-top:18px;--ct-acc:rgb(147,180,143);--ct-acc-bg:rgba(147,180,143,.12);">💚 <strong>${cc.length} crédit${cc.length>1?'s':''} de contribution</strong> — valable${cc.length>1?'s':''} pour un autre cours à contribution volontaire (Queers &amp; Allies). Tu le verras à la réservation.</div>` : ''; })()}
+          return cc.length ? `<div class="ct-box ct-box-acc" style="margin-top:18px;--ct-acc:rgb(147,180,143);--ct-acc-bg:rgba(147,180,143,.12);">💚 <strong>${cc.length} crédit${cc.length>1?'s':''} de contribution</strong> — valable${cc.length>1?'s':''} pour un autre cours à contribution volontaire (Queers &amp; Allies). Affiché au moment de réserver.</div>` : ''; })()}
         ${(()=>{ if(!acct) return ''; const used = loanFreeUsed(email,null), left = Math.max(0,LOAN_FREE-used), bl = loanBundleLeft(email,null);
-          return `<div class="ct-box ct-box-acc" style="margin-top:18px;--ct-acc:rgb(147,180,143);--ct-acc-bg:rgba(147,180,143,.12);">🥋🥊 <strong>Emprunts de matériel</strong><br>${left>0 ? left+' emprunt'+(left>1?'s':'')+' gratuit'+(left>1?'s':'')+' sur '+LOAN_FREE : 'Emprunts gratuits utilisés'}${bl>0 ? ' · '+bl+' emprunt'+(bl>1?'s':'')+' dans ton forfait' : ''}<div style="margin-top:8px;"><button class="small-btn" data-action="loan-bundle-buy-account">Acheter un forfait de ${LOAN_BUNDLE_QTY} emprunts (${fmtMoney(LOAN_BUNDLE_PRICE)})</button></div><div style="font-size:11.5px;color:var(--chalk-dim);margin-top:6px;">Rabais de 15 %. Non remboursable ni créditable, en aucun cas.</div></div>`; })()}
+          return `<div class="ct-box ct-box-acc" style="margin-top:18px;--ct-acc:rgb(147,180,143);--ct-acc-bg:rgba(147,180,143,.12);">🥋🥊 <strong>Emprunts de matériel</strong><br>${left>0 ? left+' emprunt'+(left>1?'s':'')+' gratuit'+(left>1?'s':'')+' sur '+LOAN_FREE : 'Emprunts gratuits utilisés'}${bl>0 ? ' · '+bl+' emprunt'+(bl>1?'s':'')+' dans le forfait' : ''}<div style="margin-top:8px;"><button class="small-btn" data-action="loan-bundle-buy-account">Acheter un forfait de ${LOAN_BUNDLE_QTY} emprunts (${fmtMoney(LOAN_BUNDLE_PRICE)})</button></div><div style="font-size:11.5px;color:var(--chalk-dim);margin-top:6px;">Rabais de 15 %. Non remboursable ni créditable, en aucun cas.</div></div>`; })()}
         `)}
         ${cat('resa','Mes réservations', bookings.length ? bookings.length+' réservation'+(bookings.length>1?'s':'') : 'Aucune réservation', `
         ${bookings.length ? `<table style="margin-top:6px;"><tr><th>Cours</th><th>Pour</th><th>Date</th><th>Statut</th><th></th></tr>${bookings.map(b=>{
@@ -8867,7 +8867,7 @@ function tkDrawStar(cv, ang, label){
 
         `)}
         ${cat('carnet','Carnet et messages','Notes et message à un coach', `<label style="margin-top:14px;">Mon carnet</label>
-        <p class="muted" style="color:var(--chalk-dim);font-size:12px;margin-bottom:6px;">Un carnet personnel pour noter tes apprentissages.</p>
+        <p class="muted" style="color:var(--chalk-dim);font-size:12px;margin-bottom:6px;">Un carnet personnel pour noter les apprentissages.</p>
         <div class="btn-row">
           <button class="btn btn-primary" data-action="goto-notebook" data-profile="">${notebookLockedFor(acct.email, null) ? '🔒 ' : ''}Mon carnet</button>
           ${(acct.familyMembers||[]).map(f=>`<button class="btn btn-secondary" data-action="goto-notebook" data-profile="${f.id}">${notebookLockedFor(acct.email, f.id) ? '🔒 ' : ''}Carnet de ${escapeHtml(f.name)}</button>`).join('')}
@@ -8891,7 +8891,7 @@ function tkDrawStar(cv, ang, label){
           if(!signedProfiles.length) return '';
           return `
             <label style="margin-top:14px;">Reconnaissance des risques</label>
-            <p class="muted" style="color:var(--chalk-dim);font-size:12px;margin-bottom:6px;">Consentement déjà signé — consulte-le en tout temps.</p>
+            <p class="muted" style="color:var(--chalk-dim);font-size:12px;margin-bottom:6px;">Consentement déjà signé, à consulter en tout temps.</p>
             <div class="btn-row">
               ${signedProfiles.map(p=>`<button class="small-btn" data-action="view-signed-consent" data-owner="${escapeHtml(notebookOwnerKey(acct.email, p.profileId))}">📄 Voir le consentement de ${escapeHtml(p.name)}</button>`).join('')}
             </div>
@@ -9244,10 +9244,10 @@ function tkDrawStar(cv, ang, label){
           <div style="font-size:38px;margin-bottom:8px;">🔒</div>
           <h3 style="margin:0 0 10px;">${profileId ? 'Carnet de '+escapeHtml(ownerName)+' verrouillé' : 'Carnet verrouillé'}</h3>
           <div style="background:var(--bg-tile);border-left:4px solid var(--coral);border-radius:8px;padding:12px 14px;text-align:left;color:var(--chalk);font-size:14px;margin:16px 0;">Carnet accessible seulement avec un abonnement payant.</div>
-          <p class="muted" style="color:var(--chalk-dim);">${profileId ? escapeHtml(ownerName)+' doit avoir son propre abonnement actif pour utiliser son carnet.' : 'Ton contenu est conservé : il réapparaîtra dès que tu auras un abonnement actif (1 mois, 3 mois ou passes).'}</p>
+          <p class="muted" style="color:var(--chalk-dim);">${profileId ? escapeHtml(ownerName)+' doit avoir son propre abonnement actif pour utiliser son carnet.' : 'Le contenu est conservé : il réapparaîtra dès qu’il y aura un abonnement actif (1 mois, 3 mois ou passes).'}</p>
           <div class="btn-row" style="justify-content:center;"><button class="btn btn-primary" data-action="goto-account">Voir les abonnements</button></div>
           <div style="margin-top:22px;padding-top:16px;border-top:1px solid var(--border);">
-            <p class="muted" style="color:var(--chalk-dim);margin:0 0 10px;">Tu peux télécharger ${profileId ? 'ce carnet' : 'ton carnet'} :</p>
+            <p class="muted" style="color:var(--chalk-dim);margin:0 0 10px;">Télécharger ${profileId ? 'ce carnet' : 'mon carnet'} :</p>
             <div class="btn-row" style="justify-content:center;flex-wrap:wrap;">
               <button class="small-btn" data-action="download-notebook" data-format="pdf" data-profile="${profileId||''}">📄 PDF</button>
               <button class="small-btn" data-action="download-notebook" data-format="docx" data-profile="${profileId||''}">📝 Word (.docx)</button>
@@ -9353,7 +9353,7 @@ function tkDrawStar(cv, ang, label){
         ${usedCategories.map(cat=>`<button class="category-chip ${state.notebookFilterCategory===cat?'active':''}" data-action="filter-notebook-category" data-category="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`).join('')}
       </div>
       ${searchResultsHtml}
-      ${(!nbIsRealPhone() && state.notebookPhonePreview) ? `<div class="nb-phone-banner"><span>📱 <strong>Version cellulaire.</strong> Ce que tu places ici s’applique seulement au cellulaire ; ta version ordinateur ne change pas.</span><button class="small-btn" data-action="toggle-notebook-phone">🖥 Retour à la version ordinateur</button></div>` : ''}
+      ${(!nbIsRealPhone() && state.notebookPhonePreview) ? `<div class="nb-phone-banner"><span>📱 <strong>Version cellulaire.</strong> Ce qui est placé ici s’applique seulement au cellulaire ; la version ordinateur ne change pas.</span><button class="small-btn" data-action="toggle-notebook-phone">🖥 Retour à la version ordinateur</button></div>` : ''}
       <div class="${(!nbIsRealPhone() && state.notebookPhonePreview) ? 'nb-phone' : ''}"><div class="nb-wrap ${nbIsMobile() ? 'nb-mobile' : ''}">
       ${state.notebookFilterCategory ? `
         <div class="notebook-page" style="${notebookPageBgCss(settings)}">
@@ -9415,7 +9415,7 @@ function tkDrawStar(cv, ang, label){
               if(n.id===state.notebookQuickEditId){
                 return `
                 <div class="textnote-free quick-editing" data-id="${n.id}" style="${Ly.pos}">
-                  <textarea id="quick-text-input" class="quick-text-textarea" data-id="${n.id}" placeholder="Écris ici..." style="width:${n.boxWidth||160}px;height:${Math.max(28,n.boxHeight||28)}px;font-family:${textnoteFontCss(n.fontFamily||'sans')};font-size:${n.fontSize||10}px;color:${n.color||TEXTNOTE_INK_COLORS[0]};">${escapeHtml(n.text||'')}</textarea>
+                  <textarea id="quick-text-input" class="quick-text-textarea" data-id="${n.id}" placeholder="Écrire ici..." style="width:${n.boxWidth||160}px;height:${Math.max(28,n.boxHeight||28)}px;font-family:${textnoteFontCss(n.fontFamily||'sans')};font-size:${n.fontSize||10}px;color:${n.color||TEXTNOTE_INK_COLORS[0]};">${escapeHtml(n.text||'')}</textarea>
                 </div>
                 `;
               }
@@ -9468,8 +9468,8 @@ function tkDrawStar(cv, ang, label){
               ${pageCount < MAX_NOTEBOOK_PAGES ? `<button class="btn btn-secondary" data-action="add-notebook-page" style="font-family:var(--font-b);">+ Page</button>` : ''}
               ${pageCount > 1 ? `<button class="btn btn-secondary" data-action="delete-notebook-page" style="font-family:var(--font-b);">🗑 Supprimer la page</button>` : ''}
             </div>`}
-            ${state.notebookQuickTextDraw ? `<p style="font-family:var(--font-b);position:absolute;top:8px;left:12px;background:var(--bg-panel);color:var(--chalk);padding:4px 10px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,0.25);">Dessine un rectangle sur la page pour écrire.</p>` : ''}
-            ${!pageEntries.length ? `<p style="font-family:var(--font-b);color:rgba(40,41,46,0.55);">Page ${activePage} vide — clique sur + Post-it, + Note, + Texte ou + Autocollant, ou glisse une note d’une autre page ici.</p>` : ''}
+            ${state.notebookQuickTextDraw ? `<p style="font-family:var(--font-b);position:absolute;top:8px;left:12px;background:var(--bg-panel);color:var(--chalk);padding:4px 10px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,0.25);">Dessiner un rectangle sur la page pour écrire.</p>` : ''}
+            ${!pageEntries.length ? `<p style="font-family:var(--font-b);color:rgba(40,41,46,0.55);">Page ${activePage} vide — cliquer sur + Post-it, + Note, + Texte ou + Autocollant, ou glisser une note d’une autre page ici.</p>` : ''}
           </div>
           <div class="notebook-tabs right">
             ${rightTabs.map(p=>`<div class="nb-tab ${p===activePage?'active':''}" data-action="goto-notebook-page" data-page="${p}">${p}</div>`).join('')}
@@ -9637,10 +9637,10 @@ function tkDrawStar(cv, ang, label){
   // de choix membre existant / nouvelle inscription (renderWelcome).
   function renderGate(){
     const points = [
-      ['01','Sécurité',"Tes données sont protégées par une vraie authentification, comme n'importe quelle app sérieuse."],
+      ['01','Sécurité',"Les données sont protégées par une vraie authentification, comme n'importe quelle app sérieuse."],
       ['02','Paiements',"Les paiements passent par Helcim. Aucune information de carte n'est conservée sur nos serveurs."],
-      ['03','Ça bug ?',"Si quelque chose cloche (ou que tu as une idée), dis-le-nous — bouton «Bug et suggestions» directement dans l'app."],
-      ['04','Ça ne marche vraiment pas ?','Appelle Amélie au <a href="tel:+14388699187" style="color:var(--chalk-dim);">438-869-9187</a> ou écris à <a href="mailto:kossmtl@gmail.com" style="color:var(--chalk-dim);">kossmtl@gmail.com</a>.'],
+      ['03','Ça bug ?',"Si quelque chose cloche (ou pour proposer une idée) : bouton « Bug et suggestions », directement dans l'app."],
+      ['04','Ça ne marche vraiment pas ?','Appeler Amélie au <a href="tel:+14388699187" style="color:var(--chalk-dim);">438-869-9187</a> ou écrire à <a href="mailto:kossmtl@gmail.com" style="color:var(--chalk-dim);">kossmtl@gmail.com</a>.'],
     ];
     const rows = points.map(([num,title,desc],i)=>`
       <div style="display:flex;gap:14px;padding:16px 0;border-top:1px solid var(--border);${i===points.length-1?'border-bottom:1px solid var(--border);':''}">
@@ -9682,7 +9682,7 @@ function tkDrawStar(cv, ang, label){
       return `
         <div class="pin-screen" style="max-width:360px;margin:60px auto 0;text-align:center;">
           <h2 style="font-family:var(--font-d);margin-bottom:6px;">Bienvenue chez K-OSS</h2>
-          <p class="muted" style="margin-bottom:24px;">Dis-nous qui tu es pour continuer.</p>
+          <p class="muted" style="margin-bottom:24px;">Choisir une option pour continuer.</p>
           <div class="btn-row" style="flex-direction:column;gap:10px;">
             <button class="btn btn-primary" data-action="choose-welcome-auth" data-choice="existing" style="width:100%;">Je suis cool, je suis membre</button>
             <button class="btn btn-secondary" data-action="choose-welcome-auth" data-choice="new" style="width:100%;">J'ai envie de faire partie de la gang</button>
@@ -9697,9 +9697,9 @@ function tkDrawStar(cv, ang, label){
           <p class="muted" style="margin-bottom:10px;"><a href="#" data-action="choose-welcome-auth" data-choice="" style="color:var(--chalk-dim);">&larr; Retour</a></p>
           <h3 style="font-family:var(--font-d);">Connexion</h3>
           <label>Courriel</label>
-          <input id="w-email" type="email" placeholder="ton@courriel.com">
+          <input id="w-email" type="email" placeholder="nom@courriel.com">
           <label>Mot de passe</label>
-          ${pwField('w-password', 'Ton mot de passe')}
+          ${pwField('w-password', 'Mot de passe')}
           ${rememberMeCheckboxHtml('w-remember')}
           <div class="btn-row"><button class="btn btn-primary" data-action="submit-welcome-auth" style="width:100%;">Entrer</button></div>
           <p style="margin-top:10px;text-align:center;">
@@ -9718,12 +9718,12 @@ function tkDrawStar(cv, ang, label){
         <label>Nom</label>
         <input id="w-lastname" placeholder="Nom">
         <label>Courriel</label>
-        <input id="w-email" type="email" placeholder="ton@courriel.com">
-        <label>Confirme ton courriel</label>
+        <input id="w-email" type="email" placeholder="nom@courriel.com">
+        <label>Confirmer le courriel</label>
         <input id="w-email-confirm" type="email" placeholder="Retape ton courriel">
         <label>Mot de passe</label>
         ${pwField('w-password', "Crées-en un")}
-        <p style="font-size:11px;color:var(--chalk-dim);margin-top:4px;">Ce mot de passe protège ton compte, et tu resteras connecté pour tes prochaines visites.</p>
+        <p style="font-size:11px;color:var(--chalk-dim);margin-top:4px;">Ce mot de passe protège le compte. La connexion reste active pour les prochaines visites.</p>
         <div class="btn-row"><button class="btn btn-primary" data-action="submit-welcome-auth" style="width:100%;">Créer mon compte</button></div>
         ${googleSigninButtonHtml()}
       </div>
@@ -10556,8 +10556,8 @@ function tkDrawStar(cv, ang, label){
       html = `
         <div class="modal" style="max-width:340px;text-align:center;">
           <button class="close-x" data-action="close-modal">✕</button>
-          <h3>Ajuster ta photo</h3>
-          <p class="muted" style="font-size:12px;">Fais glisser l\u2019image pour la repositionner, et utilise le curseur pour zoomer.</p>
+          <h3>Ajuster la photo</h3>
+          <p class="muted" style="font-size:12px;">Faire glisser l\u2019image pour la repositionner, et utiliser le curseur pour zoomer.</p>
           <div style="position:relative;width:260px;height:260px;margin:0 auto;overflow:hidden;border-radius:50%;border:2px solid var(--amber);background:#111;">
             <canvas id="crop-canvas" width="260" height="260" style="touch-action:none;cursor:grab;"></canvas>
           </div>
@@ -10610,7 +10610,7 @@ function tkDrawStar(cv, ang, label){
           <div class="modal" style="max-width:380px;text-align:center;">
             <button class="close-x" data-action="close-modal">✕</button>
             <h3>🐛 Bug et suggestions</h3>
-            <p class="muted" style="color:var(--chalk-dim);">Connecte-toi d’abord à ton compte élève pour envoyer un signalement — ça nous permet de te répondre et de te tenir au courant du suivi.</p>
+            <p class="muted" style="color:var(--chalk-dim);">Se connecter d’abord au compte élève pour envoyer un signalement — ça nous permet de répondre et de donner des nouvelles du suivi.</p>
             <div class="btn-row">
               <button class="btn btn-primary" data-action="goto-account-from-bug-report">Me connecter / créer un compte</button>
               <button class="btn btn-secondary" data-action="close-modal">Annuler</button>
@@ -10663,7 +10663,7 @@ function tkDrawStar(cv, ang, label){
               </div>
             ` : ''}
           ` : ''}
-          <p class="muted" style="color:var(--chalk-dim);">Décris ce qui ne fonctionne pas (ce que tu faisais, ce qui s’est passé, ce que tu attendais), ou propose une idée.</p>
+          <p class="muted" style="color:var(--chalk-dim);">Décrire ce qui ne fonctionne pas (l’action faite, ce qui s’est passé, le résultat attendu), ou proposer une idée.</p>
           <label>Description du bug ou de la suggestion</label>
           <textarea id="bugreport-text" rows="6" placeholder="Ex. : Quand je clique sur « Payer maintenant » sur mon iPhone, rien ne se passe..."></textarea>
           <label style="margin-top:10px;">Capture d’écran (optionnel)</label>
@@ -10799,7 +10799,7 @@ function tkDrawStar(cv, ang, label){
               </div>`;
             }).join('') : `<p class="muted" style="color:var(--chalk-dim);font-size:13px;">Aucun message pour l'instant.</p>`}
           </div>
-          <textarea id="msgthread-text" rows="3" placeholder="Écris ton message..."></textarea>
+          <textarea id="msgthread-text" rows="3" placeholder="Écrire un message..."></textarea>
           ${miDraftHtml('fil:'+String(mtEmail).toLowerCase())}
           <div class="btn-row">
             ${miBtnHtml('fil:'+String(mtEmail).toLowerCase())}
@@ -10859,7 +10859,7 @@ function tkDrawStar(cv, ang, label){
             <img src="${KOSS_LOGO_DATA_URI}" alt="K-OSS" style="width:76px;height:76px;border-radius:50%;background:#fff;padding:4px;display:inline-block;">
           </div>
           <h3>Ajouter un raccourci sur l’écran d’accueil</h3>
-          <p class="muted">Installe K-OSS en raccourci sur ton téléphone — pas besoin de l’App Store, ça prend 30 secondes.</p>
+          <p class="muted">Installer K-OSS en raccourci sur le téléphone — pas besoin de l’App Store, ça prend 30 secondes.</p>
           <div class="btn-row" style="flex-direction:column;gap:10px;margin-top:10px;">
             <button data-action="show-install-steps" data-platform="android" style="width:100%;border:1.5px solid var(--sage);background:rgba(147,180,143,0.14);color:var(--chalk);border-radius:999px;padding:10px 16px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:10px;font-family:inherit;cursor:pointer;">
               <span style="flex-shrink:0;width:16px;height:16px;border-radius:50%;background:var(--sage);"></span> Team Android
@@ -10873,17 +10873,17 @@ function tkDrawStar(cv, ang, label){
     } else if(m.type === 'install-steps'){
       const platform = m.payload.platform;
       const steps = platform === 'android' ? [
-        {icon:'🌐', title:'Ouvre le site dans Chrome', desc:'kossmtl.ca/app — déjà fait si tu es ici !'},
-        {icon:'⋮', title:'Appuie sur le menu', desc:'Les trois points, en haut à droite de Chrome.'},
-        {icon:'➕', title:'Choisis « Installer l’application »', desc:'Ou « Ajouter à l’écran d’accueil », selon ta version de Chrome.'},
-        {icon:'✅', title:'Confirme', desc:'Appuie sur « Installer ».'},
-        {icon:'🏠', title:'C’est fait !', desc:'L’icône K-OSS apparaît sur ton écran d’accueil.'},
+        {icon:'🌐', title:'Ouvrir le site dans Chrome', desc:'kossmtl.ca/app — déjà fait si cette page est ouverte dans Chrome.'},
+        {icon:'⋮', title:'Appuyer sur le menu', desc:'Les trois points, en haut à droite de Chrome.'},
+        {icon:'➕', title:'Choisir « Installer l’application »', desc:'Ou « Ajouter à l’écran d’accueil », selon la version de Chrome.'},
+        {icon:'✅', title:'Confirmer', desc:'Appuyer sur « Installer ».'},
+        {icon:'🏠', title:'C’est fait !', desc:'L’icône K-OSS apparaît sur l’écran d’accueil.'},
       ] : [
-        {icon:'🧭', title:'Assure-toi d’être dans Safari', desc:'Sur iPhone, ça ne fonctionne QUE depuis Safari — pas Chrome.'},
-        {icon:'⬆️', title:'Appuie sur « Partager »', desc:'L’icône carrée avec une flèche vers le haut, en bas de l’écran.'},
-        {icon:'📜', title:'Fais défiler et choisis', desc:'Appuie sur « Sur l’écran d’accueil ».'},
-        {icon:'✅', title:'Confirme', desc:'Appuie sur « Ajouter », en haut à droite.'},
-        {icon:'🏠', title:'C’est fait !', desc:'L’icône K-OSS apparaît sur ton écran d’accueil.'},
+        {icon:'🧭', title:'S’assurer d’être dans Safari', desc:'Sur iPhone, ça ne fonctionne QUE depuis Safari — pas Chrome.'},
+        {icon:'⬆️', title:'Appuyer sur « Partager »', desc:'L’icône carrée avec une flèche vers le haut, en bas de l’écran.'},
+        {icon:'📜', title:'Faire défiler et choisir', desc:'Appuyer sur « Sur l’écran d’accueil ».'},
+        {icon:'✅', title:'Confirmer', desc:'Appuyer sur « Ajouter », en haut à droite.'},
+        {icon:'🏠', title:'C’est fait !', desc:'L’icône K-OSS apparaît sur l’écran d’accueil.'},
       ];
       const tintBg = platform === 'android' ? '#4b564f' : '#36485f';
       const showChromeWarning = platform === 'ios' && isIOSChromeBrowser();
@@ -10894,8 +10894,8 @@ function tkDrawStar(cv, ang, label){
           <h3>${platform==='android' ? 'Installer sur Android' : 'Installer sur iPhone'}</h3>
           ${showChromeWarning ? `
             <div style="border:1px solid var(--coral);background:rgba(226,114,91,0.1);border-radius:8px;padding:12px;margin-bottom:16px;">
-              <p style="font-size:13px;color:var(--coral);font-weight:700;margin:0 0 8px;">⚠️ Tu sembles être sur Chrome.</p>
-              <p style="font-size:12px;color:var(--chalk-dim);margin:0 0 10px;">Sur iPhone, l’installation fonctionne seulement depuis Safari. Essaie d’ouvrir cette page dans Safari, ou copie le lien pour le coller toi-même dans Safari.</p>
+              <p style="font-size:13px;color:var(--coral);font-weight:700;margin:0 0 8px;">⚠️ Cette page semble ouverte dans Chrome.</p>
+              <p style="font-size:12px;color:var(--chalk-dim);margin:0 0 10px;">Sur iPhone, l’installation fonctionne seulement depuis Safari. Ouvrir cette page dans Safari, ou copier le lien pour le coller dans Safari.</p>
               <div class="btn-row">
                 <button class="btn btn-secondary" data-action="try-open-safari" style="flex:1;">Ouvrir dans Safari</button>
                 <button class="btn btn-secondary" data-action="copy-install-link" style="flex:1;">Copier le lien</button>
@@ -11117,9 +11117,9 @@ function tkDrawStar(cv, ang, label){
               <button class="btn btn-secondary" data-action="close-modal">Annuler</button>
             </div>
           ` : `
-            <p class="muted">Entre le courriel associé à ton compte — un code de vérification te sera envoyé.</p>
+            <p class="muted">Entrer le courriel associé au compte. Un code de vérification y sera envoyé.</p>
             <label>Courriel</label>
-            <input id="rp-email" type="email" placeholder="ton@courriel.com">
+            <input id="rp-email" type="email" placeholder="nom@courriel.com">
             <div class="btn-row">
               <button class="btn btn-primary" data-action="request-reset-code">Envoyer le code</button>
               <button class="btn btn-secondary" data-action="close-modal">Annuler</button>
@@ -11132,8 +11132,8 @@ function tkDrawStar(cv, ang, label){
       html = `
         <div class="modal" style="max-width:420px;">
           <button class="close-x" data-action="close-modal">✕</button>
-          <h3>Vérifie ton courriel</h3>
-          <p class="muted">Un code à 6 chiffres a été envoyé à ${escapeHtml(email)}. Entre-le pour terminer la création de ton compte. Il est valide 10 minutes.</p>
+          <h3>Vérifier le courriel</h3>
+          <p class="muted">Un code à 6 chiffres a été envoyé à ${escapeHtml(email)}. L\u2019entrer pour terminer la création du compte. Il est valide 10 minutes.</p>
           <label>Code reçu par courriel</label>
           <input id="signup-code" type="text" inputmode="numeric" maxlength="6" placeholder="123456">
           <div class="btn-row">
@@ -11298,7 +11298,7 @@ function tkDrawStar(cv, ang, label){
       if(isProgram && !isFirstOcc){
         introBlock = `
           <p style="font-size:13px;">Impossible de réserver ce programme après la date du premier cours.</p>
-          <p style="font-size:13px;">En cliquant sur le bouton réserver, tu t’inscris pour les ${occ.length} cours du programme.</p>
+          <p style="font-size:13px;">Le bouton Réserver inscrit aux ${occ.length} cours du programme.</p>
           <p class="muted">Date de début : ${formatFullClassDateTime(occ[0].dateIso, occ[0].time, c.durationMinutes)} · ${payLabel}</p>
         `;
       }
@@ -11312,12 +11312,12 @@ function tkDrawStar(cv, ang, label){
           ${c.publicNote ? `<p style="background:rgba(147,180,143,0.14);border:1px solid var(--sage);border-radius:8px;padding:9px 11px;color:var(--chalk);font-size:12.5px;line-height:1.45;">${escapeHtml(c.publicNote)}</p>` : ''}
           ${introBlock}
           ${c.category==='parents_enfants' ? '<p style="font-size:13px;color:var(--coral);font-weight:700;line-height:1.45;margin:10px 0;">⚠️ Il n’est pas possible d’annuler cette réservation sur la plateforme. Pour toute demande, communiquer avec nous au 438-869-9187.</p>' : ''}
-          ${full ? '<p style="color:var(--amber);font-size:13px;">Ce cours est complet — tu peux rejoindre la liste d\u2019attente.</p>' : ''}
-          ${canSeeParticipants ? `<div class="btn-row" style="margin-top:6px;"><button class="small-btn" data-action="toggle-participants">Voir les participants (${confirmedList.length})</button></div>` : (isIntroCls ? '' : '<p class="muted" style="margin-top:8px;font-size:12px;">La liste des participants est visible une fois que tu es inscrit·e.</p>')}
+          ${full ? '<p style="color:var(--amber);font-size:13px;">Ce cours est complet — il est possible de rejoindre la liste d\u2019attente.</p>' : ''}
+          ${canSeeParticipants ? `<div class="btn-row" style="margin-top:6px;"><button class="small-btn" data-action="toggle-participants">Voir les participants (${confirmedList.length})</button></div>` : (isIntroCls ? '' : '<p class="muted" style="margin-top:8px;font-size:12px;">La liste des participants est visible une fois l’inscription faite.</p>')}
           ${(showParticipants && canSeeParticipants) ? `<ul class="link-list">${confirmedList.length ? confirmedList.map(b=>`<li>${escapeHtml(formatDisplayName(b.studentName) || 'Participant·e')}</li>`).join('') : '<li style="color:var(--chalk-dim);">Aucun participant confirmé.</li>'}</ul>` : ''}
           ${myBookings.length ? `
           <div style="margin-top:10px;padding:10px 12px;background:rgba(232,149,90,0.12);border:1px solid var(--amber);border-radius:8px;">
-            <p style="font-size:12.5px;margin:0 0 6px;color:var(--chalk);">Tu as déjà une place ici :</p>
+            <p style="font-size:12.5px;margin:0 0 6px;color:var(--chalk);">Déjà une place ici :</p>
             ${myBookings.map(b=>`
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
                 <span style="font-size:13px;">${escapeHtml(formatDisplayName(b.studentName))}${b.status==='liste_attente'?' <span class="muted">(liste d’attente)</span>':''}</span>
@@ -11344,9 +11344,9 @@ function tkDrawStar(cv, ang, label){
           ` : m.payload.authChoice === 'existing' ? `
             <p class="muted" style="margin-top:10px;"><a href="#" data-action="choose-booking-auth" data-choice="" style="color:var(--chalk-dim);">&larr; Retour</a></p>
             <label>Courriel</label>
-            <input id="b-email" type="email" placeholder="ton@courriel.com">
+            <input id="b-email" type="email" placeholder="nom@courriel.com">
             <label>Mot de passe</label>
-            ${pwField('b-password', 'Ton mot de passe')}
+            ${pwField('b-password', 'Mot de passe')}
             ${rememberMeCheckboxHtml('b-remember')}
             <p style="margin-top:8px;"><button class="small-btn" data-action="open-reset-password">Mot de passe oublié ?</button></p>
           ` : `
@@ -11356,12 +11356,12 @@ function tkDrawStar(cv, ang, label){
             <label>Nom</label>
             <input id="b-lastname" placeholder="Nom">
             <label>Courriel</label>
-            <input id="b-email" type="email" placeholder="ton@courriel.com">
-            <label>Confirme ton courriel</label>
+            <input id="b-email" type="email" placeholder="nom@courriel.com">
+            <label>Confirmer le courriel</label>
             <input id="b-email-confirm" type="email" placeholder="Retape ton courriel">
             <label>Mot de passe</label>
-            ${pwField('b-password', "Crées-en un si c'est ta 1re visite")}
-            <p style="font-size:11px;color:var(--chalk-dim);margin-top:4px;">Ce mot de passe protège ton compte, et tu resteras connecté pour tes prochaines réservations.</p>
+            ${pwField('b-password', "En créer un si c'est une 1re visite")}
+            <p style="font-size:11px;color:var(--chalk-dim);margin-top:4px;">Ce mot de passe protège le compte. La connexion reste active pour les prochaines réservations.</p>
           `}
           ${(acct || m.payload.authChoice) ? loanBoxHtml(c, acct, m.payload.selectedProfileId||null) : ''}
           ${(acct && repeatEligible(c) && !(myBookings.length)) ? (()=>{
@@ -11373,7 +11373,7 @@ function tkDrawStar(cv, ang, label){
               <div id="b-repeat-more" style="${rOn?'':'display:none;'}">
                 <div style="display:flex;align-items:center;gap:8px;margin:10px 0 0 26px;font-size:13.5px;">Pour les <input id="b-repeat-n" type="number" min="1" max="${REPEAT_MAX}" value="${rN}" inputmode="numeric" style="width:64px;text-align:center;"> ${dn} suivants</div>
                 <div id="b-repeat-dates" style="margin:8px 0 0 26px;font-size:12.5px;line-height:1.7;">${repeatPreviewHtml(c, dateIso, rN)}</div>
-                <div class="loan-sub">Maximum ${REPEAT_MAX} semaines. Les cours annulés sont sautés, un cours complet te met sur la liste d’attente pour cette date. ${acct ? '' : ''}Chaque cours utilise 1 crédit si tu as une passe.</div>
+                <div class="loan-sub">Maximum ${REPEAT_MAX} semaines. Les cours annulés sont sautés, un cours complet met sur la liste d’attente pour cette date. ${acct ? '' : ''}Avec une passe, chaque cours utilise 1 crédit.</div>
               </div>
             </div>`;
           })() : ''}
@@ -11433,7 +11433,7 @@ function tkDrawStar(cv, ang, label){
       const {email:csEmail, profileId:csProfileId} = m.payload;
       const acctCS = findStudentAccount(csEmail);
       if(!acctCS){
-        html = `<div class="modal" style="max-width:380px;text-align:center;"><button class="close-x" data-action="close-modal">✕</button><h3>Session expirée</h3><p class="muted" style="color:var(--chalk-dim);">Reconnecte-toi et réessaie.</p></div>`;
+        html = `<div class="modal" style="max-width:380px;text-align:center;"><button class="close-x" data-action="close-modal">✕</button><h3>Session expirée</h3><p class="muted" style="color:var(--chalk-dim);">Se reconnecter et réessayer.</p></div>`;
       } else {
         const isMinorCS = !!csProfileId;
         const childCS = isMinorCS ? (acctCS.familyMembers||[]).find(f=>f.id===csProfileId) : null;
@@ -11443,14 +11443,14 @@ function tkDrawStar(cv, ang, label){
             <button class="close-x" data-action="close-modal">✕</button>
             <h3>🛡️ Reconnaissance des risques${isMinorCS ? ' — ' + escapeHtml(participantNameCS) : ''}</h3>
             <div id="cs-read-note" style="background:rgba(226,114,91,0.12);border-left:3px solid var(--coral);border-radius:6px;padding:10px 12px;margin:6px 0 10px;font-size:13px;line-height:1.5;color:var(--chalk);">
-              <strong>📖 Tu dois lire le consentement au complet avant de pouvoir le signer.</strong><br>
-              <span style="color:var(--chalk-dim);">Fais défiler le document jusqu’à « Fin du document » : les cases à cocher, la signature et le bouton restent grisés d’ici là.<br>Lis bien : si ça se trouve, je te demande de me céder ton âme ! 😈</span>
+              <strong>📖 Il faut lire le consentement au complet avant de pouvoir le signer.</strong><br>
+              <span style="color:var(--chalk-dim);">Faire défiler le document jusqu’à « Fin du document » : les cases à cocher, la signature et le bouton restent grisés d’ici là.<br>Lis bien : si ça se trouve, je te demande de me céder ton âme ! 😈</span>
             </div>
             <div id="cs-doc-scroll" style="max-height:260px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:12px 14px;background:var(--bg-panel);font-size:12.5px;line-height:1.55;color:var(--chalk-dim);margin-bottom:6px;">
               ${consentDocumentHtml(isMinorCS)}
               <p style="text-align:center;font-weight:700;color:var(--chalk);margin-top:16px;">— Fin du document —</p>
             </div>
-            <p id="cs-read-status" style="font-size:12.5px;font-weight:600;color:var(--coral);text-align:center;margin:4px 0 10px;">🔒 Lecture non terminée — fais défiler jusqu’au bas du document ⬇️</p>
+            <p id="cs-read-status" style="font-size:12.5px;font-weight:600;color:var(--coral);text-align:center;margin:4px 0 10px;">🔒 Lecture non terminée — faire défiler jusqu’au bas du document ⬇️</p>
             <style>.cs-gated:disabled{opacity:.35;cursor:not-allowed;}</style>
             ${isMinorCS ? `
               <label>Nom du parent ou tuteur</label>
@@ -11485,7 +11485,7 @@ function tkDrawStar(cv, ang, label){
               <span style="font-size:13px;">J’autorise l’utilisation de photos/vidéos ${isMinorCS?'de mon enfant ':''}à des fins promotionnelles <em>(facultatif)</em>.</span>
             </label>
 
-            <label style="margin-top:12px;">Signature électronique — ${isMinorCS?'nom du parent ou tuteur':'ton nom complet'}</label>
+            <label style="margin-top:12px;">Signature électronique — ${isMinorCS?'nom du parent ou tuteur':'nom complet'}</label>
             <input id="cs-signature" class="cs-gated" disabled style="font-family:'Great Vibes',cursive;font-size:22px;" placeholder="Tape ton nom ici">
             <p style="font-size:11px;color:var(--chalk-dim);margin-top:4px;">Signature électronique avec valeur légale, datée automatiquement.</p>
 
@@ -11553,7 +11553,7 @@ function tkDrawStar(cv, ang, label){
             : ` <span style="color:var(--chalk-dim);">(${escapeHtml(p.memberPrice)} pour les membres)</span>`;
         }
         if(planIsPass(p)) priceLine += ' · <span style="color:var(--amber);">valide 1 an</span>';
-        if(p.type==='illimite') priceLine += ' · <span style="color:var(--amber);">commence à ton premier cours</span>';
+        if(p.type==='illimite') priceLine += ' · <span style="color:var(--amber);">commence au premier cours</span>';
         if(p.isIntroProgram){
           const progs = upcomingIntroPrograms();
           if(progs.length){
@@ -11605,15 +11605,15 @@ function tkDrawStar(cv, ang, label){
             <label>Nom</label>
             <input id="nm-lastname" placeholder="Nom">
             <label>Courriel</label>
-            <input id="nm-email" type="email" value="${escapeHtml(email||'')}" placeholder="ton@courriel.com">
-            <label>Confirme ton courriel</label>
+            <input id="nm-email" type="email" value="${escapeHtml(email||'')}" placeholder="nom@courriel.com">
+            <label>Confirmer le courriel</label>
             <input id="nm-email-confirm" type="email" value="${escapeHtml(email||'')}" placeholder="Retape ton courriel">
             <label>Mot de passe</label>
-            ${pwField('nm-password', "Crées-en un si c'est ta 1re visite")}
+            ${pwField('nm-password', "En créer un si c'est une 1re visite")}
           `}
           ${priceBannerHtml({compact:true})}
           <label style="margin-top:14px;">Formules disponibles</label>
-          ${groupsHtml || '<p class="muted" style="color:var(--chalk-dim);">Aucune formule disponible pour l\u2019instant — contacte le studio.</p>'}
+          ${groupsHtml || '<p class="muted" style="color:var(--chalk-dim);">Aucune formule disponible pour l\u2019instant — contacter le studio.</p>'}
           <div class="btn-row"><button class="btn btn-secondary" data-action="close-modal">Fermer</button></div>
         </div>
       `;
@@ -11626,8 +11626,8 @@ function tkDrawStar(cv, ang, label){
           <button class="close-x" data-action="close-modal">✕</button>
           <h3>${c?escapeHtml(c.name):'Programme'}</h3>
           <p class="muted">${occ.length<=1 ? `C\u2019est un \u00e9v\u00e9nement qui a lieu le <strong style="color:var(--chalk);">${firstDate}</strong>.` : `C\u2019est un programme complet de ${occ.length} cours qui commence le <strong style="color:var(--chalk);">${firstDate}</strong>.`}</p>
-          <p style="font-size:13px;">Impossible de réserver une seule classe ou de rejoindre le programme en cours de route. Réserve à partir de la séance du ${firstDate} pour t’inscrire aux ${occ.length} cours d\u2019un coup.</p>
-          <p style="font-size:13px;margin-top:10px;">Des questions ? Appelle-nous au <a href="tel:4388699187" style="color:var(--amber);">438-869-9187</a>.</p>
+          <p style="font-size:13px;">Impossible de réserver une seule classe ou de rejoindre le programme en cours de route. Réserver à partir de la séance du ${firstDate} pour s’inscrire aux ${occ.length} cours d\u2019un coup.</p>
+          <p style="font-size:13px;margin-top:10px;">Des questions ? Appeler au <a href="tel:4388699187" style="color:var(--amber);">438-869-9187</a>.</p>
           <div class="btn-row"><button class="btn btn-secondary" data-action="close-modal">Compris</button></div>
         </div>
       `;
@@ -11638,7 +11638,7 @@ function tkDrawStar(cv, ang, label){
         <div class="modal">
           <button class="close-x" data-action="close-modal">✕</button>
           <h3>Réservation déjà existante</h3>
-          <p class="muted">Tu as déjà réservé "${escapeHtml(c?c.name:'')}" le ${dateIso}. Veux-tu vraiment le réserver une deuxième fois ?</p>
+          <p class="muted">"${escapeHtml(c?c.name:'')}" est déjà réservé le ${dateIso}. Le réserver une deuxième fois ?</p>
           <p style="font-size:12px;color:var(--chalk-dim);">Seul un abonnement à la carte (crédits) permet de réserver deux fois le même cours.</p>
           <div class="btn-row">
             <button class="btn btn-primary" data-action="confirm-double-yes" data-class="${classId}" data-date="${dateIso}" data-name="${escapeHtml(name)}" data-email="${escapeHtml(email)}" data-profile="${profileId||''}">Oui, réserver quand même</button>
@@ -11654,7 +11654,7 @@ function tkDrawStar(cv, ang, label){
         <div class="modal">
           <button class="close-x" data-action="close-modal">✕</button>
           <h3>Quel abonnement utiliser ?</h3>
-          <p class="muted">Tu as plusieurs abonnements valides pour "${escapeHtml(c?c.name:'')}" — choisis celui à utiliser pour cette réservation.</p>
+          <p class="muted">Il y a plusieurs abonnements valides pour "${escapeHtml(c?c.name:'')}". Choisir celui à utiliser pour cette réservation.</p>
           ${candidates.map(cm=>`
             <div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px;">
               <span>${escapeHtml(cm.planName)}<br><span style="color:var(--chalk-dim);font-size:12px;">${membershipDetail(cm)}</span></span>
@@ -11676,7 +11676,7 @@ function tkDrawStar(cv, ang, label){
           <select id="io-month"><option value="">Choisir…</option>${FR_MONTHS.map((n,i)=>`<option value="${i+1}">${n.charAt(0).toUpperCase()+n.slice(1)}</option>`).join('')}</select>
           <label>Année (obligatoire)</label>
           <select id="io-year"><option value="">Choisir…</option>${years.map(y=>`<option value="${y}">${y}</option>`).join('')}</select>
-          <label>Quel programme as-tu fait ? (obligatoire)</label>
+          <label>Quel programme d\u2019intro a été fait ? (obligatoire)</label>
           <div style="display:flex;gap:18px;margin:6px 0 4px;">
             <label style="display:flex;align-items:center;gap:6px;"><input type="radio" name="io-format" value="8"> 8 cours</label>
             <label style="display:flex;align-items:center;gap:6px;"><input type="radio" name="io-format" value="5"> 5 cours</label>
@@ -11758,7 +11758,7 @@ function tkDrawStar(cv, ang, label){
           ${memberPriceNote}${creditNote}${passNoteBlock}`}
           ${needsContactGate ? `
             <div style="border:2px solid var(--coral);background:rgba(255,90,90,0.12);border-radius:10px;padding:16px;margin-top:6px;">
-              <p style="font-size:14px;color:var(--coral);font-weight:700;margin:0 0 10px;line-height:1.5;">⚠️ As-tu contacté le club avant d’inscrire ton enfant pour la première fois ? Un contact téléphonique ou par courriel est obligatoire avant l’inscription au cours d’essai. Le cours d’essai est obligatoire, à la date mentionnée sous l’onglet <a href="https://kossmtl.ca/#important" target="_blank" rel="noopener" style="color:var(--coral);text-decoration:underline;">Cours d’essai pour enfants</a> sur le site web. Aucun remboursement n’est offert en cas d’absence.</p>
+              <p style="font-size:14px;color:var(--coral);font-weight:700;margin:0 0 10px;line-height:1.5;">⚠️ Première inscription d’un enfant ? Un contact téléphonique ou par courriel est obligatoire avant l’inscription au cours d’essai. Le cours d’essai est obligatoire, à la date mentionnée sous l’onglet <a href="https://kossmtl.ca/#important" target="_blank" rel="noopener" style="color:var(--coral);text-decoration:underline;">Cours d’essai pour enfants</a> sur le site web. Aucun remboursement n’est offert en cas d’absence.</p>
               <button class="btn btn-primary" data-action="confirm-contact-club">✓ J’ai contacté le club, continuer vers le paiement</button>
             </div>
           ` : `
@@ -11766,27 +11766,27 @@ function tkDrawStar(cv, ang, label){
             <p style="font-size:12px;color:var(--chalk-dim);">Aucun remboursement n’est offert. Un crédit complet est donné si l’annulation est demandée au moins 21 jours avant le début du programme. Après cette date, comme les places sont limitées, un crédit partiel de 50% de la valeur de l’achat sera offert.</p>
           ` : ''}
           ${introStart ? `
-            <p style="font-size:13px;">Règle le paiement pour activer ton inscription — elle s’active automatiquement dès que le paiement est confirmé.</p>
-            <p style="font-size:12px;color:var(--chalk-dim);">🔒 Paiement sécurisé traité directement par Helcim — tes informations de carte ne sont jamais stockées sur le site K-OSS.</p>
+            <p style="font-size:13px;">Régler le paiement pour activer l’inscription — elle s’active automatiquement dès que le paiement est confirmé.</p>
+            <p style="font-size:12px;color:var(--chalk-dim);">🔒 Paiement sécurisé traité directement par Helcim — les informations de carte ne sont jamais stockées sur le site K-OSS.</p>
             <div class="btn-row">
               <button class="btn btn-primary" data-action="pay-with-helcim" data-plan="${plan.id}" data-name="${escapeHtml(name)}" data-email="${escapeHtml(email)}" data-new="${isNewAccount?'1':''}" data-profile="${profileId||''}" data-intro-start="${introStart||''}" data-intro-end="${introEnd||''}" data-intro-price="${introPrice||''}">🔒 Payer maintenant</button>
             </div>
             <p id="helcim-pay-fallback-${plan.id}" style="font-size:12px;color:var(--chalk-dim);margin-top:12px;display:none;">
-              Le paiement en ligne intégré est momentanément indisponible. Contacte le studio, ou
-              <button class="small-btn" data-action="confirm-purchase" data-plan="${plan.id}" data-name="${escapeHtml(name)}" data-email="${escapeHtml(email)}" data-new="${isNewAccount?'1':''}" data-intro-start="${introStart||''}" data-intro-end="${introEnd||''}" data-intro-price="${introPrice||''}" data-profile="${profileId||''}">déclare ton paiement manuellement</button>.
+              Le paiement en ligne intégré est momentanément indisponible. Contacter le studio, ou
+              <button class="small-btn" data-action="confirm-purchase" data-plan="${plan.id}" data-name="${escapeHtml(name)}" data-email="${escapeHtml(email)}" data-new="${isNewAccount?'1':''}" data-intro-start="${introStart||''}" data-intro-end="${introEnd||''}" data-intro-price="${introPrice||''}" data-profile="${profileId||''}">déclarer le paiement manuellement</button>.
             </p>
           ` : `
-            <p style="font-size:13px;">Règle le paiement pour activer ton abonnement/carte de cours — l’abonnement/carte de cours s’active automatiquement dès que le paiement est confirmé.</p>
-            <p style="font-size:12px;color:var(--chalk-dim);">🔒 Paiement sécurisé traité directement par Helcim — tes informations de carte ne sont jamais stockées sur le site K-OSS.</p>
+            <p style="font-size:13px;">Régler le paiement pour activer l\u2019abonnement/carte de cours — l’abonnement/carte de cours s’active automatiquement dès que le paiement est confirmé.</p>
+            <p style="font-size:12px;color:var(--chalk-dim);">🔒 Paiement sécurisé traité directement par Helcim — les informations de carte ne sont jamais stockées sur le site K-OSS.</p>
             <div class="btn-row">
               <button class="btn btn-primary" data-action="pay-with-helcim" data-plan="${plan.id}" data-name="${escapeHtml(name)}" data-email="${escapeHtml(email)}" data-new="${isNewAccount?'1':''}" data-profile="${profileId||''}" data-class="${classId||''}" data-date="${dateIso||''}">🔒 Payer maintenant</button>
             </div>
             <p id="helcim-pay-fallback-${plan.id}" style="font-size:12px;color:var(--chalk-dim);margin-top:12px;display:none;">
               Le paiement en ligne intégré est momentanément indisponible.
-              ${plan.paymentLink ? `<a href="${escapeHtml(plan.paymentLink)}" target="_blank" rel="noopener">Utilise ce lien à la place</a>, puis` : 'Contacte le studio, ou'}
-              <button class="small-btn" data-action="confirm-purchase" data-plan="${plan.id}" data-name="${escapeHtml(name)}" data-email="${escapeHtml(email)}" data-new="${isNewAccount?'1':''}" data-profile="${profileId||''}">déclare ton paiement manuellement</button>.
+              ${plan.paymentLink ? `<a href="${escapeHtml(plan.paymentLink)}" target="_blank" rel="noopener">Utiliser ce lien à la place</a>, puis` : 'Contacter le studio, ou'}
+              <button class="small-btn" data-action="confirm-purchase" data-plan="${plan.id}" data-name="${escapeHtml(name)}" data-email="${escapeHtml(email)}" data-new="${isNewAccount?'1':''}" data-profile="${profileId||''}">déclarer le paiement manuellement</button>.
             </p>
-            <p style="font-size:12px;color:var(--chalk-dim);margin-top:10px;">Tu veux profiter de notre programme « <a href="https://kossmtl.ca/#communaute" target="_blank" rel="noopener" style="color:var(--amber);">pay what you can</a> » ou payer sur place, en argent comptant ?
+            <p style="font-size:12px;color:var(--chalk-dim);margin-top:10px;">Pour profiter de notre programme « <a href="https://kossmtl.ca/#communaute" target="_blank" rel="noopener" style="color:var(--amber);">pay what you can</a> » ou payer sur place, en argent comptant ?
               <button class="small-btn" data-action="show-onsite-contact-warning" data-plan="${plan.id}" data-name="${escapeHtml(name)}" data-email="${escapeHtml(email)}" data-new="${isNewAccount?'1':''}" data-profile="${profileId||''}">OUI</button>
             </p>
           `}
@@ -12270,25 +12270,25 @@ function tkDrawStar(cv, ang, label){
       const {phase, info, reason, result, token} = m.payload;
       let inner = '';
       if(phase === 'loading'){
-        inner = `<h3>Un instant…</h3><p class="muted">Vérification de ton lien.</p>`;
+        inner = `<h3>Un instant…</h3><p class="muted">Vérification du lien.</p>`;
       } else if(phase === 'invalid' || phase === 'error'){
-        const msg = phase==='error' ? 'Une erreur est survenue. Réessaie plus tard ou communique avec le studio.'
+        const msg = phase==='error' ? 'Une erreur est survenue. Réessayer plus tard ou communiquer avec le studio.'
           : reason==='expired' ? 'Ce lien a expiré.'
           : reason==='superseded' ? 'Ce lien n’est plus valide : une réponse a déjà été donnée ou un nouvel avis a été envoyé.'
           : reason==='no_account' ? 'Ce compte n’existe plus.'
           : 'Ce lien est invalide.';
         inner = `<h3>Lien non valide</h3><p class="muted">${msg}</p><div class="btn-row"><button class="btn btn-secondary" data-action="close-modal">Fermer</button></div>`;
       } else if(phase === 'done'){
-        const t = result && result.action==='keep' ? `Merci ! Ton compte est conservé${result.until ? ' jusqu’au <strong>'+iaFrDate(result.until)+'</strong>' : ''}.`
-          : result && result.action==='approval' ? 'Ta demande a été transmise à l’équipe K-OSS, qui te répondra.'
-          : 'Ta demande est enregistrée : ton compte sera supprimé sous peu.';
+        const t = result && result.action==='keep' ? `Merci ! Le compte est conservé${result.until ? ' jusqu’au <strong>'+iaFrDate(result.until)+'</strong>' : ''}.`
+          : result && result.action==='approval' ? 'La demande a été transmise à l’équipe K-OSS, qui répondra.'
+          : 'La demande est enregistrée : le compte sera supprimé sous peu.';
         inner = `<h3>${result && result.alreadyDone ? 'Déjà enregistré' : 'C’est fait'}</h3><p>${t}</p><div class="btn-row"><button class="btn btn-secondary" data-action="close-modal">Fermer</button></div>`;
       } else {
         const a = info.action;
-        const title = a==='keep' ? 'Conserver ton compte ?' : a==='approval' ? 'Demander l’approbation ?' : 'Supprimer ton compte ?';
-        const text = a==='keep' ? 'Ton compte restera actif <strong>3 mois de plus</strong>.'
-          : a==='approval' ? 'Ta demande sera transmise à l’équipe K-OSS, qui te répondra.'
-          : 'Ton compte sera supprimé. Si tu veux garder ton carnet, connecte-toi d’abord à ton compte pour le télécharger.';
+        const title = a==='keep' ? 'Conserver le compte ?' : a==='approval' ? 'Demander l’approbation ?' : 'Supprimer le compte ?';
+        const text = a==='keep' ? 'Le compte restera actif <strong>3 mois de plus</strong>.'
+          : a==='approval' ? 'La demande sera transmise à l’équipe K-OSS, qui répondra.'
+          : 'Le compte sera supprimé. Pour garder le carnet, se connecter d’abord au compte pour le télécharger.';
         const label = a==='keep' ? 'Oui, conserver mon compte' : a==='approval' ? 'Envoyer ma demande' : 'Oui, supprimer mon compte';
         inner = `<h3>${title}</h3><p>${info.firstName ? 'Bonjour '+escapeHtml(info.firstName)+',<br>' : ''}${text}</p>
           <div class="btn-row">
@@ -12335,7 +12335,7 @@ function tkDrawStar(cv, ang, label){
                 <button class="btn btn-primary" data-action="submit-transfer-membership" data-id="${id}">Transférer</button>
                 <button class="btn btn-secondary" data-action="close-modal">Annuler</button>
               </div>
-            ` : `<p class="muted" style="color:var(--chalk-dim);">Aucune autre destination possible sur ce compte (ajoute un enfant d’abord).</p>
+            ` : `<p class="muted" style="color:var(--chalk-dim);">Aucune autre destination possible sur ce compte (ajouter un enfant d’abord).</p>
               <div class="btn-row"><button class="btn btn-secondary" data-action="close-modal">Fermer</button></div>`}
           </div>
         `;
@@ -12433,8 +12433,8 @@ function tkDrawStar(cv, ang, label){
           <button class="close-x" data-action="close-modal">✕</button>
           <h3>Annuler cette réservation ?</h3>
           <p class="muted">${c ? escapeHtml(c.name) + ' · ' + (b?b.dateIso:'') : ''}</p>
-          ${(b && b.loan && b.loanKind && b.status==='confirmee') ? `<p style="font-size:13px;margin:8px 0;">${loanIcon(c)} Tu as un emprunt de matériel sur cette réservation.</p>${(b.loanKind==='fee' && (b.loanFeeMode==='online' || b.loanFeePaidAt)) ? '<p style="font-size:13px;margin:6px 0;">Si tu annules au moins 30 minutes avant, ton emprunt de 5 $ te revient sous forme de crédit pour un prochain emprunt.</p>' : ''}<div class="loan-warn">${LOAN_WARN_TEXT}</div>` : ''}
-          ${(b && b.status==='confirmee' && (b.paidWithContribCredit || bookingContributionPaid(b))) ? '<p style="font-size:13px;margin:8px 0;">💚 Tu recevras un crédit de contribution, valable pour un autre cours à contribution volontaire.</p>' : ''}
+          ${(b && b.loan && b.loanKind && b.status==='confirmee') ? `<p style="font-size:13px;margin:8px 0;">${loanIcon(c)} Il y a un emprunt de matériel sur cette réservation.</p>${(b.loanKind==='fee' && (b.loanFeeMode==='online' || b.loanFeePaidAt)) ? '<p style="font-size:13px;margin:6px 0;">Pour une annulation au moins 30 minutes avant, l\u2019emprunt de 5 $ est remis sous forme de crédit pour un prochain emprunt.</p>' : ''}<div class="loan-warn">${LOAN_WARN_TEXT}</div>` : ''}
+          ${(b && b.status==='confirmee' && (b.paidWithContribCredit || bookingContributionPaid(b))) ? '<p style="font-size:13px;margin:8px 0;">💚 Un crédit de contribution sera remis, valable pour un autre cours à contribution volontaire.</p>' : ''}
           <div class="btn-row">
             <button class="btn btn-danger" data-action="confirm-cancel-booking-yes" data-id="${id}">Oui, annuler</button>
             <button class="btn btn-secondary" data-action="close-modal">Non</button>
@@ -12448,7 +12448,7 @@ function tkDrawStar(cv, ang, label){
         <div class="modal ct-modal" style="--ct-acc:rgb(147,180,143);--ct-acc-bg:rgba(147,180,143,.12);">
           <button class="close-x" data-action="close-modal">✕</button>
           <h3>${loanIcon(lc)} Emprunt de matériel</h3>
-          <p class="muted">${lc ? escapeHtml(lc.name)+' · ' : ''}Tes ${LOAN_FREE} emprunts gratuits sont utilisés. Cet emprunt coûte <strong>${LOAN_FEE} $</strong>.</p>
+          <p class="muted">${lc ? escapeHtml(lc.name)+' · ' : ''}Les ${LOAN_FREE} emprunts gratuits sont utilisés. Cet emprunt coûte <strong>${LOAN_FEE} $</strong>.</p>
           <div class="loan-warn">${LOAN_WARN_TEXT}</div>
           <div class="btn-row">
             <button class="btn btn-primary" data-action="loan-fee-online">🔒 Payer ${LOAN_FEE} $ en ligne</button>
@@ -12457,7 +12457,7 @@ function tkDrawStar(cv, ang, label){
           <div class="ct-or"><span>ou</span></div>
           <div class="ct-pass">
             <div class="ct-pass-t">Forfait de ${LOAN_BUNDLE_QTY} emprunts : ${fmtMoney(LOAN_BUNDLE_PRICE)}</div>
-            <div class="ct-pass-s">15 % de rabais. Chaque emprunt réduit ton forfait. <strong>Non remboursable ni créditable, en aucun cas.</strong></div>
+            <div class="ct-pass-s">15 % de rabais. Chaque emprunt réduit le forfait. <strong>Non remboursable ni créditable, en aucun cas.</strong></div>
             <button class="btn btn-secondary" data-action="loan-bundle-buy">Acheter le forfait en ligne (${fmtMoney(LOAN_BUNDLE_PRICE)})</button>
           </div>
           <p style="margin-top:12px;"><button class="small-btn" data-action="loan-fee-skip">Réserver sans emprunter</button></p>
@@ -12480,18 +12480,18 @@ function tkDrawStar(cv, ang, label){
           ${(()=>{ const ps = passesFor(ct.email, ct.profileId); if(!ps.length || (cc && cc.isParty)) return ''; const pm = ps[0];
             const n = pm.creditsRemaining;
             return `<div class="ct-pass">
-              <div class="ct-pass-t">🎟️ Tu as une passe</div>
-              <div class="ct-pass-s">Tu peux utiliser <strong>1 cours de ta passe</strong> au lieu de contribuer. Il t’en restera ${n-1}.</div>
+              <div class="ct-pass-t">🎟️ Une passe est disponible</div>
+              <div class="ct-pass-s">Il est possible d’utiliser <strong>1 cours de la passe</strong> au lieu de contribuer. Il en restera ${n-1}.</div>
               <button class="btn btn-secondary" data-action="ct-pass" data-mid="${escapeHtml(pm.id)}">🎟️ Utiliser 1 cours de ma passe (${n} restant${n>1?'s':''})</button>
             </div>
-            <div class="ct-or"><span>ou contribue</span></div>`; })()}
+            <div class="ct-or"><span>ou contribuer</span></div>`; })()}
           ${(()=>{ const cs = contribCreditsFor(ct.email, ct.profileId); if(!cs.length) return '';
             return `<div class="ct-pass">
-              <div class="ct-pass-t">💚 Tu as ${cs.length>1?cs.length+' crédits':'un crédit'} de contribution</div>
-              <div class="ct-pass-s">Il vient d’une annulation précédente : tu peux l’utiliser ici sans contribuer de nouveau.</div>
+              <div class="ct-pass-t">💚 ${cs.length>1?cs.length+' crédits':'Un crédit'} de contribution</div>
+              <div class="ct-pass-s">Il vient d’une annulation précédente : il peut servir ici, sans contribuer de nouveau.</div>
               <button class="btn btn-secondary" data-action="ct-credit" data-mid="${escapeHtml(cs[0].id)}">💚 Utiliser mon crédit de contribution</button>
             </div>
-            <div class="ct-or"><span>ou contribue</span></div>`; })()}
+            <div class="ct-or"><span>ou contribuer</span></div>`; })()}
           <label>Ma contribution</label>
           <div class="ct-chips">
             ${CT_PRESETS.map(v=>`<button type="button" class="ct-chip${v===20?' on':''}" data-action="ct-chip" data-amt="${v}">${v} $</button>`).join('')}
@@ -12500,7 +12500,7 @@ function tkDrawStar(cv, ang, label){
           <div class="ct-field"><span class="ct-cur">$</span><input id="ct-amount" type="text" inputmode="decimal" value="20" autocomplete="off" oninput="window.ctInput()"><span class="ct-cad">CAD</span></div>
           <label class="ct-anon" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;border:1px solid var(--border);border-radius:10px;padding:11px 12px;margin:14px 0 4px;background:rgba(147,180,143,.10);font-size:13.5px;font-weight:700;color:var(--chalk);">
             <input type="checkbox" id="ct-anon" style="width:auto;margin-top:3px;">
-            <span>Garder le montant de ma contribution anonyme<small style="display:block;font-weight:400;color:var(--chalk-dim);font-size:12px;margin-top:3px;line-height:1.4;">Les instructeurs verront que tu as contribué, mais pas combien.</small></span>
+            <span>Garder le montant de ma contribution anonyme<small style="display:block;font-weight:400;color:var(--chalk-dim);font-size:12px;margin-top:3px;line-height:1.4;">Les instructeurs verront qu’il y a eu une contribution, mais pas le montant.</small></span>
           </label>
           <div id="ct-dyn">${ctDynHtml(20)}</div>
         </div>
@@ -12512,15 +12512,15 @@ function tkDrawStar(cv, ang, label){
       const ri = bc.repeatInfo;
       const riOk = ri ? ri.results.filter(x=>x.status==='ok').length : 0;
       const riWait = ri ? ri.results.filter(x=>x.status==='wait').length : 0;
-      const head = ri ? (riOk ? '✅ '+riOk+' réservation'+(riOk>1?'s':'')+' confirmée'+(riOk>1?'s':'') : '⏳ Liste d’attente') : bc.waitlist ? '⏳ Tu es sur la liste d’attente' : (bc.program ? '✅ Ton inscription est confirmée' : '✅ Ta réservation est confirmée');
+      const head = ri ? (riOk ? '✅ '+riOk+' réservation'+(riOk>1?'s':'')+' confirmée'+(riOk>1?'s':'') : '⏳ Liste d’attente') : bc.waitlist ? '⏳ Sur la liste d’attente' : (bc.program ? '✅ Inscription confirmée' : '✅ Réservation confirmée');
       const sub = bc.waitlist
-        ? 'Ce cours est complet. Tu seras inscrit automatiquement si une place se libère.'
-        : (bc.contribOnsite ? `À bientôt sur les tapis ! N’oublie pas ta contribution de <strong>${fmtMoney(bc.contribOnsite)}</strong> à payer sur place. Merci de soutenir nos instructeurs bénévoles 💚`
-        : bc.contribIncluded ? 'Ce cours est inclus dans ton abonnement. À bientôt sur les tapis 💚'
-        : bc.contribCredit ? 'Ton crédit de contribution a été utilisé. À bientôt sur les tapis 💚'
-        : bc.contribPass ? 'Un cours de ta passe a été utilisé. À bientôt sur les tapis 💚'
-        : bc.contribPaid ? `Merci pour ta contribution de <strong>${fmtMoney(bc.contribPaid)}</strong> ! À bientôt sur les tapis 💚`
-        : bc.program ? `Tu es inscrit aux ${bc.count} séances${bc.waitlistCount ? ' (dont ' + bc.waitlistCount + ' en liste d’attente)' : ''}.` : 'À bientôt sur les tapis !');
+        ? 'Ce cours est complet. L\u2019inscription se fera automatiquement si une place se libère.'
+        : (bc.contribOnsite ? `À bientôt sur les tapis ! Contribution à payer sur place : <strong>${fmtMoney(bc.contribOnsite)}</strong>. Merci de soutenir nos instructeurs bénévoles 💚`
+        : bc.contribIncluded ? 'Ce cours est inclus dans l’abonnement. À bientôt sur les tapis 💚'
+        : bc.contribCredit ? 'Le crédit de contribution a été utilisé. À bientôt sur les tapis 💚'
+        : bc.contribPass ? 'Un cours de la passe a été utilisé. À bientôt sur les tapis 💚'
+        : bc.contribPaid ? `Merci pour la contribution de <strong>${fmtMoney(bc.contribPaid)}</strong> ! À bientôt sur les tapis 💚`
+        : bc.program ? `Inscription faite aux ${bc.count} séances${bc.waitlistCount ? ' (dont ' + bc.waitlistCount + ' en liste d’attente)' : ''}.` : 'À bientôt sur les tapis !');
       html = `
         <div class="modal">
           <button class="close-x" data-action="close-modal">✕</button>
@@ -12535,8 +12535,8 @@ function tkDrawStar(cv, ang, label){
                 : x.status==='wait' ? '<span style="color:var(--amber);">⏳</span> '+lbl+' <span style="color:var(--chalk-dim);">— liste d’attente</span>'
                 : '<span style="color:var(--coral);">✗</span> '+lbl+' <span style="color:var(--chalk-dim);">— '+escapeHtml(x.reason||'sauté')+'</span>';
             }).join('<br>')}</div>
-            ${ri.creditsLeft!=null ? `<p style="font-size:13px;">${ri.creditsLeft} cours restant${ri.creditsLeft>1?'s':''} sur ta passe.</p>` : ''}
-            ${ri.creditsStopped ? '<p style="font-size:13px;color:var(--coral);">Ta passe n’avait pas assez de crédits pour toutes les dates. Tu peux en acheter une nouvelle pour réserver le reste.</p>' : ''}` : ''}
+            ${ri.creditsLeft!=null ? `<p style="font-size:13px;">${ri.creditsLeft} cours restant${ri.creditsLeft>1?'s':''} sur la passe.</p>` : ''}
+            ${ri.creditsStopped ? '<p style="font-size:13px;color:var(--coral);">La passe n’avait pas assez de crédits pour toutes les dates. En acheter une nouvelle pour réserver le reste.</p>' : ''}` : ''}
           <p style="font-size:13px;margin-top:10px;">${sub}</p>
           ${bc.loanMsg ? `<p style="font-size:13px;margin-top:6px;">${loanIcon(cc)} ${bc.loanMsg}</p><div class="loan-warn">${LOAN_WARN_TEXT}</div>` : ''}
           <div class="btn-row">
@@ -12794,7 +12794,7 @@ function tkDrawStar(cv, ang, label){
               <button class="btn btn-secondary" data-action="open-report-builder">\u2190 Changer les colonnes</button>
               <button class="btn btn-secondary" data-action="close-modal">Fermer</button>
             </div>
-            <p class="muted" style="flex:0 0 auto;color:var(--chalk-dim);font-size:11px;margin:6px 0 0;text-align:right;">↘ Tire le coin en bas à droite pour agrandir la fenêtre.</p>
+            <p class="muted" style="flex:0 0 auto;color:var(--chalk-dim);font-size:11px;margin:6px 0 0;text-align:right;">↘ Tirer le coin en bas à droite pour agrandir la fenêtre.</p>
           </div>
         `;
       } else {
@@ -12993,7 +12993,7 @@ function tkDrawStar(cv, ang, label){
             <span>Envoyer de façon anonyme</span>
           </label>
           <p class="muted" style="color:var(--chalk-dim);font-size:11px;">Une note anonyme est d’abord vérifiée par un·e gestionnaire avant d’être livrée (pour éviter les abus) — une note signée est livrée immédiatement.</p>
-          <p class="muted" style="color:var(--coral);font-size:11px;">⚠️ Ton anonymat est respecté, mais s’il s’agit d’un message inacceptable, il pourra être retracé — politique de tolérance zéro envers l’intimidation ou les abus.</p>
+          <p class="muted" style="color:var(--coral);font-size:11px;">⚠️ L’anonymat est respecté, mais s’il s’agit d’un message inacceptable, il pourra être retracé — politique de tolérance zéro envers l’intimidation ou les abus.</p>
           <div class="btn-row">
             <button class="btn btn-primary" data-action="send-share" data-entry="${entryId}" data-owner="${escapeHtml(ownerKey)}">Envoyer</button>
             <button class="btn btn-secondary" data-action="close-modal">Annuler</button>
@@ -13018,8 +13018,8 @@ function tkDrawStar(cv, ang, label){
           <select id="msg-coach-manager-select">
             ${state.data.managers.map(mg=>`<option value="${mg.id}">${escapeHtml(mg.name)}</option>`).join('')}
           </select>
-          <label style="margin-top:10px;">Ton message</label>
-          <textarea id="msg-coach-text" rows="5" placeholder="Écris ton message ici..."></textarea>
+          <label style="margin-top:10px;">Message</label>
+          <textarea id="msg-coach-text" rows="5" placeholder="Écrire un message ici..."></textarea>
           ${miDraftHtml('coach')}
           <div style="margin-top:8px;">${miBtnHtml('coach','Ajouter des images')}</div>
           <label style="display:flex;align-items:center;gap:8px;margin-top:14px;">
@@ -13027,7 +13027,7 @@ function tkDrawStar(cv, ang, label){
             <span>Envoyer de façon anonyme</span>
           </label>
           <p class="muted" style="color:var(--chalk-dim);font-size:11px;">Une note anonyme est d’abord vérifiée par un·e gestionnaire avant d’être livrée (pour éviter les abus) — une note signée est livrée immédiatement.</p>
-          <p class="muted" style="color:var(--coral);font-size:11px;">⚠️ Ton anonymat est respecté, mais s’il s’agit d’un message inacceptable, il pourra être retracé — politique de tolérance zéro envers l’intimidation ou les abus.</p>
+          <p class="muted" style="color:var(--coral);font-size:11px;">⚠️ L’anonymat est respecté, mais s’il s’agit d’un message inacceptable, il pourra être retracé — politique de tolérance zéro envers l’intimidation ou les abus.</p>
           <div class="btn-row">
             <button class="btn btn-primary" data-action="submit-message-coach" data-email="${escapeHtml(mcEmail)}" data-profile="${mcProfileId||''}">Envoyer</button>
             <button class="btn btn-secondary" data-action="close-modal">Annuler</button>
@@ -13056,7 +13056,7 @@ function tkDrawStar(cv, ang, label){
           ${broadcastStickers.length ? broadcastStickers.map(s=>`
             <div style="border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:10px;">
               <img src="${s.image}" style="width:60px;height:60px;object-fit:cover;border-radius:6px;"><div class="sname">🎟️ ${escapeHtml(s.name)}</div>
-              <p class="muted" style="color:var(--chalk-dim);font-size:11px;">Disponible pour toi${s.usageLimit ? ` — ${s.usageLimit===1?'usage unique':'max '+s.usageLimit+' fois'}` : ''}.</p>
+              <p class="muted" style="color:var(--chalk-dim);font-size:11px;">Disponible${s.usageLimit ? ` — ${s.usageLimit===1?'usage unique':'max '+s.usageLimit+' fois'}` : ''}.</p>
               <div class="btn-row" style="margin-top:8px;">
                 <button class="small-btn" data-action="claim-broadcast-sticker" data-sticker="${s.id}" data-owner="${escapeHtml(ownerKey)}">Placer sur la page</button>
                 <button class="small-btn" data-action="dismiss-broadcast-sticker" data-sticker="${s.id}" data-owner="${escapeHtml(ownerKey)}" style="color:var(--coral);">Ignorer</button>
@@ -13102,7 +13102,7 @@ function tkDrawStar(cv, ang, label){
         <div class="modal">
           <button class="close-x" data-action="close-modal">✕</button>
           <h3>🗑 Corbeille</h3>
-          <p class="muted" style="color:var(--chalk-dim);font-size:12px;">Les notes, post-its et autocollants retirés du carnet restent ici — tu peux les remettre sur la page, ou les renvoyer là où ils ont été reçus.</p>
+          <p class="muted" style="color:var(--chalk-dim);font-size:12px;">Les notes, post-its et autocollants retirés du carnet restent ici. Il est possible de les remettre sur la page, ou de les renvoyer là où ils ont été reçus.</p>
           ${items.length ? items.map(it=>`
             <div style="border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:10px;">
               ${sharedContentPreviewHtml(it)}
@@ -13361,8 +13361,8 @@ function tkDrawStar(cv, ang, label){
         <div class="modal">
           <button class="close-x" data-action="close-modal">✕</button>
           <h3>Supprimer « ${escapeHtml(nb?nb.name:'')} » ?</h3>
-          <p class="muted">Les autocollants et notes reçus (📥 Reçu) retourneront dans ta boîte de réception. Mais tout le reste — ${itemCount} — sera perdu définitivement.</p>
-          <p class="muted" style="font-weight:600;color:var(--coral);">Es-tu sûr·e de vouloir supprimer ce carnet ? Cette action est irréversible.</p>
+          <p class="muted">Les autocollants et notes reçus (📥 Reçu) retourneront dans la boîte de réception. Mais tout le reste — ${itemCount} — sera perdu définitivement.</p>
+          <p class="muted" style="font-weight:600;color:var(--coral);">Vraiment supprimer ce carnet ? Cette action est irréversible.</p>
           <div class="btn-row">
             <button class="btn btn-danger" data-action="confirm-delete-notebook-yes" data-notebook="${notebookId}">Oui, supprimer</button>
             <button class="btn btn-secondary" data-action="close-modal">Annuler</button>
@@ -13374,10 +13374,10 @@ function tkDrawStar(cv, ang, label){
         <div class="modal">
           <button class="close-x" data-action="close-modal">✕</button>
           <div style="border:2px solid var(--coral);background:rgba(255,90,90,0.12);border-radius:10px;padding:18px;">
-            <p style="font-size:19px;line-height:1.4;color:var(--coral);font-weight:700;margin:0;">Es-tu certain·e de vouloir supprimer ton compte ? Tout sera perdu, pour toujours.</p>
+            <p style="font-size:19px;line-height:1.4;color:var(--coral);font-weight:700;margin:0;">Vraiment supprimer le compte ? Tout sera perdu, pour toujours.</p>
           </div>
-          <label style="margin-top:14px;">Confirme avec ton mot de passe</label>
-          ${pwField('del-acc-password', 'Ton mot de passe')}
+          <label style="margin-top:14px;">Confirmer avec le mot de passe</label>
+          ${pwField('del-acc-password', 'Mot de passe')}
           <div class="btn-row">
             <button class="btn btn-danger" data-action="confirm-delete-account-yes">Oui, supprimer définitivement</button>
             <button class="btn btn-secondary" data-action="close-modal">Annuler</button>
@@ -13390,7 +13390,7 @@ function tkDrawStar(cv, ang, label){
         <div class="modal">
           <button class="close-x" data-action="close-modal">✕</button>
           <div style="border:1px solid var(--coral);background:rgba(255,90,90,0.08);border-radius:8px;padding:14px;">
-            <p style="font-size:13px;line-height:1.6;color:var(--coral);font-weight:600;margin:0;">Es-tu certain·e de vouloir supprimer cet élément reçu ? Il ne sera plus disponible dans ton carnet.</p>
+            <p style="font-size:13px;line-height:1.6;color:var(--coral);font-weight:600;margin:0;">Vraiment supprimer cet élément reçu ? Il ne sera plus disponible dans le carnet.</p>
           </div>
           <div class="btn-row" style="margin-top:12px;">
             <button class="btn btn-danger" data-action="delete-shared-item" data-id="${itemId}" data-owner="${escapeHtml(ownerKey)}">Oui, supprimer</button>
@@ -13445,7 +13445,7 @@ function tkDrawStar(cv, ang, label){
           <label style="margin-top:10px;">Couleur de ceinture</label>
           <input id="fm-belt" value="${escapeHtml(fm.belt||'')}">
           <label style="margin-top:14px;">Courriel du parent/contact d’urgence *</label>
-          <input id="fm-email" type="email" value="${escapeHtml(fm.email||'')}" placeholder="ton@courriel.com">
+          <input id="fm-email" type="email" value="${escapeHtml(fm.email||'')}" placeholder="nom@courriel.com">
           <label style="margin-top:10px;">Téléphone du parent/contact d’urgence *</label>
           <input id="fm-phone" type="tel" value="${escapeHtml(fm.phone||'')}" placeholder="ex. 514-555-1234">
           <p class="muted" style="color:var(--chalk-dim);font-size:12px;margin-top:8px;">Ces coordonnées nous permettent de rejoindre un parent rapidement en cas d’urgence.</p>
@@ -13490,7 +13490,7 @@ function tkDrawStar(cv, ang, label){
         <div class="modal">
           <button class="close-x" data-action="close-modal">✕</button>
           <h3>Retirer ${escapeHtml(name)} ?</h3>
-          <p class="muted"><strong style="color:var(--coral);">Tout abonnement actif de ${escapeHtml(name)} sera annulé et il n\u2019y aura aucun moyen de le recréer par la suite.</strong> Son historique de réservations restera dans nos dossiers, mais tu ne pourras plus réserver ni gérer son abonnement une fois retiré. Cette action est irréversible.</p>
+          <p class="muted"><strong style="color:var(--coral);">Tout abonnement actif de ${escapeHtml(name)} sera annulé et il n\u2019y aura aucun moyen de le recréer par la suite.</strong> Son historique de réservations restera dans nos dossiers, mais il ne sera plus possible de réserver ni de gérer son abonnement une fois retiré. Cette action est irréversible.</p>
           <div class="btn-row">
             <button class="btn btn-danger" data-action="delete-family-member" data-id="${memberId}">Oui, retirer</button>
             <button class="btn btn-secondary" data-action="close-modal">Annuler</button>
@@ -13502,7 +13502,7 @@ function tkDrawStar(cv, ang, label){
         <div class="modal">
           <button class="close-x" data-action="close-modal">✕</button>
           <div style="border:1px solid var(--coral);background:rgba(255,90,90,0.08);border-radius:8px;padding:14px;">
-            <p style="font-size:13px;line-height:1.6;color:var(--coral);font-weight:600;margin:0;">Tu dois contacter Amélie au <a href="tel:4388699187" style="color:var(--coral);">438-869-9187</a> pour discuter des options de paiement. Ton abonnement sera validé manuellement par la suite. Tu ne peux pas réserver avant d’avoir complété ton paiement avec Amélie.</p>
+            <p style="font-size:13px;line-height:1.6;color:var(--coral);font-weight:600;margin:0;">Il faut contacter Amélie au <a href="tel:4388699187" style="color:var(--coral);">438-869-9187</a> pour discuter des options de paiement. L’abonnement sera validé manuellement par la suite. Aucune réservation possible avant d’avoir complété le paiement avec Amélie.</p>
           </div>
           <div class="btn-row" style="margin-top:12px;">
             <button class="btn btn-secondary" data-action="confirm-onsite-contact">J’ai compris</button>
@@ -13515,9 +13515,9 @@ function tkDrawStar(cv, ang, label){
         <div class="modal">
           <button class="close-x" data-action="close-modal">✕</button>
           <h3>📞 Paiement sur place</h3>
-          ${introStart ? `<p style="font-size:13px;line-height:1.6;">Merci ! Tes 5 cours sont réservés.</p>` : ''}
-          <p style="font-size:13px;line-height:1.6;">Pour régler ton paiement, appelle-nous pour prendre rendez-vous ou présente-toi directement pendant les heures de cours.</p>
-          <p style="font-size:13px;line-height:1.6;color:var(--coral);font-weight:600;">Ton abonnement restera inactif tant que le paiement n’aura pas été réglé.</p>
+          ${introStart ? `<p style="font-size:13px;line-height:1.6;">Merci ! Les 5 cours sont réservés.</p>` : ''}
+          <p style="font-size:13px;line-height:1.6;">Pour régler le paiement, appeler pour prendre rendez-vous ou se présenter directement pendant les heures de cours.</p>
+          <p style="font-size:13px;line-height:1.6;color:var(--coral);font-weight:600;">L\u2019abonnement restera inactif tant que le paiement n’aura pas été réglé.</p>
           <div class="btn-row">
             <button class="btn btn-primary" data-action="close-pay-onsite-info" data-email="${escapeHtml(email)}" data-new="${isNew?'1':''}">J’ai compris</button>
           </div>
@@ -13528,8 +13528,8 @@ function tkDrawStar(cv, ang, label){
       html = `
         <div class="modal">
           <button class="close-x" data-action="close-modal">✕</button>
-          <h3>Fournir ton numéro de téléphone</h3>
-          <p style="font-size:13px;">Cette étape n\u2019est pas obligatoire, mais il est possible que nous ne puissions pas communiquer avec toi de façon adéquate en cas d\u2019annulation ou de problème avec ton abonnement si tu ne nous as pas fourni ton numéro de téléphone. Nous communiquerons donc avec toi seulement par courriel. Vérifie donc ta boîte courriel ainsi que tes messages indésirables régulièrement et ajoute-nous à tes contacts de confiance.</p>
+          <h3>Fournir un numéro de téléphone</h3>
+          <p style="font-size:13px;">Cette étape n\u2019est pas obligatoire, mais sans numéro de téléphone, nous pourrons seulement communiquer par courriel, même en cas d\u2019annulation ou de problème avec l\u2019abonnement. Vérifier régulièrement la boîte courriel et les messages indésirables, et ajouter K-OSS aux contacts de confiance.</p>
           <label style="color:var(--chalk);">Numéro de téléphone</label>
           <input id="phone-input" type="tel" placeholder="ex. 514-555-1234">
           <div class="btn-row">
@@ -13628,8 +13628,8 @@ function tkDrawStar(cv, ang, label){
     } else if(m.type === 'set-new-password'){
       html = `
         <div class="modal" style="max-width:340px;">
-          <h3>Choisis ton mot de passe</h3>
-          <p class="muted" style="color:var(--chalk-dim);">Dernière étape avant de retrouver l’accès à ton compte.</p>
+          <h3>Choisir un mot de passe</h3>
+          <p class="muted" style="color:var(--chalk-dim);">Dernière étape avant de retrouver l’accès au compte.</p>
           ${pwField('new-pw-1', 'Nouveau mot de passe')}
           ${pwField('new-pw-2', 'Confirme le mot de passe')}
           <div class="btn-row">
@@ -13880,7 +13880,7 @@ function tkDrawStar(cv, ang, label){
       const unlockConsentForm = ()=>{
         gatedEls.forEach(el=> el.disabled = false);
         const readNote = backdrop.querySelector('#cs-read-note'); if(readNote) readNote.style.display = 'none';
-        if(statusEl){ statusEl.textContent = '✅ Lecture terminée — tu peux maintenant cocher et signer.'; statusEl.style.color = 'var(--sage)'; }
+        if(statusEl){ statusEl.textContent = '✅ Lecture terminée. Il est maintenant possible de cocher et de signer.'; statusEl.style.color = 'var(--sage)'; }
       };
       if(scrollBox){
         // Document déjà assez court pour tenir sans défilement (petit écran très haut, ou zoom
@@ -14674,7 +14674,7 @@ function tkDrawStar(cv, ang, label){
     }
     else if(action==='start-quick-text'){
       state.notebookQuickTextDraw = !state.notebookQuickTextDraw;
-      if(state.notebookQuickTextDraw) showToast('Dessine un rectangle sur la page pour écrire.');
+      if(state.notebookQuickTextDraw) showToast('Dessiner un rectangle sur la page pour écrire.');
       render();
     }
     else if(action==='edit-postit'){
@@ -14707,7 +14707,7 @@ function tkDrawStar(cv, ang, label){
       const paletteEl = document.getElementById('textnote-palette-value');
       const inkPalette = paletteEl ? paletteEl.value : 'pastel';
       if(!text){ markInvalid('textnote-text'); showToast('La note ne peut pas être vide.'); return; }
-      if(!category){ markInvalid('textnote-category-input'); showToast('Choisis ou tape une catégorie.'); return; }
+      if(!category){ markInvalid('textnote-category-input'); showToast('Choisir ou taper une catégorie.'); return; }
       if(id){
         const entry = state.data.notebookEntries.find(n=>n.id===id);
         if(entry){
@@ -14734,7 +14734,7 @@ function tkDrawStar(cv, ang, label){
       showToast('Note enregistrée.');
     }
     else if(action==='open-sticker-picker'){
-      if(!state.studentSession){ showToast('Connecte-toi pour accéder au carnet.'); return; }
+      if(!state.studentSession){ showToast('Se connecter pour accéder au carnet.'); return; }
       state.modal = {type:'sticker-picker', payload:{}};
       render();
     }
@@ -14793,11 +14793,11 @@ function tkDrawStar(cv, ang, label){
       const mcProfileId = (submitBtn ? submitBtn.dataset.profile : '') || null;
       const sel = document.getElementById('msg-coach-manager-select');
       const recipientManagerId = sel ? sel.value : null;
-      if(!recipientManagerId){ showToast('Choisis un coach.'); return; }
+      if(!recipientManagerId){ showToast('Choisir un coach.'); return; }
       const text = (document.getElementById('msg-coach-text').value||'').trim();
-      if(!text && !miHas('coach')){ showToast('Écris un message avant d’envoyer.'); return; }
+      if(!text && !miHas('coach')){ showToast('Écrire un message avant d’envoyer.'); return; }
       const anonymous = !!(document.getElementById('msg-coach-anonymous') && document.getElementById('msg-coach-anonymous').checked);
-      if(anonymous && miHas('coach')){ showToast('Les images ne sont pas possibles dans un message anonyme. Enlève-les ou décoche « anonyme ».'); return; }
+      if(anonymous && miHas('coach')){ showToast('Les images ne sont pas possibles dans un message anonyme. Les enlever ou décocher « anonyme ».'); return; }
       if(submitBtn) submitBtn.disabled = true;
       let images;
       try{ images = await miUpload('coach', 'notes'); }
@@ -14864,11 +14864,11 @@ function tkDrawStar(cv, ang, label){
       if(recipientType==='coach'){
         const sel = document.getElementById('share-manager-select');
         recipientManagerId = sel ? sel.value : null;
-        if(!recipientManagerId){ showToast('Choisis un coach.'); return; }
+        if(!recipientManagerId){ showToast('Choisir un coach.'); return; }
       } else {
-        if(!state.shareSelectedRecipient){ showToast('Choisis d’abord un·e étudiant·e dans les résultats de recherche.'); return; }
+        if(!state.shareSelectedRecipient){ showToast('Choisir d’abord un·e étudiant·e dans les résultats de recherche.'); return; }
         recipientOwnerKey = state.shareSelectedRecipient.ownerKey;
-        if(recipientOwnerKey === ownerKey){ showToast('Tu ne peux pas t’envoyer une note à toi-même.'); return; }
+        if(recipientOwnerKey === ownerKey){ showToast('Impossible de s’envoyer une note à soi-même.'); return; }
       }
       const anonymous = !!(document.getElementById('share-anonymous') && document.getElementById('share-anonymous').checked);
       const content = sharedItemContentFromEntry(entry);
@@ -14928,7 +14928,7 @@ function tkDrawStar(cv, ang, label){
       }
       await persist();
       render();
-      showToast('Remis dans tes reçus.');
+      showToast('Remis dans les reçus.');
     }
     else if(action==='permanently-delete-postit'){
       state.data.notebookEntries = state.data.notebookEntries.filter(n=>n.id!==id);
@@ -14992,7 +14992,7 @@ function tkDrawStar(cv, ang, label){
       state.view = 'notebook';
       state.modal = null;
       render();
-      showToast('Ajouté à ton carnet.');
+      showToast('Ajouté au carnet.');
     }
     else if(action==='admin-claim-shared-item'){
       // Demande d'Amélie (22 sept) : tout ce qu'un·e admin/coach reçoit dans sa plateforme de
@@ -15033,7 +15033,7 @@ function tkDrawStar(cv, ang, label){
       state.modal = null;
       await persist();
       render();
-      showToast('Ajouté à ton carnet.');
+      showToast('Ajouté au carnet.');
     }
     else if(action==='confirm-delete-shared-item'){
       const itemId = e.currentTarget.dataset.id;
@@ -15089,7 +15089,7 @@ function tkDrawStar(cv, ang, label){
       state.view = 'notebook';
       state.modal = null;
       render();
-      showToast('Ajouté à ton carnet.');
+      showToast('Ajouté au carnet.');
     }
     else if(action==='claim-broadcast-sticker'){
       // Autocollant "diffusé" (audience = tous/membership/enfants/adultes, S41-bis) — pas de
@@ -15117,7 +15117,7 @@ function tkDrawStar(cv, ang, label){
       state.view = 'notebook';
       state.modal = null;
       render();
-      showToast('Ajouté à ton carnet.');
+      showToast('Ajouté au carnet.');
     }
     else if(action==='dismiss-broadcast-sticker'){
       const stickerId = e.currentTarget.dataset.sticker;
@@ -15357,7 +15357,7 @@ function tkDrawStar(cv, ang, label){
       const category = document.getElementById('postit-category-input').value.trim();
       const color = document.getElementById('postit-color-value').value;
       if(!text){ markInvalid('postit-text'); showToast('La note ne peut pas être vide.'); return; }
-      if(!category){ markInvalid('postit-category-input'); showToast('Choisis ou tape une catégorie.'); return; }
+      if(!category){ markInvalid('postit-category-input'); showToast('Choisir ou taper une catégorie.'); return; }
       if(id){
         const entry = state.data.notebookEntries.find(n=>n.id===id);
         if(entry){
@@ -15441,7 +15441,7 @@ function tkDrawStar(cv, ang, label){
       render();
     }
     else if(action==='goto-notebook'){
-      if(!state.studentSession){ showToast('Connecte-toi pour accéder au carnet.'); return; }
+      if(!state.studentSession){ showToast('Se connecter pour accéder au carnet.'); return; }
       state.notebookProfileId = e.currentTarget.dataset.profile || null;
       const notebookId = e.currentTarget.dataset.notebook;
       if(notebookId) state.notebookActiveId = notebookId;
@@ -15506,7 +15506,7 @@ function tkDrawStar(cv, ang, label){
       if(dlBtn.disabled) return;
       const fmt = dlBtn.dataset.format;
       const dlProfile = dlBtn.dataset.profile || null;
-      if(!state.studentSession){ showToast('Connecte-toi pour télécharger le carnet.'); return; }
+      if(!state.studentSession){ showToast('Se connecter pour télécharger le carnet.'); return; }
       const dlAcct = notebookSessionAccount();
       if(!dlAcct){ showToast('Session expirée.'); return; }
       const dlName = dlProfile ? getProfileName(dlAcct, dlProfile) : dlAcct.name;
@@ -15533,7 +15533,7 @@ function tkDrawStar(cv, ang, label){
             fr.contentDocument.open(); fr.contentDocument.write(html); fr.contentDocument.close();
             setTimeout(()=>{ try{ fr.contentWindow.focus(); fr.contentWindow.print(); }catch(_){} setTimeout(()=>fr.remove(), 60000); }, 700);
           }
-          showToast('Dans la fenêtre d’impression, choisis « Enregistrer en PDF ».');
+          showToast('Dans la fenêtre d’impression, choisir « Enregistrer en PDF ».');
         } else if(fmt==='docx'){
           dlBtn.disabled = true;
           const flat = [];
@@ -15680,8 +15680,8 @@ function tkDrawStar(cv, ang, label){
       const email = e.currentTarget.dataset.email;
       const code = document.getElementById('rp-code').value.trim();
       const newPw = document.getElementById('rp-new-password').value;
-      if(!code || code.length !== 6){ markInvalid('rp-code'); showToast('Entre le code à 6 chiffres reçu par courriel.'); return; }
-      if(!newPw || newPw.length < 4){ markInvalid('rp-new-password'); showToast('Choisis un mot de passe (4 caractères minimum).'); return; }
+      if(!code || code.length !== 6){ markInvalid('rp-code'); showToast('Entrer le code à 6 chiffres reçu par courriel.'); return; }
+      if(!newPw || newPw.length < 4){ markInvalid('rp-new-password'); showToast('Choisir un mot de passe (4 caractères minimum).'); return; }
       const btn = e.currentTarget;
       const originalLabel = btn.textContent;
       btn.disabled = true; btn.textContent = 'Vérification…';
@@ -15695,7 +15695,7 @@ function tkDrawStar(cv, ang, label){
         }
         state.modal = null; closeModalDom();
         await loadData();
-        showToast('Mot de passe réinitialisé — tu peux te connecter.');
+        showToast('Mot de passe réinitialisé. Il est maintenant possible de se connecter.');
       }catch(err){
         console.error('Échec vérification code de réinitialisation:', err);
         showToast("Échec de la réinitialisation. Réessaie.");
@@ -15705,7 +15705,7 @@ function tkDrawStar(cv, ang, label){
     else if(action==='confirm-signup-code-submit'){
       const payload = state.modal.payload || {};
       const code = (document.getElementById('signup-code').value || '').trim();
-      if(!code || code.length !== 6){ markInvalid('signup-code'); showToast('Entre le code à 6 chiffres reçu par courriel.'); return; }
+      if(!code || code.length !== 6){ markInvalid('signup-code'); showToast('Entrer le code à 6 chiffres reçu par courriel.'); return; }
       const btn = e.currentTarget;
       const originalLabel = btn.textContent;
       btn.disabled = true; btn.textContent = 'Vérification…';
@@ -15759,7 +15759,7 @@ function tkDrawStar(cv, ang, label){
       if(signUpFailed){
         state.studentSession = null;
         btn.disabled = false; btn.textContent = originalLabel;
-        showToast("Échec de la création du compte de connexion. Réessaie, ou contacte le studio si ça persiste.");
+        showToast("Échec de la création du compte de connexion. Réessayer, ou contacter le studio si ça persiste.");
         return;
       }
       await loadData();
@@ -16135,7 +16135,7 @@ function tkDrawStar(cv, ang, label){
         const existing = findStudentAccount(email);
         if(!existing){
           state.studentSession = null;
-          showToast("Ce compte n'a pas encore de fiche élève — contacte le studio.");
+          showToast("Ce compte n'a pas encore de fiche élève — contacter le studio.");
           return;
         }
         state.studentSession = {email: existing.email};
@@ -16163,7 +16163,7 @@ function tkDrawStar(cv, ang, label){
       const auth = await startSignupCode(email, name, password, firstName, lastName);
       if(!auth.ok){
         if(auth.reason==='wrong'){ markInvalid('w-password'); showToast('Mot de passe incorrect pour ce courriel.'); }
-        else { showToast("Impossible d'envoyer le code de vérification. Réessaie dans un instant."); }
+        else { showToast("Impossible d'envoyer le code de vérification. Réessayer dans un instant."); }
         return;
       }
       if(auth.needsCode){
@@ -16260,7 +16260,7 @@ function tkDrawStar(cv, ang, label){
     else if(action==='loan-bundle-buy-account'){
       const acctL = state.studentSession ? findStudentAccount(state.studentSession.email) : null;
       if(!acctL) return;
-      await startLoanPayment('bundle', {name:acctL.name, email:acctL.email, profileId:null}, e.currentTarget, async ()=>{ showToast('Forfait d’emprunts ajouté à ton compte.'); render(); });
+      await startLoanPayment('bundle', {name:acctL.name, email:acctL.email, profileId:null}, e.currentTarget, async ()=>{ showToast('Forfait d’emprunts ajouté au compte.'); render(); });
     }
     else if(action==='ct-credit'){
       const pl = state.modal.payload;
@@ -16286,24 +16286,24 @@ function tkDrawStar(cv, ang, label){
       { const anyRadio = document.querySelector('input[name="b-loan-choice"]');
         if(anyRadio){
           const chosen = document.querySelector('input[name="b-loan-choice"]:checked');
-          if(!chosen){ const bx = document.getElementById('b-loan-box'); if(bx){ bx.style.borderColor='var(--coral)'; bx.scrollIntoView({block:'center'}); } showToast('Indique si tu as besoin d’emprunter du matériel.'); return; }
+          if(!chosen){ const bx = document.getElementById('b-loan-box'); if(bx){ bx.style.borderColor='var(--coral)'; bx.scrollIntoView({block:'center'}); } showToast('Indiquer s’il faut emprunter du matériel.'); return; }
           state.pendingLoan = (chosen.value==='yes') ? {classId, dateIso, wanted:true} : null;
         } else { state.pendingLoan = null; } }
       state.pendingRepeat = null;
       if(state.studentSession){
         const sessAcct = findStudentAccount(state.studentSession.email);
-        if(!sessAcct){ state.studentSession = null; await clearSessionStorage(); showToast('Session expirée, reconnecte-toi.'); render(); return; }
+        if(!sessAcct){ state.studentSession = null; await clearSessionStorage(); showToast('Session expirée, se reconnecter.'); render(); return; }
         { const rOnEl = document.getElementById('b-repeat-on');
           if(rOnEl && rOnEl.checked){
             const rn = parseInt((document.getElementById('b-repeat-n')||{}).value,10);
-            if(!(rn>=1 && rn<=REPEAT_MAX)){ markInvalid('b-repeat-n'); showToast('Choisis un nombre de semaines entre 1 et '+REPEAT_MAX+'.'); return; }
+            if(!(rn>=1 && rn<=REPEAT_MAX)){ markInvalid('b-repeat-n'); showToast('Choisir un nombre de semaines entre 1 et '+REPEAT_MAX+'.'); return; }
             state.pendingRepeat = {classId, dateIso, n:rn};
           } }
         const profileSelect = document.getElementById('b-profile');
         const profileId = profileSelect ? (profileSelect.value || null) : null;
         const cForCheck = state.data.classes.find(cl=>cl.id===classId);
         if(cForCheck && cForCheck.category === 'enfants' && !profileId && !sessAcct.isChildAccount){
-          showToast("Impossible de réserver un cours d'enfant à partir du compte parent — ajoute un enfant à ton compte et réserve au nom de l'enfant.");
+          showToast("Impossible de réserver un cours d'enfant à partir du compte parent — ajouter un enfant au compte et réserver au nom de l'enfant.");
           return;
         }
         const bookingName = profileId ? getProfileName(sessAcct, profileId) : sessAcct.name;
@@ -16330,7 +16330,7 @@ function tkDrawStar(cv, ang, label){
         const existing = findStudentAccount(email);
         if(!existing){
           state.studentSession = null;
-          showToast("Ce compte n'a pas encore de fiche élève — contacte le studio.");
+          showToast("Ce compte n'a pas encore de fiche élève — contacter le studio.");
           return;
         }
         state.studentSession = {email: existing.email};
@@ -16365,7 +16365,7 @@ function tkDrawStar(cv, ang, label){
       const auth = await startSignupCode(email, name, password, firstName, lastName);
       if(!auth.ok){
         if(auth.reason==='wrong'){ markInvalid('b-password'); showToast('Mot de passe incorrect pour ce courriel.'); }
-        else { showToast("Impossible d'envoyer le code de vérification. Réessaie dans un instant."); }
+        else { showToast("Impossible d'envoyer le code de vérification. Réessayer dans un instant."); }
         return;
       }
       if(auth.needsCode){
@@ -16466,7 +16466,7 @@ function tkDrawStar(cv, ang, label){
       const btn = e.currentTarget, p = state.modal.payload;
       const acct = findStudentAccount(p.pendingBooking ? p.pendingBooking.email : (state.studentSession && state.studentSession.email));
       const sig = (document.getElementById('kr-sign').value||'').trim();
-      if(!acct){ showToast('Session expirée, reconnecte-toi.'); return; }
+      if(!acct){ showToast('Session expirée, se reconnecter.'); return; }
       if(!document.getElementById('kr-check').checked || sig.length<2) return;
       btn.disabled = true; btn.textContent = 'Enregistrement…';
       const rec = {id: uid(), ownerKey: kidsRulesKey(acct.email), kind:'regles-enfants', rulesVersion: KIDS_RULES_VERSION, email: acct.email, signerName: acct.name, signatureText: sig, signedAt: Date.now()};
@@ -16503,7 +16503,7 @@ function tkDrawStar(cv, ang, label){
       const csEmail = e.currentTarget.dataset.email;
       const csProfileId = e.currentTarget.dataset.profile || null;
       const acctCS = findStudentAccount(csEmail);
-      if(!acctCS){ showToast('Session expirée, reconnecte-toi.'); return; }
+      if(!acctCS){ showToast('Session expirée, se reconnecter.'); return; }
       const risk = document.getElementById('cs-risk').checked;
       const zero = document.getElementById('cs-zero').checked;
       const photo = document.getElementById('cs-photo').checked;
@@ -16554,7 +16554,7 @@ function tkDrawStar(cv, ang, label){
     }
     else if(action==='confirm-renew-consent'){
       const checked = document.getElementById('consent-renew-check').checked;
-      if(!checked){ showToast('Coche la case pour renouveler ton consentement.'); return; }
+      if(!checked){ showToast('Cocher la case pour renouveler le consentement.'); return; }
       const renewKey = e.currentTarget.dataset.renewkey;
       const pendingBooking = state.modal.payload.pendingBooking;
       state.consentRenewedFor = renewKey;
@@ -16595,7 +16595,7 @@ function tkDrawStar(cv, ang, label){
       const dateIso = e.currentTarget.dataset.date || null;
       if(state.studentSession){
         const sessAcct = findStudentAccount(state.studentSession.email);
-        if(!sessAcct){ state.studentSession = null; await clearSessionStorage(); showToast('Session expirée, reconnecte-toi.'); render(); return; }
+        if(!sessAcct){ state.studentSession = null; await clearSessionStorage(); showToast('Session expirée, se reconnecter.'); render(); return; }
         const profileSelect = document.getElementById('nm-profile');
         const profileId = profileSelect ? (profileSelect.value || null) : null;
         const buyerName = profileId ? getProfileName(sessAcct, profileId) : sessAcct.name;
@@ -16624,7 +16624,7 @@ function tkDrawStar(cv, ang, label){
       const auth = await startSignupCode(email, name, password, firstName, lastName);
       if(!auth.ok){
         if(auth.reason==='wrong'){ markInvalid('nm-password'); showToast('Mot de passe incorrect pour ce courriel.'); }
-        else { showToast("Impossible d'envoyer le code de vérification. Réessaie dans un instant."); }
+        else { showToast("Impossible d'envoyer le code de vérification. Réessayer dans un instant."); }
         return;
       }
       if(auth.needsCode){
@@ -16714,14 +16714,14 @@ function tkDrawStar(cv, ang, label){
                 body:{checkoutToken, transactionId: transaction && transaction.transactionId}
               });
               if(confirmResp.error || !confirmResp.data || !confirmResp.data.ok){
-                showToast('Paiement reçu ! Le studio confirmera ton abonnement sous peu.');
+                showToast('Paiement reçu ! Le studio confirmera l\u2019abonnement sous peu.');
               } else {
                 confirmedByHelcim = true;
                 showToast('Abonnement activé !');
               }
             }catch(confirmErr){
               console.error('Échec confirmation paiement:', confirmErr);
-              showToast('Paiement reçu ! Le studio confirmera ton abonnement sous peu.');
+              showToast('Paiement reçu ! Le studio confirmera l\u2019abonnement sous peu.');
             }
             await loadData();
             // Marque ce paiement comme réellement passé par Helcim (pour le distinguer d'un
@@ -16778,7 +16778,7 @@ function tkDrawStar(cv, ang, label){
             render();
             if(pendingClassId && pendingDateIso){
               try{ await proceedBooking(pendingClassId, pendingDateIso, name, email, false, profileId); }
-              catch(bookErr){ console.error('Échec inscription automatique au cours:', bookErr); showToast('Abonnement activé, mais l’inscription automatique au cours a échoué — réserve-le à nouveau.'); }
+              catch(bookErr){ console.error('Échec inscription automatique au cours:', bookErr); showToast('Abonnement activé, mais l’inscription automatique au cours a échoué — le réserver à nouveau.'); }
             }
             if(isNew){ state.modal = {type:'ask-phone', payload:{email}}; render(); }
           } else if(status==='ABORTED'){
@@ -16925,7 +16925,7 @@ function tkDrawStar(cv, ang, label){
         state.modal = {type:'ask-phone', payload:{email}};
         render();
       }
-      showToast('Demande de paiement envoyée — Amélie confirmera ton abonnement/carte de cours après t’avoir parlé.');
+      showToast('Demande de paiement envoyée — Amélie confirmera l’abonnement/carte de cours après un appel ou une rencontre.');
     }
     else if(action==='goto-account-from-bug-report'){
       state.modal = null; closeModalDom();
@@ -16967,8 +16967,8 @@ function tkDrawStar(cv, ang, label){
     }
     else if(action==='copy-install-link'){
       const link = location.origin + location.pathname;
-      const done = ()=> showToast('Lien copié ! Colle-le dans Safari.');
-      const fail = ()=> showToast('Impossible de copier — copie l’adresse manuellement dans la barre du navigateur.');
+      const done = ()=> showToast('Lien copié ! Le coller dans Safari.');
+      const fail = ()=> showToast('Impossible de copier. Copier l’adresse manuellement dans la barre du navigateur.');
       if(navigator.clipboard && navigator.clipboard.writeText){
         navigator.clipboard.writeText(link).then(done).catch(fail);
       } else {
@@ -16981,7 +16981,7 @@ function tkDrawStar(cv, ang, label){
       // connectée (voir renderModal, 'report-bug'), mais on revérifie ici au cas où (double
       // sécurité, comme le refus déjà en place côté serveur dans koss_sync_all).
       if(!state.adminUnlocked && !state.studentSession){
-        showToast('Connecte-toi d’abord pour envoyer un signalement.');
+        showToast('Se connecter d’abord pour envoyer un signalement.');
         return;
       }
       // CORRECTIF (23 sept, bug rapporté par Amélie — signalements en double dans l'admin) :
@@ -16996,7 +16996,7 @@ function tkDrawStar(cv, ang, label){
       if(submitBtn) submitBtn.disabled = true;
       const text = (document.getElementById('bugreport-text').value || '').trim();
       if(!text){
-        showToast('Décris le bug avant d’envoyer.');
+        showToast('Décrire le bug avant d’envoyer.');
         if(submitBtn) submitBtn.disabled = false;
         return;
       }
@@ -17069,7 +17069,7 @@ function tkDrawStar(cv, ang, label){
       const bug = (state.data.bugReports||[]).find(b=>b.id===bugId) || (state.data.bugReportsArchive||[]).find(b=>b.id===bugId);
       if(!bug){ showToast('Signalement introuvable.'); return; }
       const text = (document.getElementById('bugreply-text').value || '').trim();
-      if(!text){ showToast('Écris ta réponse avant d’envoyer.'); return; }
+      if(!text){ showToast('Écrire une réponse avant d’envoyer.'); return; }
       if(submitBtn) submitBtn.disabled = true;
       try{
         if(!bug.messages) bug.messages = [];
@@ -17112,7 +17112,7 @@ function tkDrawStar(cv, ang, label){
       if(!bug){ showToast('Signalement introuvable.'); return; }
       const textEl = document.getElementById('bugfollowup-text');
       const text = (textEl ? textEl.value : '').trim();
-      if(!text){ showToast('Écris ton message avant d’envoyer.'); return; }
+      if(!text){ showToast('Écrire un message avant d’envoyer.'); return; }
       if(submitBtn) submitBtn.disabled = true;
       try{
         if(!bug.messages) bug.messages = [];
@@ -17148,7 +17148,7 @@ function tkDrawStar(cv, ang, label){
       }
       const txt = tb.emails.join(', ');
       const okMsg = tb.emails.length+' courriel'+(tb.emails.length>1?'s':'')+' copié'+(tb.emails.length>1?'s':'')+' !';
-      const fallback = ()=>{ const ta=document.createElement('textarea'); ta.value=txt; ta.style.cssText='position:fixed;opacity:0;'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); showToast(okMsg); }catch(err){ showToast('Copie impossible : sélectionne et copie à la main.'); } ta.remove(); };
+      const fallback = ()=>{ const ta=document.createElement('textarea'); ta.value=txt; ta.style.cssText='position:fixed;opacity:0;'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); showToast(okMsg); }catch(err){ showToast('Copie impossible : sélectionner et copier à la main.'); } ta.remove(); };
       if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(()=>showToast(okMsg)).catch(fallback); } else fallback();
     }
     else if(action==='intro-offer-open'){
@@ -17158,9 +17158,9 @@ function tkDrawStar(cv, ang, label){
       const mo = parseInt((document.getElementById('io-month')||{}).value, 10);
       const yr = parseInt((document.getElementById('io-year')||{}).value, 10);
       const fmEl = document.querySelector('input[name="io-format"]:checked');
-      if(!mo || !yr || !fmEl){ showToast('Choisis le mois, l’année et le programme (5 ou 8 cours).'); return; }
+      if(!mo || !yr || !fmEl){ showToast('Choisir le mois, l’année et le programme (5 ou 8 cours).'); return; }
       const nowD = new Date(todayIso()+'T12:00:00');
-      if(yr > nowD.getFullYear() || (yr===nowD.getFullYear() && mo > nowD.getMonth()+1)){ showToast('Cette date est dans le futur : choisis quand tu as fait l’Intro.'); return; }
+      if(yr > nowD.getFullYear() || (yr===nowD.getFullYear() && mo > nowD.getMonth()+1)){ showToast('Cette date est dans le futur : choisir quand l’Intro a été faite.'); return; }
       const o = state.introOffer && introOfferValid(state.introOffer) ? state.introOffer : (state.studentSession ? currentIntroOffer(state.studentSession.email) : null);
       if(!o){ state.modal = null; closeModalDom(); render(); showToast('Ce rabais n’est plus valable.'); return; }
       o.declared = {month:mo, year:yr, format:fmEl.value};
@@ -17383,7 +17383,7 @@ function tkDrawStar(cv, ang, label){
       render();
     }
     else if(action==='open-inbox'){
-      if(!state.studentSession){ showToast('Connecte-toi pour voir tes messages.'); return; }
+      if(!state.studentSession){ showToast('Se connecter pour voir les messages.'); return; }
       state.smc = null; smcState();
       state.modal = {type:'student-inbox', payload:{box:'inbox', sel:null}};
       // purge : plus de 30 jours dans la corbeille
@@ -17417,7 +17417,7 @@ function tkDrawStar(cv, ang, label){
     else if(action==='smc-bulk'){
       const S = smcState(), what = e.currentTarget.dataset.do;
       const its = smcItems().filter(i=>S.checked[i.key]);
-      if(!its.length){ showToast('Coche d’abord des messages.'); return; }
+      if(!its.length){ showToast('Cocher d’abord des messages.'); return; }
       its.forEach(it=>{ if(what==='read') smcMarkRead(it, true); else smcMove(it, what); });
       S.checked = {}; S.sel = null; S.selecting = false;
       try{ await persist(); }catch(err){ console.error('boîte:', err); showToast('Échec de la sauvegarde.'); return; }
@@ -17454,15 +17454,15 @@ function tkDrawStar(cv, ang, label){
       const S = smcState(), c = S.compose; if(!c) return;
       const text = (c.text||'').trim();
       const withImgs = c.type==='coach' && miHas('nouveau');
-      if(!text && !withImgs){ showToast('Écris un message avant d’envoyer.'); return; }
-      if(withImgs && c.anon){ showToast('Les images ne sont pas possibles dans un message anonyme. Enlève-les ou décoche « anonyme ».'); return; }
+      if(!text && !withImgs){ showToast('Écrire un message avant d’envoyer.'); return; }
+      if(withImgs && c.anon){ showToast('Les images ne sont pas possibles dans un message anonyme. Les enlever ou décocher « anonyme ».'); return; }
       let target = null;
-      if(c.type==='coach'){ target = c.coachId || (((state.data.managers||[])[0])||{}).id; if(!target){ showToast('Choisis un coach.'); return; } }
+      if(c.type==='coach'){ target = c.coachId || (((state.data.managers||[])[0])||{}).id; if(!target){ showToast('Choisir un coach.'); return; } }
       else {
-        if(!c.pick){ showToast('Choisis d’abord un·e élève dans les résultats.'); return; }
+        if(!c.pick){ showToast('Choisir d’abord un·e élève dans les résultats.'); return; }
         target = c.pick.ownerKey;
         const a = inboxAcct();
-        if(a && target===notebookOwnerKey(a.email, c.from||null)){ showToast('Tu ne peux pas t’envoyer un message à toi-même.'); return; }
+        if(a && target===notebookOwnerKey(a.email, c.from||null)){ showToast('Impossible de s’envoyer un message à soi-même.'); return; }
       }
       if(btn) btn.disabled = true;
       let images = [];
@@ -17484,13 +17484,13 @@ function tkDrawStar(cv, ang, label){
       if(!it || it.type!=='note') return;
       const el = document.getElementById('smc-reply');
       const text = (el ? el.value : '').trim();
-      if(!text){ showToast('Écris ta réponse.'); return; }
+      if(!text){ showToast('Écrire une réponse.'); return; }
       const so = String(it.si.senderOwnerKey||'');
       let type, target;
       if(so.indexOf('::')>=0){ type = 'student'; target = so; }
       else {
         const mg = (state.data.managers||[]).find(x=>x.id===so || (x.name||'')===so);
-        if(!mg){ showToast('Choisis le coach dans « Nouveau message ».'); return; }
+        if(!mg){ showToast('Choisir le coach dans « Nouveau message ».'); return; }
         type = 'coach'; target = mg.id;
       }
       if(btn) btn.disabled = true;
@@ -17499,7 +17499,7 @@ function tkDrawStar(cv, ang, label){
         await persist();
         if(el) el.value = '';
         render();
-        showToast('Réponse envoyée ! Tu la retrouves dans « Envoyés ».');
+        showToast('Réponse envoyée ! Elle est dans « Envoyés ».');
       }catch(err){ if(btn) btn.disabled = false; console.error('envoi:', err); showToast('Échec de l’envoi.'); }
     }
     else if(action==='smc-open-bug'){
@@ -17550,7 +17550,7 @@ function tkDrawStar(cv, ang, label){
       // Bouton "✉️ Messages" dans l'en-tête élève — visible seulement si un fil existe déjà
       // (voir renderHeader), donc toujours ouvert avec un fil existant.
       const email = state.studentSession ? state.studentSession.email : null;
-      if(!email){ showToast('Connecte-toi pour voir tes messages.'); return; }
+      if(!email){ showToast('Se connecter pour voir les messages.'); return; }
       state.modal = {type:'student-inbox', payload:{box:'inbox', sel:null}};
       render();
     }
@@ -17565,7 +17565,7 @@ function tkDrawStar(cv, ang, label){
       const textEl = document.getElementById('msgthread-text');
       const text = (textEl ? textEl.value : '').trim();
       const miC = 'fil:'+String(email).toLowerCase();
-      if(!text && !miHas(miC)){ showToast('Écris un message ou ajoute une image.'); return; }
+      if(!text && !miHas(miC)){ showToast('Écrire un message ou ajouter une image.'); return; }
       if(submitBtn) submitBtn.disabled = true;
       const newThreadId = (findMessageThread(email)||{}).id || uid();
       let images;
@@ -17609,13 +17609,13 @@ function tkDrawStar(cv, ang, label){
       const submitBtn = e.currentTarget;
       if(submitBtn && submitBtn.disabled) return;
       const email = state.studentSession ? state.studentSession.email : null;
-      if(!email){ showToast('Connecte-toi pour répondre.'); return; }
+      if(!email){ showToast('Se connecter pour répondre.'); return; }
       let thread = findMessageThread(email);
       if(!thread){ showToast('Conversation introuvable.'); return; }
       const textEl = document.getElementById('msgthread-text');
       const text = (textEl ? textEl.value : '').trim();
       const miC = 'fil:'+String(email).toLowerCase();
-      if(!text && !miHas(miC)){ showToast('Écris un message ou ajoute une image.'); return; }
+      if(!text && !miHas(miC)){ showToast('Écrire un message ou ajouter une image.'); return; }
       if(submitBtn) submitBtn.disabled = true;
       let images;
       try{ images = await miUpload(miC, 'fils/'+thread.id); }
@@ -17851,7 +17851,7 @@ function tkDrawStar(cv, ang, label){
         showToast('Facture envoyée par courriel !');
       }catch(err){
         console.error('Échec envoi facture:', err);
-        showToast("Impossible d'envoyer la facture pour l'instant. Réessaie plus tard.");
+        showToast("Impossible d'envoyer la facture pour l'instant. Réessayer plus tard.");
       }
       btn.disabled = false;
       btn.textContent = originalLabel;
@@ -18422,7 +18422,7 @@ function tkDrawStar(cv, ang, label){
       const profileId = e.currentTarget.dataset.profile || null;
       const textInput = document.getElementById('coach-note-text');
       const text = textInput ? textInput.value.trim() : '';
-      if(!text){ showToast('Écris un message.'); return; }
+      if(!text){ showToast('Écrire un message.'); return; }
       const recipientOwnerKey = notebookOwnerKey(email, profileId);
       const mgr = currentManager();
       state.data.sharedItems.push({
@@ -19454,7 +19454,7 @@ function tkDrawStar(cv, ang, label){
       await loadData();
       const acct = findStudentAccount(email);
       if(!acct){
-        showToast("Ce compte n'a pas encore de fiche élève — contacte le studio.");
+        showToast("Ce compte n'a pas encore de fiche élève — contacter le studio.");
         return;
       }
       state.studentSession = {email: acct.email};
@@ -19484,11 +19484,11 @@ function tkDrawStar(cv, ang, label){
         showToast('Les deux courriels ne correspondent pas.'); return;
       }
       if(password.length < 4){ markInvalid('create-password'); showToast('Le mot de passe doit avoir au moins 4 caractères.'); return; }
-      if(findStudentAccount(email)){ markInvalid('create-email'); showToast('Un compte existe déjà avec ce courriel — connecte-toi plutôt.'); return; }
+      if(findStudentAccount(email)){ markInvalid('create-email'); showToast('Un compte existe déjà avec ce courriel. Il suffit de se connecter.'); return; }
       const name = `${firstName} ${lastName}`;
       const auth = await startSignupCode(email, name, password, firstName, lastName);
       if(!auth.ok){
-        showToast("Impossible d'envoyer le code de vérification. Réessaie dans un instant.");
+        showToast("Impossible d'envoyer le code de vérification. Réessayer dans un instant.");
         return;
       }
       state.modal = {type:'confirm-signup-code', payload:{email, name, onVerified: async ()=>{
@@ -19538,7 +19538,7 @@ function tkDrawStar(cv, ang, label){
       try{ await sb.auth.signOut(); }catch(err){}
       const ok = await persist();
       render();
-      showToast(ok ? 'Compte supprimé.' : "Erreur pendant la suppression, réessaie dans un instant.");
+      showToast(ok ? 'Compte supprimé.' : "Erreur pendant la suppression, réessayer dans un instant.");
     }
     else if(action==='student-logout-inline'){
       state.studentSession = null;
@@ -19662,7 +19662,7 @@ function tkDrawStar(cv, ang, label){
       );
       if(isDuplicate){
         markInvalid(['fm-firstname','fm-lastname','fm-birthday']);
-        showToast('Cet enfant est déjà dans ta liste.');
+        showToast('Cet enfant est déjà dans la liste.');
         return;
       }
       const name = `${firstName} ${lastName}`.trim();
@@ -19802,7 +19802,7 @@ function tkDrawStar(cv, ang, label){
       const more = document.getElementById('b-repeat-more'); if(more) more.style.display = on.checked ? '' : 'none';
       const c = getEffectiveClass(state.data.classes.find(cl=>cl.id===m.payload.classId), m.payload.dateIso);
       const dEl = document.getElementById('b-repeat-dates');
-      if(dEl) dEl.innerHTML = (n>=1 && n<=REPEAT_MAX) ? repeatPreviewHtml(c, m.payload.dateIso, n) : '<span style="color:var(--coral);">Entre un nombre entre 1 et '+REPEAT_MAX+'.</span>';
+      if(dEl) dEl.innerHTML = (n>=1 && n<=REPEAT_MAX) ? repeatPreviewHtml(c, m.payload.dateIso, n) : '<span style="color:var(--coral);">Entrer un nombre entre 1 et '+REPEAT_MAX+'.</span>';
       const btn = document.getElementById('b-submit-btn');
       if(btn && !btn.textContent.includes('attente')) btn.textContent = (on.checked && n>=1 && n<=REPEAT_MAX) ? 'Réserver '+(1+n)+' places' : 'Réserver ma place';
     }catch(err){}
