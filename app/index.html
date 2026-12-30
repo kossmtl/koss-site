@@ -2,6 +2,11 @@
   .info-i{display:inline-block;vertical-align:top;margin-left:5px;color:#B9BCC4;flex:none;transform:translateY(-3px);line-height:0;}
   .info-i svg{display:block;}
   .class-title-info:hover .info-i{color:#fff;}
+.acc-cats{margin-top:16px}.acc-cats .adm-cat-head small{display:block;margin:3px 0 0;font-size:13px}.acc-cat-body{padding:12px 16px 16px}.acc-cat-body>label:first-child{margin-top:6px!important}
+.mi-imgs{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.mi-thumb{width:118px;height:158px;padding:4px;overflow:hidden;background:rgba(0,0,0,.22);border:1px solid var(--border);border-radius:0;cursor:zoom-in;color:inherit;font-size:11px}.mi-thumb img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}.mi-thumb:has(img){padding:0}
+.mi-draft{display:flex;flex-wrap:wrap;gap:12px;padding:12px 14px 4px;border-top:1px solid var(--border)}.mi-draft:empty{display:none}.mi-draft:not(:empty)+.mc-cmp{border-top:0}.mi-draft span{position:relative}.mi-draft img{display:block;width:62px;height:82px;object-fit:cover;object-position:top;border:1px solid var(--border)}.mi-draft button{position:absolute;top:0;right:0;width:28px;height:28px;padding:0;border:0;border-radius:0;background:#141416;color:#fff;font-size:13px;cursor:pointer}
+.mi-btn{flex:none;min-width:44px;min-height:44px;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--chalk);font-size:13px;cursor:pointer}
+.mi-full{position:fixed;inset:0;z-index:100000;background:rgba(10,10,12,.96);cursor:zoom-out}.mi-full>div{position:absolute;inset:0;overflow:auto;text-align:center;padding:56px 0 20px}.mi-full img{max-width:min(100%,900px);height:auto}.mi-full>button{position:absolute;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:1;width:44px;height:44px;border:1px solid #777;background:#141416;color:#fff;font-size:18px;cursor:pointer}
 </style></head><body>
 <title>K-OSS Jiu-Jitsu</title>
 <meta name="robots" content="noindex, nofollow">
@@ -2104,7 +2109,7 @@
   // ⚠️ À CHAQUE nouvelle livraison de ce fichier : changer la valeur d'APP_BUILD ci-dessous
   // (sinon les pages ouvertes ne peuvent pas savoir qu'une nouvelle version existe — sans danger,
   // le garde-fou ne fait alors simplement rien). Échec ouvert : toute erreur réseau = on laisse faire.
-  const APP_BUILD = '2026-12-24-mot-sur-la-carte';
+  const APP_BUILD = '2026-12-30-compte-images';
   // Icône « i » (info) : même dessin que sur le site (kossmtl.ca). Couleur = currentColor.
   const INFO_ICON_SVG = '<svg class="info-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="12.2" cy="7.1" r="1.5" fill="currentColor"/><path d="M9.3 10.3h3.9v6.9h1.9v1.7H9.3v-1.7h1.9v-5.2H9.3z" fill="currentColor"/></svg>';
   let pageStamp = null, pageStale = false, pageCheckAt = 0, pageChecking = null;
@@ -3166,12 +3171,12 @@
       if(si.anonymous) who = 'Anonyme';
       else if(si.senderOwnerKey){ const so = String(si.senderOwnerKey); who = so.indexOf('::')>=0 ? (getProfileName(findStudentAccount(parseOwnerKey(so).email)||a, parseOwnerKey(so).profileId) || 'Élève') : so; }
       const tag = 'Note' + (ok.profileId ? ' · pour ' + getProfileName(a, ok.profileId) : '');
-      fin({key, type:'note', id:si.id, at:si.createdAt||0, who, tag, preview:(si.text||'(photo)'), read:!!st.read, si, profileId:ok.profileId||null}, 0);
+      fin({key, type:'note', id:si.id, at:si.createdAt||0, who, tag, preview:(miPreview(si)||'(photo)'), read:!!st.read, si, profileId:ok.profileId||null}, 0);
     });
     const t = findMessageThread(email);
     if(t && (t.messages||[]).length){
       const msgs = t.messages.slice().sort((x,y)=>(x.at||0)-(y.at||0)), last = msgs[msgs.length-1];
-      fin({key:'t:'+t.id, type:'thread', id:t.id, at:last.at||0, who:last.from==='admin'?'K-OSS':'Toi', tag:'Message', preview:last.text||'', read:!threadUnseen('student', t, getLocalMsgSeenStudent())},
+      fin({key:'t:'+t.id, type:'thread', id:t.id, at:last.at||0, who:last.from==='admin'?'K-OSS':'Toi', tag:'Message', preview:miPreview(last), read:!threadUnseen('student', t, getLocalMsgSeenStudent())},
           msgs.reduce((m,x)=>x.from==='admin'?Math.max(m,x.at||0):m,0));
     }
     const seen = getLocalBugSeen();
@@ -3189,6 +3194,106 @@
   // élèves (sharedItems), réponses aux bugs, et notes envoyées. L'état (lu, archivé, corbeille) reste sur le
   // compte élève (a.inbox), comme avant. Nouveau message : à un coach ou à un·e élève (sharedItems), avec
   // l'option anonyme et la vérification par une gestionnaire, exactement comme « Message à un coach ».
+  // ===== Images dans les messages (30 déc. 2026) =====
+  // Stockage privé « koss-messages » (voir koss_messages_images.sql). Un message garde seulement les chemins
+  // (images:[…]); l'image s'affiche avec un lien temporaire. Chemins : fils/<conversation>/<compte>/… et
+  // notes/<compte>/… (message à un coach). Jamais dans un message anonyme : le chemin révélerait le compte.
+  const MI_BUCKET = 'koss-messages', MI_MAX = 6;
+  const miUrls = {}, miDrafts = {};
+  function miSrc(path){
+    const u = miUrls[path];
+    if(u && u.exp > Date.now()) return u.url;
+    miUrls[path] = { url:'', exp: Date.now()+30000 };
+    sb.storage.from(MI_BUCKET).createSignedUrl(path, 3600).then(({ data, error })=>{
+      if(error || !data || !data.signedUrl) throw (error || new Error('image'));
+      miUrls[path] = { url:data.signedUrl, exp: Date.now()+3000000 };
+      // Sans render() : un message en train d'être écrit ne doit pas s'effacer.
+      document.querySelectorAll('[data-mi-path]').forEach(b=>{ if(b.dataset.miPath===path) b.innerHTML = miTag(data.signedUrl); });
+    }).catch(err=>{
+      console.error('Image de message:', err);
+      document.querySelectorAll('[data-mi-path]').forEach(b=>{ if(b.dataset.miPath===path) b.textContent = 'Image non disponible'; });
+    });
+    return '';
+  }
+  function miTag(url){ return '<img src="'+escapeHtml(url)+'" alt="Image du message">'; }
+  function miHtml(images){
+    const l = Array.isArray(images) ? images : [];
+    return l.length ? '<div class="mi-imgs">'+l.map(p=>{ const u = miSrc(p); return '<button type="button" class="mi-thumb" data-mi-path="'+escapeHtml(p)+'" aria-label="Voir l’image en grand">'+(u ? miTag(u) : '')+'</button>'; }).join('')+'</div>' : '';
+  }
+  function miPreview(m){ const t = (m && m.text) || ''; const n = ((m && m.images) || []).length; return t || (n ? (n>1 ? n+' images' : 'Image') : ''); }
+  function miDraftInner(ctx){
+    return (miDrafts[ctx]||[]).map((d,i)=>'<span><img src="'+d.preview+'" alt=""><button type="button" data-mi-del="'+i+'" aria-label="Enlever cette image">✕</button></span>').join('');
+  }
+  function miDraftHtml(ctx){ return '<div class="mi-draft" data-mi-ctx="'+escapeHtml(ctx)+'">'+miDraftInner(ctx)+'</div>'; }
+  function miBtnHtml(ctx, label){
+    return '<button type="button" class="mi-btn" data-mi-add="'+escapeHtml(ctx)+'" aria-label="Ajouter des images" title="Ajouter des images"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="M3 17l5.5-5 4 3.5L16 12l5 4.5"/></svg>'+(label ? '<span>'+label+'</span>' : '')+'</button>';
+  }
+  function miRefreshDraft(ctx){ document.querySelectorAll('[data-mi-ctx]').forEach(n=>{ if(n.dataset.miCtx===ctx) n.innerHTML = miDraftInner(ctx); }); }
+  function miClear(ctx){ (miDrafts[ctx]||[]).forEach(d=>URL.revokeObjectURL(d.preview)); delete miDrafts[ctx]; miRefreshDraft(ctx); }
+  function miHas(ctx){ return !!(miDrafts[ctx]||[]).length; }
+  // Réduit l'image (JPEG). Les captures d'écran très hautes gardent assez de largeur pour rester lisibles.
+  function miShrink(file){
+    return new Promise((ok, ko)=>{
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = ()=>{
+        const w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, 1600/Math.min(w,h), 3600/Math.max(w,h));
+        const c = document.createElement('canvas'); c.width = Math.max(1,Math.round(w*k)); c.height = Math.max(1,Math.round(h*k));
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(b=> b ? ok(b) : ko(new Error('image')), 'image/jpeg', 0.85);
+      };
+      img.onerror = ()=>{ URL.revokeObjectURL(url); ko(new Error('image')); };
+      img.src = url;
+    });
+  }
+  function miAdd(ctx){
+    tkPick('image/*', true, async files=>{
+      const list = miDrafts[ctx] || (miDrafts[ctx] = []);
+      for(const f of files){
+        if(list.length >= MI_MAX){ showToast(MI_MAX+' images au maximum par message.'); break; }
+        try{ const blob = await miShrink(f); list.push({ blob, preview:URL.createObjectURL(blob) }); }
+        catch(err){ showToast('Impossible de lire cette image.'); }
+      }
+      miRefreshDraft(ctx);
+    });
+  }
+  // Envoie les images choisies et renvoie leurs chemins. folder : 'fils/<conversation>' ou 'notes'.
+  async function miUpload(ctx, folder){
+    const list = (miDrafts[ctx]||[]).slice(); if(!list.length) return [];
+    const done = [];
+    try{
+      const { data } = await sb.auth.getUser(); const me = data && data.user && data.user.id; if(!me) throw new Error('session');
+      for(const d of list){
+        const path = folder+'/'+me+'/'+tkUuid()+'.jpg';
+        const { error } = await sb.storage.from(MI_BUCKET).upload(path, d.blob, { contentType:'image/jpeg', upsert:false });
+        if(error) throw error;
+        done.push(path);
+      }
+      return done;
+    }catch(err){ console.error('Envoi des images:', err); miRemove(done); throw err; }
+  }
+  function miRemove(paths){ try{ if(paths && paths.length) sb.storage.from(MI_BUCKET).remove(paths).catch(()=>{}); }catch(err){} }
+  function miThreadPaths(t){ return ((t && t.messages)||[]).reduce((a,m)=>a.concat(m.images||[]), []); }
+  const MI_FAIL = 'Les images n’ont pas pu être envoyées. Vérifie ta connexion et réessaie.';
+  function miOpen(url){
+    const o = document.createElement('div'); o.className = 'mi-full'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','Image en grand');
+    o.innerHTML = '<button type="button" aria-label="Fermer">✕</button><div><img src="'+escapeHtml(url)+'" alt="Image du message"></div>';
+    const key = ev=>{ if(ev.key==='Escape') close(); };
+    const close = ()=>{ o.remove(); document.removeEventListener('keydown', key); };
+    o.addEventListener('click', close); document.addEventListener('keydown', key);
+    document.body.appendChild(o); o.querySelector('button').focus();
+  }
+  document.addEventListener('click', ev=>{
+    const q = s=> ev.target.closest && ev.target.closest(s);
+    let n;
+    if((n = q('[data-mi-add]'))){ miAdd(n.dataset.miAdd); }
+    else if((n = q('[data-mi-del]'))){
+      const ctx = n.closest('[data-mi-ctx]').dataset.miCtx, d = (miDrafts[ctx]||[]).splice(Number(n.dataset.miDel),1)[0];
+      if(d) URL.revokeObjectURL(d.preview); miRefreshDraft(ctx);
+    }
+    else if((n = q('[data-mi-path]'))){ const i = n.querySelector('img'); if(i) miOpen(i.src); }
+  });
+
   function smcState(){ if(!state.smc) state.smc = {box:'inbox', sel:null, q:'', checked:{}, selecting:false, menu:false, compose:null}; return state.smc; }
   function smcFmt(at){ if(!at) return ''; const d = new Date(at); return d.toLocaleDateString('fr-CA',{day:'numeric',month:'short'}) + ', ' + d.getHours() + ' h ' + String(d.getMinutes()).padStart(2,'0'); }
   function smcDay(at){ return at ? new Date(at).toLocaleDateString('fr-CA',{day:'numeric',month:'short'}) : ''; }
@@ -3210,7 +3315,7 @@
       const pending = si.status==='pending_review', refused = si.status==='rejected' || si.status==='refused';
       out.push({key, type:'sent', id:si.id, at:si.createdAt||0, who:'À : '+smcRecipientLabel(si),
         tag: pending ? 'Envoyée · en attente d’approbation' : refused ? 'Envoyée · non livrée' : 'Envoyée',
-        preview: si.text||'(photo)', read:true, box, stAt:st.at||0, si, sent:true});
+        preview: miPreview(si)||'(photo)', read:true, box, stAt:st.at||0, si, sent:true});
     });
     return out.sort((x,y)=>(y.at||0)-(x.at||0));
   }
@@ -3258,7 +3363,7 @@
         <p class="muted" style="font-size:11px;margin:0;">Un message anonyme est d’abord vérifié par un·e gestionnaire avant d’être livré (pour éviter les abus). Un message signé est livré tout de suite.</p>
         <p class="muted" style="color:var(--coral);font-size:11px;margin:0;">⚠️ Ton anonymat est respecté, mais un message inacceptable pourra être retracé : politique de tolérance zéro envers l’intimidation ou les abus.</p>
       </div>
-      <div class="mc-cmp"><textarea id="smc-text" rows="3" placeholder="Écris ton message...">${escapeHtml(c.text||'')}</textarea>
+      ${c.type==='coach' ? miDraftHtml('nouveau') : ''}<div class="mc-cmp">${c.type==='coach' ? miBtnHtml('nouveau') : ''}<textarea id="smc-text" rows="3" placeholder="Écris ton message...">${escapeHtml(c.text||'')}</textarea>
         <button class="btn btn-primary" data-action="smc-send-new">Envoyer</button></div>`;
   }
   function smcViewHtml(it){
@@ -3279,11 +3384,12 @@
       const ms = ((t&&t.messages)||[]).slice().sort((p,q)=>(p.at||0)-(q.at||0));
       let lastDay = '';
       msgs = ms.map(x=>{ const d = smcDay(x.at); const sep = d!==lastDay ? `<div style="align-self:center;font-size:11px;color:var(--chalk-dim);">${escapeHtml(d)}</div>` : ''; lastDay = d;
-        return sep + bubble(x.from==='student', x.from==='admin' ? 'K-OSS' : (x.senderName || 'Toi'), x.at, x.text); }).join('');
-      cmp = `<div class="mc-cmp"><textarea id="msgthread-text" rows="3" placeholder="Écris ta réponse..."></textarea><button class="btn btn-primary" data-action="send-student-message">Envoyer</button></div>`;
+        return sep + bubble(x.from==='student', x.from==='admin' ? 'K-OSS' : (x.senderName || 'Toi'), x.at, x.text, miHtml(x.images)); }).join('');
+      const miC = 'fil:'+inboxAcct().email.toLowerCase();
+      cmp = `${miDraftHtml(miC)}<div class="mc-cmp">${miBtnHtml(miC)}<textarea id="msgthread-text" rows="3" placeholder="Écris ta réponse..."></textarea><button class="btn btn-primary" data-action="send-student-message">Envoyer</button></div>`;
     } else if(it.type==='note'){
       const si = it.si;
-      msgs = bubble(false, it.who + (it.profileId ? ' · pour '+getProfileName(inboxAcct(), it.profileId) : ''), it.at, si.text, si.photo ? `<img src="${si.photo}" style="max-width:100%;border-radius:8px;margin-top:8px;display:block;">` : '');
+      msgs = bubble(false, it.who + (it.profileId ? ' · pour '+getProfileName(inboxAcct(), it.profileId) : ''), it.at, si.text, si.photo ? `<img src="${si.photo}" style="max-width:100%;border-radius:8px;margin-top:8px;display:block;">` : miHtml(si.images));
       cmp = si.anonymous
         ? `<div class="mc-cmp"><p class="muted" style="margin:0;">Cette note est anonyme : on ne peut pas y répondre.</p></div>`
         : `<div class="mc-cmp"><textarea id="smc-reply" rows="3" placeholder="Répondre à ${escapeHtml(it.who)}..."></textarea><button class="btn btn-primary" data-action="smc-reply-note">Envoyer</button></div>`;
@@ -3293,7 +3399,7 @@
       cmp = `<div class="mc-cmp"><button class="btn btn-secondary" style="width:100%;" data-action="smc-open-bug">Répondre dans « Bug et suggestions »</button></div>`;
     } else if(it.type==='sent'){
       const si = it.si;
-      msgs = bubble(true, 'Toi' + (si.anonymous ? ' (anonyme)' : ''), it.at, si.text, si.photo ? `<img src="${si.photo}" style="max-width:100%;border-radius:8px;margin-top:8px;display:block;">` : '')
+      msgs = bubble(true, 'Toi' + (si.anonymous ? ' (anonyme)' : ''), it.at, si.text, si.photo ? `<img src="${si.photo}" style="max-width:100%;border-radius:8px;margin-top:8px;display:block;">` : miHtml(si.images))
         + (si.status==='pending_review' ? `<p class="muted" style="align-self:flex-end;margin:0;font-size:12px;">En attente d’approbation par un·e gestionnaire.</p>` : '');
     }
     return head + `<div class="mc-msgs">${msgs || '<p class="muted">Rien à afficher.</p>'}</div>` + cmp;
@@ -5480,7 +5586,7 @@
   // l'a envoyée — SEULEMENT si elle n'est pas anonyme (l'anonymat ne doit jamais être levé ici)
   // et si le compte expéditeur existe encore. Les autocollants n'ont pas de texte : exclus.
   function canTransferItemToMessages(it){
-    return !!(it && it.kind==='text' && !it.anonymous && it.senderOwnerKey && (it.text||'').trim()
+    return !!(it && it.kind==='text' && !it.anonymous && it.senderOwnerKey && ((it.text||'').trim() || (it.images||[]).length)
       && findStudentAccount(parseOwnerKey(it.senderOwnerKey).email));
   }
   // 21 déc. 2026 : une note déjà transférée dans les messages est marquée comme telle (archives des notes).
@@ -6059,6 +6165,7 @@
         ${c.category ? `<div class="postit-cat" style="${c.kind==='text'?'color:rgba(40,41,46,0.6);':''}">${escapeHtml(c.category)}</div>` : ''}
         <div class="postit-text">${escapeHtml(c.text||'')}</div>
         ${c.photo ? `<img src="${c.photo}">` : ''}
+        ${miHtml(c.images)}
       </div>
     `;
   }
@@ -6374,8 +6481,9 @@
   }
   function mcPurgeOldTrash(){
     const limit = Date.now() - 30*24*3600*1000;
-    const before = (state.data.messageThreads||[]).length;
+    const before = (state.data.messageThreads||[]).length, avant = state.data.messageThreads||[];
     state.data.messageThreads = (state.data.messageThreads||[]).filter(t=> !(t.coachBox==='trash' && t.trashedAt && t.trashedAt < limit && mcBox(t)==='trash'));
+    miRemove(avant.filter(t=>!state.data.messageThreads.includes(t)).reduce((a,t)=>a.concat(miThreadPaths(t)), []));
     return before !== state.data.messageThreads.length;
   }
   function messagesCenterHtml(){
@@ -6399,7 +6507,7 @@
         <div class="mc-bar" style="background:${imp.color}" title="${imp.label}"></div>
         <input type="checkbox" data-action="mc-check" data-email="${escapeHtml(t.studentEmail)}" ${mc.checked[t.id]?'checked':''}>
         <div style="min-width:0"><div class="mc-nm">${escapeHtml(mcThreadLabel(t))}</div>
-          <div class="mc-pv">${last ? (last.from==='admin'?'Toi : ':'')+escapeHtml((last.text||'').slice(0,120)) : ''}</div>
+          <div class="mc-pv">${last ? (last.from==='admin'?'Toi : ':'')+escapeHtml(miPreview(last).slice(0,120)) : ''}</div>
           ${hasNote?'<span class="mc-tag">📝 note transférée</span>':''}</div>
         <div class="mc-tm">${last&&last.at ? new Date(last.at).toLocaleDateString('fr-CA') : ''}</div>
       </div>`;
@@ -6422,9 +6530,9 @@
           </div></div>
         <div class="mc-msgs">${msgs.length ? msgs.map(msg=>{
           const mine = msg.from==='admin';
-          return `<div class="mc-m ${mine?'me':'st'} ${msg.fromNote?'note':''}"><small>${mine?'Coach':escapeHtml(msg.senderName||label)}${msg.fromNote?' · 📝 note transférée':''}${msg.at?' — '+new Date(msg.at).toLocaleString('fr-CA'):''}</small>${escapeHtml(msg.text)}</div>`;
+          return `<div class="mc-m ${mine?'me':'st'} ${msg.fromNote?'note':''}"><small>${mine?'Coach':escapeHtml(msg.senderName||label)}${msg.fromNote?' · 📝 note transférée':''}${msg.at?' — '+new Date(msg.at).toLocaleString('fr-CA'):''}</small>${escapeHtml(msg.text||'')}${miHtml(msg.images)}</div>`;
         }).join('') : '<p class="muted">Aucun message pour l’instant.</p>'}</div>
-        <div class="mc-cmp"><textarea id="msgthread-text" rows="3" placeholder="Écris ton message..."></textarea>
+        ${miDraftHtml('fil:'+sel.studentEmail.toLowerCase())}<div class="mc-cmp">${miBtnHtml('fil:'+sel.studentEmail.toLowerCase())}<textarea id="msgthread-text" rows="3" placeholder="Écris ton message..."></textarea>
           <button class="btn btn-primary" data-action="send-admin-message" data-email="${escapeHtml(sel.studentEmail)}">Envoyer</button></div>`;
     }
     return `
@@ -7931,7 +8039,7 @@ function tkDrawStar(cv, ang, label){
     if(!kidsRulesLink || !state.data || state.modal || !state.studentSession || isManagerContext()) return;
     const acct = findStudentAccount(state.studentSession.email); if(!acct) return;
     kidsRulesLink = false;
-    if(!(acct.familyMembers||[]).length){ setTimeout(()=>showToast('Ajoute d’abord ton enfant dans « Gérer mon compte ».'), 0); return; }
+    if(!(acct.familyMembers||[]).length){ setTimeout(()=>showToast('Ajoute d’abord ton enfant dans « Gérer mon compte », puis « Ma famille ».'), 0); return; }
     const done = !!kidsRulesRecord(acct.email), pr = state.kidsRulesProgress || {};
     state.modal = {type:'kids-rules', payload:{step: done ? 'view' : (pr.read ? 'quiz' : 'intro'), i: pr.i||0, tried:[], done:false, pendingBooking:null}};
   }
@@ -8346,7 +8454,7 @@ function tkDrawStar(cv, ang, label){
             const pendings = pendingPaymentsForAccount(acct);
             if(!pendings.length) return '';
             const action = pendings.length===1 ? 'open-pending-payment-modal' : 'goto-account';
-            const dataId = pendings.length===1 ? `data-id="${escapeHtml(pendings[0].id)}"` : '';
+            const dataId = pendings.length===1 ? `data-id="${escapeHtml(pendings[0].id)}"` : 'data-cat="abos"';
             return `<span data-action="${action}" ${dataId} title="Abonnement en attente de paiement" style="cursor:pointer;position:absolute;bottom:-6px;right:-6px;background:var(--sage);color:#fff;border-radius:50%;min-width:16px;height:16px;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 3px;line-height:1;z-index:2;">${pendings.length>9?'9+':pendings.length}</span>`;
           })()}
         </div>
@@ -8690,7 +8798,6 @@ function tkDrawStar(cv, ang, label){
           <h3 style="margin:0;">Mon compte</h3>
           <p class="muted" style="color:var(--chalk-dim);margin-top:4px;">${escapeHtml(acct?acct.name:email)} <span style="color:var(--chalk-dim);">(${escapeHtml(email)})</span></p>
         </div>
-        <button class="small-btn" data-action="toggle-account-expand" title="${state.accountExpanded?'Réduire':'Agrandir'}" style="font-size:14px;padding:6px 10px;">${state.accountExpanded ? '▲' : '▼'}</button>
       </div>
       ${missingConsent.length ? `
         <div style="margin-top:10px;background:rgba(226,114,91,0.12);border:1px solid var(--coral);border-radius:8px;padding:10px 12px;">
@@ -8702,71 +8809,19 @@ function tkDrawStar(cv, ang, label){
       ` : ''}
     `;
 
-    if(!state.accountExpanded){
-      return `<div class="card">${header}</div>`;
-    }
-
+    const accCats = state.accountCats || (state.accountCats = {});
+    const nKids = ((acct&&acct.familyMembers)||[]).length;
+    const nPay = pendingPaymentsForAccount(acct).length;
+    const cat = (key,label,sub,body)=>`<section class="adm-cat"><button type="button" class="adm-cat-head" data-action="toggle-account-cat" data-cat="${key}" aria-expanded="${!!accCats[key]}"><span><b>${label}</b><small>${sub}</small></span><i>${accCats[key]?'▲':'▼'}</i></button>${accCats[key] ? `<div class="acc-cat-body">${body}</div>` : ''}</section>`;
+    const nActive = memberships.filter(m=>membershipDisplayStatus(m)==='active').length;
     return `
       <div class="card">
         ${header}
-        <label style="margin-top:14px;">Photo de profil</label>
-        <div style="display:flex;align-items:center;gap:12px;margin-top:6px;">
-          ${acct && acct.photo ? `<img src="${acct.photo}" style="width:56px;height:56px;border-radius:50%;object-fit:cover;">` : `<span class="avatar-fallback" style="width:56px;height:56px;font-size:22px;">${escapeHtml((acct&&acct.name||'?').trim().charAt(0).toUpperCase())}</span>`}
-          <div>
-            <input type="file" id="acc-photo-file" accept="image/*" style="max-width:220px;">
-            ${acct && acct.photo ? '<button class="small-btn" data-action="remove-photo" style="margin-top:6px;">Retirer la photo</button>' : ''}
-          </div>
-        </div>
-        <div class="btn-row" style="margin-top:14px;"><button class="btn btn-secondary" data-action="student-logout">Déconnexion</button></div>
-
-        <label style="margin-top:14px;">Mon carnet</label>
-        <p class="muted" style="color:var(--chalk-dim);font-size:12px;margin-bottom:6px;">Un carnet personnel pour noter tes apprentissages.</p>
-        <div class="btn-row">
-          <button class="btn btn-primary" data-action="goto-notebook" data-profile="">${notebookLockedFor(acct.email, null) ? '🔒 ' : ''}Mon carnet</button>
-          ${(acct.familyMembers||[]).map(f=>`<button class="btn btn-secondary" data-action="goto-notebook" data-profile="${f.id}">${notebookLockedFor(acct.email, f.id) ? '🔒 ' : ''}Carnet de ${escapeHtml(f.name)}</button>`).join('')}
-        </div>
-
-        ${kidsRulesRecord(acct.email) ? `<label style="margin-top:14px;">Conditions des cours d’enfants</label>
-        <p class="muted" style="color:var(--chalk-dim);font-size:12px;margin-bottom:6px;">Acceptées le ${new Date(kidsRulesRecord(acct.email).signedAt).toLocaleDateString('fr-CA')}.</p>
-        <div class="btn-row"><button class="small-btn" data-action="kids-rules-open" data-view="1">Relire les conditions</button></div>` : ''}
-        <div class="btn-row" style="margin-top:8px;">
-          <button class="small-btn" data-action="open-message-coach" data-profile="">💬 Message à un coach</button>
-          ${(acct.familyMembers||[]).map(f=>`<button class="small-btn" data-action="open-message-coach" data-profile="${f.id}">💬 Message à un coach — pour ${escapeHtml(f.name)}</button>`).join('')}
-        </div>
-
-        ${(()=>{
-          // S48 (23 sept, demande d'Amélie) : accès permanent au consentement déjà signé, pour
-          // soi-même et chaque enfant — auparavant, le lien "Voir le consentement signé"
-          // n'apparaissait que dans la fenêtre de renouvellement (confirm-consent-renewal), donc
-          // invisible tant qu'aucun renouvellement n'était en cours.
-          const signedProfiles = [
-            {profileId:null, name:acct.name},
-            ...(acct.familyMembers||[]).map(f=>({profileId:f.id, name:f.name})),
-          ].filter(p => !needsConsent(acct.email, p.profileId));
-          if(!signedProfiles.length) return '';
-          return `
-            <label style="margin-top:14px;">Reconnaissance des risques</label>
-            <p class="muted" style="color:var(--chalk-dim);font-size:12px;margin-bottom:6px;">Consentement déjà signé — consulte-le en tout temps.</p>
-            <div class="btn-row">
-              ${signedProfiles.map(p=>`<button class="small-btn" data-action="view-signed-consent" data-owner="${escapeHtml(notebookOwnerKey(acct.email, p.profileId))}">📄 Voir le consentement de ${escapeHtml(p.name)}</button>`).join('')}
-            </div>
-          `;
-        })()}
-
-        <label style="margin-top:14px;">Prénom</label>
-        <input id="acc-firstname" value="${escapeHtml(acct?(acct.firstName||''):'')}">
-        <label style="margin-top:10px;">Nom</label>
-        <input id="acc-lastname" value="${escapeHtml(acct?(acct.lastName||''):'')}">
-        <div class="btn-row"><button class="btn btn-secondary" data-action="update-account-name">Enregistrer le nom</button></div>
-
-        <label style="margin-top:18px;color:var(--chalk);">Téléphone (optionnel)</label>
-        <input id="acc-phone" type="tel" value="${escapeHtml(acct&&acct.phone?acct.phone:'')}" placeholder="ex. 514-555-1234">
-        <div class="btn-row"><button class="btn btn-secondary" data-action="update-account-phone">Enregistrer le téléphone</button></div>
-
-        <label style="margin-top:18px;">Membres de la famille</label>
+        <div class="acc-cats">
+        ${cat('famille','Ma famille', nKids ? acct.familyMembers.map(f=>escapeHtml(f.firstName||f.name)).join(', ') : 'Ajoute ton enfant ici', `
         <p class="muted" style="color:var(--chalk-dim);font-size:12px;margin-bottom:6px;">Ajoute tes enfants pour réserver et gérer leurs abonnements sous ton compte.</p>
         ${(acct.familyMembers||[]).length ? acct.familyMembers.map(f=>`
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;">
+          <div style="display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
             <span>${escapeHtml(f.name)}${f.birthday?' <span style="color:var(--chalk-dim);font-size:11px;">· '+f.birthday+'</span>':''}</span>
             <span>
               <button class="small-btn" data-action="edit-family-member" data-id="${f.id}">Modifier</button>
@@ -8776,18 +8831,8 @@ function tkDrawStar(cv, ang, label){
         `).join('') : ''}
         <div class="btn-row"><button class="btn btn-secondary" data-action="new-family-member">+ Ajouter un enfant</button></div>
 
-        <label style="margin-top:18px;">Changer mon mot de passe</label>
-        ${pwField('acc-current-pw', "Mot de passe actuel")}
-        ${pwField('acc-new-pw', "Nouveau mot de passe", {wrapStyle:'margin-top:8px;'})}
-        ${pwField('acc-confirm-pw', "Confirmer le nouveau mot de passe", {wrapStyle:'margin-top:8px;'})}
-        <div class="btn-row"><button class="btn btn-secondary" data-action="update-account-password">Mettre à jour le mot de passe</button></div>
-
-        ${accountCreditBoxHtml(email)}
-        ${(()=>{ const cc = state.data.memberships.filter(m=>m.contributionCredit && m.status==='active' && !m.usedBookingId && m.studentEmail.toLowerCase()===email.toLowerCase());
-          return cc.length ? `<div class="ct-box ct-box-acc" style="margin-top:18px;--ct-acc:rgb(147,180,143);--ct-acc-bg:rgba(147,180,143,.12);">💚 <strong>${cc.length} crédit${cc.length>1?'s':''} de contribution</strong> — valable${cc.length>1?'s':''} pour un autre cours à contribution volontaire (Queers &amp; Allies). Tu le verras à la réservation.</div>` : ''; })()}
-        ${(()=>{ if(!acct) return ''; const used = loanFreeUsed(email,null), left = Math.max(0,LOAN_FREE-used), bl = loanBundleLeft(email,null);
-          return `<div class="ct-box ct-box-acc" style="margin-top:18px;--ct-acc:rgb(147,180,143);--ct-acc-bg:rgba(147,180,143,.12);">🥋🥊 <strong>Emprunts de matériel</strong><br>${left>0 ? left+' emprunt'+(left>1?'s':'')+' gratuit'+(left>1?'s':'')+' sur '+LOAN_FREE : 'Emprunts gratuits utilisés'}${bl>0 ? ' · '+bl+' emprunt'+(bl>1?'s':'')+' dans ton forfait' : ''}<div style="margin-top:8px;"><button class="small-btn" data-action="loan-bundle-buy-account">Acheter un forfait de ${LOAN_BUNDLE_QTY} emprunts (${fmtMoney(LOAN_BUNDLE_PRICE)})</button></div><div style="font-size:11.5px;color:var(--chalk-dim);margin-top:6px;">Rabais de 15 %. Non remboursable ni créditable, en aucun cas.</div></div>`; })()}
-        <label style="margin-top:18px;">Mes abonnements (et ceux de la famille)</label>
+        `)}
+        ${cat('abos','Abonnements et crédits', nPay ? nPay+' paiement'+(nPay>1?'s':'')+' à faire' : nActive ? nActive+' actif'+(nActive>1?'s':'') : 'Aucun abonnement actif', `
         ${memberships.length ? memberships.map(m=>{
           const ds = membershipDisplayStatus(m);
           const hideBtn = ds==='expiree' ? ` <button class="small-btn" data-action="${m.hiddenByStudent?'unhide-membership-self':'hide-membership-self'}" data-id="${m.id}">${m.hiddenByStudent?'Afficher':'Masquer'}</button>` : '';
@@ -8808,15 +8853,83 @@ function tkDrawStar(cv, ang, label){
         ${hiddenOwnCount ? `<button class="small-btn" style="margin-top:4px;" data-action="toggle-show-hidden-memberships-self">${showHiddenMemberships ? 'Cacher les abonnements masqués' : `Afficher les abonnements masqués (${hiddenOwnCount})`}</button>` : ''}
         <div class="btn-row"><button class="btn btn-primary" data-action="browse-plans">Acheter / ajouter un abonnement</button></div>
 
-        <label style="margin-top:18px;">Mes réservations (et celles de la famille)</label>
+        ${accountCreditBoxHtml(email)}
+        ${(()=>{ const cc = state.data.memberships.filter(m=>m.contributionCredit && m.status==='active' && !m.usedBookingId && m.studentEmail.toLowerCase()===email.toLowerCase());
+          return cc.length ? `<div class="ct-box ct-box-acc" style="margin-top:18px;--ct-acc:rgb(147,180,143);--ct-acc-bg:rgba(147,180,143,.12);">💚 <strong>${cc.length} crédit${cc.length>1?'s':''} de contribution</strong> — valable${cc.length>1?'s':''} pour un autre cours à contribution volontaire (Queers &amp; Allies). Tu le verras à la réservation.</div>` : ''; })()}
+        ${(()=>{ if(!acct) return ''; const used = loanFreeUsed(email,null), left = Math.max(0,LOAN_FREE-used), bl = loanBundleLeft(email,null);
+          return `<div class="ct-box ct-box-acc" style="margin-top:18px;--ct-acc:rgb(147,180,143);--ct-acc-bg:rgba(147,180,143,.12);">🥋🥊 <strong>Emprunts de matériel</strong><br>${left>0 ? left+' emprunt'+(left>1?'s':'')+' gratuit'+(left>1?'s':'')+' sur '+LOAN_FREE : 'Emprunts gratuits utilisés'}${bl>0 ? ' · '+bl+' emprunt'+(bl>1?'s':'')+' dans ton forfait' : ''}<div style="margin-top:8px;"><button class="small-btn" data-action="loan-bundle-buy-account">Acheter un forfait de ${LOAN_BUNDLE_QTY} emprunts (${fmtMoney(LOAN_BUNDLE_PRICE)})</button></div><div style="font-size:11.5px;color:var(--chalk-dim);margin-top:6px;">Rabais de 15 %. Non remboursable ni créditable, en aucun cas.</div></div>`; })()}
+        `)}
+        ${cat('resa','Mes réservations', bookings.length ? bookings.length+' réservation'+(bookings.length>1?'s':'') : 'Aucune réservation', `
         ${bookings.length ? `<table style="margin-top:6px;"><tr><th>Cours</th><th>Pour</th><th>Date</th><th>Statut</th><th></th></tr>${bookings.map(b=>{
           const c = state.data.classes.find(cl=>cl.id===b.classId);
           return `<tr><td>${c?escapeHtml(c.name):'—'}</td><td>${b.profileId?escapeHtml(getProfileName(acct,b.profileId)):'Moi'}</td><td>${b.dateIso}</td><td>${statusBadge(b.status)}</td><td><button class="small-btn" data-action="self-cancel" data-id="${b.id}">Annuler</button></td></tr>`;
         }).join('')}</table>` : '<p class="muted" style="color:var(--chalk-dim);">Aucune réservation.</p>'}
 
-        <div style="margin-top:26px;border-top:1px solid var(--border);padding-top:14px;">
-          <button class="small-btn" data-action="open-delete-account" style="color:var(--coral);">Supprimer mon compte</button>
+        `)}
+        ${cat('carnet','Carnet et messages','Notes et message à un coach', `<label style="margin-top:14px;">Mon carnet</label>
+        <p class="muted" style="color:var(--chalk-dim);font-size:12px;margin-bottom:6px;">Un carnet personnel pour noter tes apprentissages.</p>
+        <div class="btn-row">
+          <button class="btn btn-primary" data-action="goto-notebook" data-profile="">${notebookLockedFor(acct.email, null) ? '🔒 ' : ''}Mon carnet</button>
+          ${(acct.familyMembers||[]).map(f=>`<button class="btn btn-secondary" data-action="goto-notebook" data-profile="${f.id}">${notebookLockedFor(acct.email, f.id) ? '🔒 ' : ''}Carnet de ${escapeHtml(f.name)}</button>`).join('')}
         </div>
+
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="small-btn" data-action="open-message-coach" data-profile="">💬 Message à un coach</button>
+          ${(acct.familyMembers||[]).map(f=>`<button class="small-btn" data-action="open-message-coach" data-profile="${f.id}">💬 Message à un coach — pour ${escapeHtml(f.name)}</button>`).join('')}
+        </div>
+
+        `)}
+        ${cat('docs','Consentements','Relire ce qui est signé', `${(()=>{
+          // S48 (23 sept, demande d'Amélie) : accès permanent au consentement déjà signé, pour
+          // soi-même et chaque enfant — auparavant, le lien "Voir le consentement signé"
+          // n'apparaissait que dans la fenêtre de renouvellement (confirm-consent-renewal), donc
+          // invisible tant qu'aucun renouvellement n'était en cours.
+          const signedProfiles = [
+            {profileId:null, name:acct.name},
+            ...(acct.familyMembers||[]).map(f=>({profileId:f.id, name:f.name})),
+          ].filter(p => !needsConsent(acct.email, p.profileId));
+          if(!signedProfiles.length) return '';
+          return `
+            <label style="margin-top:14px;">Reconnaissance des risques</label>
+            <p class="muted" style="color:var(--chalk-dim);font-size:12px;margin-bottom:6px;">Consentement déjà signé — consulte-le en tout temps.</p>
+            <div class="btn-row">
+              ${signedProfiles.map(p=>`<button class="small-btn" data-action="view-signed-consent" data-owner="${escapeHtml(notebookOwnerKey(acct.email, p.profileId))}">📄 Voir le consentement de ${escapeHtml(p.name)}</button>`).join('')}
+            </div>
+          `;
+        })()}
+
+        ${kidsRulesRecord(acct.email) ? `<label style="margin-top:14px;">Conditions des cours d’enfants</label>
+        <p class="muted" style="color:var(--chalk-dim);font-size:12px;margin-bottom:6px;">Acceptées le ${new Date(kidsRulesRecord(acct.email).signedAt).toLocaleDateString('fr-CA')}.</p>
+        <div class="btn-row"><button class="small-btn" data-action="kids-rules-open" data-view="1">Relire les conditions</button></div>` : ''}
+        ${missingConsent.length ? '<p class="muted" style="color:var(--chalk-dim);font-size:12px;">Il reste un consentement à signer, en haut de la page.</p>' : ''}`)}
+        ${cat('infos','Mes informations','Photo, nom, téléphone, mot de passe', `<label style="margin-top:14px;">Photo de profil</label>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:6px;">
+          ${acct && acct.photo ? `<img src="${acct.photo}" style="width:56px;height:56px;border-radius:50%;object-fit:cover;">` : `<span class="avatar-fallback" style="width:56px;height:56px;font-size:22px;">${escapeHtml((acct&&acct.name||'?').trim().charAt(0).toUpperCase())}</span>`}
+          <div>
+            <input type="file" id="acc-photo-file" accept="image/*" style="max-width:220px;">
+            ${acct && acct.photo ? '<button class="small-btn" data-action="remove-photo" style="margin-top:6px;">Retirer la photo</button>' : ''}
+          </div>
+        </div>
+        <label style="margin-top:14px;">Prénom</label>
+        <input id="acc-firstname" value="${escapeHtml(acct?(acct.firstName||''):'')}">
+        <label style="margin-top:10px;">Nom</label>
+        <input id="acc-lastname" value="${escapeHtml(acct?(acct.lastName||''):'')}">
+        <div class="btn-row"><button class="btn btn-secondary" data-action="update-account-name">Enregistrer le nom</button></div>
+
+        <label style="margin-top:18px;color:var(--chalk);">Téléphone (optionnel)</label>
+        <input id="acc-phone" type="tel" value="${escapeHtml(acct&&acct.phone?acct.phone:'')}" placeholder="ex. 514-555-1234">
+        <div class="btn-row"><button class="btn btn-secondary" data-action="update-account-phone">Enregistrer le téléphone</button></div>
+
+        <label style="margin-top:18px;">Changer mon mot de passe</label>
+        ${pwField('acc-current-pw', "Mot de passe actuel")}
+        ${pwField('acc-new-pw', "Nouveau mot de passe", {wrapStyle:'margin-top:8px;'})}
+        ${pwField('acc-confirm-pw', "Confirmer le nouveau mot de passe", {wrapStyle:'margin-top:8px;'})}
+        <div class="btn-row"><button class="btn btn-secondary" data-action="update-account-password">Mettre à jour le mot de passe</button></div>
+
+        <div style="margin-top:26px;border-top:1px solid var(--border);padding-top:14px;"><button class="small-btn" data-action="open-delete-account" style="color:var(--coral);">Supprimer mon compte</button>
+        </div>`)}
+        </div>
+        <div class="btn-row" style="margin-top:16px;"><button class="btn btn-secondary" data-action="student-logout">Déconnexion</button></div>
       </div>
     `;
   }
@@ -10192,7 +10305,7 @@ function tkDrawStar(cv, ang, label){
             <p class="muted" style="color:var(--chalk-dim);">Notes déjà marquées comme lues — conservées ici, elles ne disparaissent jamais toutes seules. Clique sur une note pour l’agrandir.</p>
             ${archived.map(it=>{
               const isNoteOpen = !!state.expandedArchivedNotes[it.id];
-              const snippet = it.kind==='sticker' ? '🎟️ Autocollant offert' : (escapeHtml((it.text||'').slice(0,46)) + ((it.text||'').length>46 ? '…' : ''));
+              const snippet = it.kind==='sticker' ? '🎟️ Autocollant offert' : (escapeHtml(miPreview(it).slice(0,46)) + ((it.text||'').length>46 ? '…' : ''));
               return `
               <div style="border:1px solid var(--border);border-radius:8px;padding:${isNoteOpen?'10px':'6px 10px'};margin-bottom:8px;">
                 <button type="button" data-action="toggle-archived-note" data-id="${it.id}" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;border:none;padding:0;cursor:pointer;text-align:left;">
@@ -10638,7 +10751,7 @@ function tkDrawStar(cv, ang, label){
                 const labelT = acctT ? acctT.name : t.studentEmail;
                 return `<li>
                   <button class="small-btn" style="width:100%;text-align:left;" data-action="open-message-thread" data-email="${escapeHtml(t.studentEmail)}">
-                    ${unseen ? '🔴 ' : ''}${escapeHtml(labelT)}${last ? ` — <span style="color:var(--chalk-dim);">${escapeHtml((last.text||'').slice(0,40))}${(last.text||'').length>40?'…':''}</span>` : ''}
+                    ${unseen ? '🔴 ' : ''}${escapeHtml(labelT)}${last ? ` — <span style="color:var(--chalk-dim);">${escapeHtml(miPreview(last).slice(0,40))}${miPreview(last).length>40?'…':''}</span>` : ''}
                   </button>
                 </li>`;
               }).join('')}
@@ -10682,12 +10795,14 @@ function tkDrawStar(cv, ang, label){
               const mine = mtViewerIsAdmin ? msg.from==='admin' : msg.from==='student';
               return `<div style="align-self:${mine?'flex-end':'flex-start'};max-width:82%;background:${mine?'rgba(147,180,143,0.20)':'var(--paper-alt,rgba(0,0,0,.03))'};border-radius:8px;padding:8px 10px;">
                 <p style="font-size:10px;color:var(--chalk-dim);margin:0 0 3px;">${msg.from==='admin' ? 'Coach' : escapeHtml(msg.senderName || mtLabel)}${msg.fromNote ? ' · 📝 note transférée' : ''}${msg.at ? ' — '+new Date(msg.at).toLocaleString('fr-CA') : ''}</p>
-                <p style="font-size:13px;white-space:pre-wrap;margin:0;">${escapeHtml(msg.text)}</p>
+                <p style="font-size:13px;white-space:pre-wrap;margin:0;">${escapeHtml(msg.text||"")}</p>${miHtml(msg.images)}
               </div>`;
             }).join('') : `<p class="muted" style="color:var(--chalk-dim);font-size:13px;">Aucun message pour l'instant.</p>`}
           </div>
           <textarea id="msgthread-text" rows="3" placeholder="Écris ton message..."></textarea>
+          ${miDraftHtml('fil:'+String(mtEmail).toLowerCase())}
           <div class="btn-row">
+            ${miBtnHtml('fil:'+String(mtEmail).toLowerCase())}
             <button class="btn btn-primary" data-action="${mtViewerIsAdmin?'send-admin-message':'send-student-message'}" data-email="${escapeHtml(mtEmail)}">Envoyer</button>
             ${mtViewerIsAdmin ? '' : '<button class="btn btn-secondary" data-action="open-inbox">← Boîte</button>'}
             <button class="btn btn-secondary" data-action="close-modal">Fermer</button>
@@ -12905,6 +13020,8 @@ function tkDrawStar(cv, ang, label){
           </select>
           <label style="margin-top:10px;">Ton message</label>
           <textarea id="msg-coach-text" rows="5" placeholder="Écris ton message ici..."></textarea>
+          ${miDraftHtml('coach')}
+          <div style="margin-top:8px;">${miBtnHtml('coach','Ajouter des images')}</div>
           <label style="display:flex;align-items:center;gap:8px;margin-top:14px;">
             <input type="checkbox" id="msg-coach-anonymous" data-action="toggle-msg-coach-anonymous" style="width:auto;" ${state.msgCoachAnonymous?'checked':''}>
             <span>Envoyer de façon anonyme</span>
@@ -14387,7 +14504,7 @@ function tkDrawStar(cv, ang, label){
         }
       }
     }
-    else if(action==='goto-account'){ state.view='account'; state.accountMenuOpen=false; render(); }
+    else if(action==='goto-account'){ const cat = e.currentTarget.dataset.cat; state.view='account'; state.accountMenuOpen=false; state.accountCats = cat ? {[cat]:true} : {}; render(); }
     else if(action==='toggle-account-membership-menu'){
       state.accountMembershipMenuOpen = !state.accountMembershipMenuOpen;
       render();
@@ -14678,10 +14795,14 @@ function tkDrawStar(cv, ang, label){
       const recipientManagerId = sel ? sel.value : null;
       if(!recipientManagerId){ showToast('Choisis un coach.'); return; }
       const text = (document.getElementById('msg-coach-text').value||'').trim();
-      if(!text){ showToast('Écris un message avant d’envoyer.'); return; }
+      if(!text && !miHas('coach')){ showToast('Écris un message avant d’envoyer.'); return; }
+      const anonymous = !!(document.getElementById('msg-coach-anonymous') && document.getElementById('msg-coach-anonymous').checked);
+      if(anonymous && miHas('coach')){ showToast('Les images ne sont pas possibles dans un message anonyme. Enlève-les ou décoche « anonyme ».'); return; }
       if(submitBtn) submitBtn.disabled = true;
+      let images;
+      try{ images = await miUpload('coach', 'notes'); }
+      catch(err){ if(submitBtn) submitBtn.disabled = false; showToast(MI_FAIL); return; }
       try{
-        const anonymous = !!(document.getElementById('msg-coach-anonymous') && document.getElementById('msg-coach-anonymous').checked);
         const ownerKey = notebookOwnerKey(mcEmail, mcProfileId);
         const item = {
           id: uid(),
@@ -14700,8 +14821,10 @@ function tkDrawStar(cv, ang, label){
           createdAt: Date.now(),
           decidedAt: null,
         };
+        if(images.length) item.images = images;
         state.data.sharedItems.push(item);
         await persist();
+        miClear('coach');
         state.modal = null; closeModalDom();
         render();
         showToast(anonymous ? 'Message envoyé — il sera livré dès qu’un·e gestionnaire l’aura approuvé.' : 'Message envoyé !');
@@ -15101,6 +15224,7 @@ function tkDrawStar(cv, ang, label){
       }
       if(!thread.messages) thread.messages = [];
       const msg = {id: uid(), from:'student', text:(item.text||'').trim(), at: item.createdAt || Date.now(), fromNote:true, fromNoteId:item.id};
+      if((item.images||[]).length) msg.images = item.images.slice();
       if(profileId){ msg.senderName = getProfileName(acct, profileId); }
       thread.messages.push(msg);
       thread.updatedAt = Date.now();
@@ -17231,6 +17355,7 @@ function tkDrawStar(cv, ang, label){
       if(t) state.data.messageThreads = state.data.messageThreads.filter(x=>x.id!==t.id);
       if(state.mc.sel===email) state.mc.sel = null;
       await persist();
+      miRemove(miThreadPaths(t));
       state.modal = null; closeModalDom(); render();
       showToast('Conversation supprimée définitivement.');
     }
@@ -17328,7 +17453,9 @@ function tkDrawStar(cv, ang, label){
       smcKeepCompose();
       const S = smcState(), c = S.compose; if(!c) return;
       const text = (c.text||'').trim();
-      if(!text){ showToast('Écris un message avant d’envoyer.'); return; }
+      const withImgs = c.type==='coach' && miHas('nouveau');
+      if(!text && !withImgs){ showToast('Écris un message avant d’envoyer.'); return; }
+      if(withImgs && c.anon){ showToast('Les images ne sont pas possibles dans un message anonyme. Enlève-les ou décoche « anonyme ».'); return; }
       let target = null;
       if(c.type==='coach'){ target = c.coachId || (((state.data.managers||[])[0])||{}).id; if(!target){ showToast('Choisis un coach.'); return; } }
       else {
@@ -17338,9 +17465,13 @@ function tkDrawStar(cv, ang, label){
         if(a && target===notebookOwnerKey(a.email, c.from||null)){ showToast('Tu ne peux pas t’envoyer un message à toi-même.'); return; }
       }
       if(btn) btn.disabled = true;
+      let images = [];
+      if(withImgs){ try{ images = await miUpload('nouveau', 'notes'); }catch(err){ if(btn) btn.disabled = false; showToast(MI_FAIL); return; } }
       try{
         const item = smcSendNote(c.from||null, c.type, target, text, c.anon);
+        if(item && images.length) item.images = images;
         await persist();
+        miClear('nouveau');
         const anon = c.anon;
         S.compose = null; S.box = 'sent'; S.sel = item ? 's:'+item.id : null;
         render();
@@ -17433,21 +17564,27 @@ function tkDrawStar(cv, ang, label){
       const email = e.currentTarget.dataset.email;
       const textEl = document.getElementById('msgthread-text');
       const text = (textEl ? textEl.value : '').trim();
-      if(!text){ showToast('Écris un message.'); return; }
+      const miC = 'fil:'+String(email).toLowerCase();
+      if(!text && !miHas(miC)){ showToast('Écris un message ou ajoute une image.'); return; }
       if(submitBtn) submitBtn.disabled = true;
+      const newThreadId = (findMessageThread(email)||{}).id || uid();
+      let images;
+      try{ images = await miUpload(miC, 'fils/'+newThreadId); }
+      catch(err){ if(submitBtn) submitBtn.disabled = false; showToast(MI_FAIL); return; }
       try{
         if(!state.data.messageThreads) state.data.messageThreads = [];
         let thread = findMessageThread(email);
         const mgr = currentManager();
         if(!thread){
-          thread = {id: uid(), studentEmail: email, lastAdminMgrId: mgr?mgr.id:null, messages:[], createdAt: Date.now()};
+          thread = {id: newThreadId, studentEmail: email, lastAdminMgrId: mgr?mgr.id:null, messages:[], createdAt: Date.now()};
           state.data.messageThreads.push(thread);
         }
         if(thread.coachBox && thread.coachBox!=='inbox'){ thread.coachBox = 'inbox'; thread.boxAt = Date.now(); delete thread.trashedAt; }
         thread.lastAdminMgrId = mgr ? mgr.id : thread.lastAdminMgrId;
-        thread.messages.push({id: uid(), from:'admin', text, at: Date.now()});
+        thread.messages.push(Object.assign({id: uid(), from:'admin', text, at: Date.now()}, images.length ? {images} : {}));
         thread.updatedAt = Date.now();
         await persist();
+        miClear(miC);
         setLocalMsgSeenAdmin(thread.id, Date.now());
         render();
         showToast('Message envoyé.');
@@ -17456,7 +17593,7 @@ function tkDrawStar(cv, ang, label){
           const acctForEmail = findStudentAccount(email);
           const firstName = acctForEmail ? (acctForEmail.firstName || acctForEmail.name) : email;
           sb.functions.invoke('koss-send-message-notification', {body:{
-            email, firstName, preview: text.slice(0,140), context:'chat-to-student',
+            email, firstName, preview: miPreview({text, images}).slice(0,140), context:'chat-to-student',
             senderName: (currentManager()||{}).name || ''
           }});
         }catch(err){ console.error('Échec envoi courriel de notification (message étudiant):', err); }
@@ -17473,16 +17610,22 @@ function tkDrawStar(cv, ang, label){
       if(submitBtn && submitBtn.disabled) return;
       const email = state.studentSession ? state.studentSession.email : null;
       if(!email){ showToast('Connecte-toi pour répondre.'); return; }
-      const thread = findMessageThread(email);
+      let thread = findMessageThread(email);
       if(!thread){ showToast('Conversation introuvable.'); return; }
       const textEl = document.getElementById('msgthread-text');
       const text = (textEl ? textEl.value : '').trim();
-      if(!text){ showToast('Écris un message.'); return; }
+      const miC = 'fil:'+String(email).toLowerCase();
+      if(!text && !miHas(miC)){ showToast('Écris un message ou ajoute une image.'); return; }
       if(submitBtn) submitBtn.disabled = true;
+      let images;
+      try{ images = await miUpload(miC, 'fils/'+thread.id); }
+      catch(err){ if(submitBtn) submitBtn.disabled = false; showToast(MI_FAIL); return; }
+      thread = findMessageThread(email) || thread; // les données ont pu être rechargées pendant l'envoi
       try{
         if(!thread.messages) thread.messages = [];
-        thread.messages.push({id: uid(), from:'student', text, at: Date.now()});
+        thread.messages.push(Object.assign({id: uid(), from:'student', text, at: Date.now()}, images.length ? {images} : {}));
         await persist();
+        miClear(miC);
         setLocalMsgSeenStudent(thread.id, Date.now());
         render();
         showToast('Message envoyé.');
@@ -17494,7 +17637,7 @@ function tkDrawStar(cv, ang, label){
           const mgr = thread.lastAdminMgrId ? state.data.managers.find(mm=>mm.id===thread.lastAdminMgrId) : null;
           if(mgr && mgr.email){
             sb.functions.invoke('koss-send-message-notification', {body:{
-              email: mgr.email, firstName: mgr.name, preview: text.slice(0,140), context:'chat-to-admin'
+              email: mgr.email, firstName: mgr.name, preview: miPreview({text, images}).slice(0,140), context:'chat-to-admin'
             }});
           }
         }catch(err){ console.error('Échec envoi courriel de notification (message gestionnaire):', err); }
@@ -19319,9 +19462,8 @@ function tkDrawStar(cv, ang, label){
       await saveSessionToStorage(acct.email);
       render();
     }
-    else if(action==='toggle-account-expand'){
-      state.accountExpanded = !state.accountExpanded;
-      render();
+    else if(action==='toggle-account-cat'){
+      const k = e.currentTarget.dataset.cat; state.accountCats = state.accountCats || {}; state.accountCats[k] = !state.accountCats[k]; render();
     }
     else if(action==='toggle-create-account'){
       state.showCreateAccount = !state.showCreateAccount;
